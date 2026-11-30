@@ -324,6 +324,38 @@ describe('lint command', () => {
   })
 
   /**
+   * Guards #276 for lint: a git submodule or nested repository is another project, so the
+   * project's manifest leaves its entries out; linting its files with no pattern would report
+   * its own classes as invalid and fail. The default set skips nested checkouts like the build,
+   * while a pattern naming them still lints them.
+   */
+  it('skips nested git checkouts in the default source set', () => {
+    const cwd = fs.mkdtempSync(resolve(os.tmpdir(), 'stet-css-cli-lint-checkout-'))
+    try {
+      const files: Record<string, string> = {
+        '.git/HEAD': 'ref: refs/heads/main\n',
+        'src/index.html': '<div class="fg:white m:0.5rem"></div>',
+        'libs/ui-kit/.git': 'gitdir: ../../.git/modules/ui-kit\n',
+        'libs/ui-kit/src/button.html': '<div class="fg:white m:0.5rem"></div>',
+        'vendor-repo/.git/HEAD': 'ref: refs/heads/main\n',
+        'vendor-repo/page.html': '<div class="fg:white m:0.5rem"></div>'
+      }
+      for (const [file, content] of Object.entries(files)) {
+        fs.mkdirSync(resolve(cwd, file, '..'), { recursive: true })
+        fs.writeFileSync(resolve(cwd, file), content)
+      }
+      const toPaths = (output: string) => {
+        const report = JSON.parse(output)
+        return report.files.map((file: { filePath: string }) => toReportPath(report.cwd, file.filePath)).sort()
+      }
+      expect(toPaths(runCLI(['lint', '--exit-code', 'never'], { cwd }))).toEqual(['src/index.html'])
+      expect(toPaths(runCLI(['lint', 'libs/**/*.html', '--exit-code', 'never'], { cwd }))).toEqual(['libs/ui-kit/src/button.html'])
+    } finally {
+      fs.rmSync(cwd, { recursive: true, force: true })
+    }
+  })
+
+  /**
    * Guards that the default ignores apply only when no pattern is given: a pattern the user
    * names is linted as written, even inside a directory the default set skips. Without that,
    * `stet-css lint "dist/**"` reports nothing and passes. Issue #238.

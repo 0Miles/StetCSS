@@ -11,7 +11,7 @@ import {
   type StetCSSLintSummary
 } from '@stet-css/lint'
 import { loadProjectManifest } from '@stet-css/project/manifest'
-import { PROJECT_IGNORED_DIRECTORIES, PROJECT_SOURCE_EXTENSIONS } from '@stet-css/project/sources'
+import { PROJECT_IGNORED_DIRECTORIES, PROJECT_SOURCE_EXTENSIONS, isProjectWalkedDirectory } from '@stet-css/project/sources'
 import fg from 'fast-glob'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -152,12 +152,24 @@ function resolveSourceInputs(cwd: string, specifiedSourcePaths: string[], option
     }]
   }
   const sourcePatterns = normalizeSourcePatterns(specifiedSourcePaths)
-  return resolveSourcePaths(cwd, sourcePatterns, specifiedSourcePaths.length ? [] : DEFAULT_IGNORE_PATTERNS).map((source) => {
+  const isDefaultSet = !specifiedSourcePaths.length
+  const walkedDirectories = new Map<string, boolean>()
+  const isWalked = (directory: string) => {
+    let walked = walkedDirectories.get(directory)
+    if (walked === undefined) {
+      walked = isProjectWalkedDirectory(directory, cwd)
+      walkedDirectories.set(directory, walked)
+    }
+    return walked
+  }
+  return resolveSourcePaths(cwd, sourcePatterns, isDefaultSet ? DEFAULT_IGNORE_PATTERNS : []).flatMap((source) => {
     const filePath = path.resolve(cwd, source)
-    return {
+    // Like the build, the default set does not read nested git checkouts: another project (#276).
+    if (isDefaultSet && !isWalked(path.dirname(filePath))) return []
+    return [{
       filePath,
       content: fs.readFileSync(filePath, 'utf8')
-    }
+    }]
   })
 }
 
