@@ -1076,6 +1076,31 @@ describe('class validation issues', () => {
     ])
   })
 
+  /**
+   * Prevents (#293 review F1): `@compose` takes StetCSS classes only, and the build fails on a class
+   * the project defines in native CSS (`Invalid @compose class`), so `definedClasses` must not
+   * silence it there, while the same class in markup stays known.
+   */
+  test('keeps reporting a defined class passed to @compose as unknown', () => {
+    const ruleOptions = { 'no-invalid-classes': { disallowUnknownClass: true, definedClasses: new Set(['my-btn']) } }
+    expect(lintStetCSSContent({
+      content: '.z { @compose my-btn; }\n',
+      filePath: '/project/src/other.css',
+      css,
+      rules: { 'no-invalid-classes': true },
+      ruleOptions
+    }).diagnostics
+      .filter((diagnostic) => diagnostic.code === 'unknown-class')
+      .map((diagnostic) => [diagnostic.sourceKind, diagnostic.data?.className])).toEqual([['compose-directive', 'my-btn']])
+    expect(lintStetCSSContent({
+      content: '<div class="my-btn"></div>',
+      filePath: '/project/index.html',
+      css,
+      rules: { 'no-invalid-classes': true },
+      ruleOptions
+    }).diagnostics.filter((diagnostic) => diagnostic.code === 'unknown-class')).toEqual([])
+  })
+
   test('passes definedClasses from content rule options to class lists', () => {
     const content = '<template>\n  <div class="card__title my-btn flexx">title</div>\n</template>\n'
     expect(lintStetCSSContent({

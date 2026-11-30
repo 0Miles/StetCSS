@@ -295,7 +295,12 @@ function createComposeDirectiveLintDiagnostics(
 ) {
   return [
     rules['sort-classes'] && createSortClassesReport(context.text, css, withSourceRuleOptions(context, options, 'sort-classes')),
-    rules['no-invalid-classes'] && createInvalidClassesReport(context.text, css, withSourceRuleOptions(context, options, 'no-invalid-classes')),
+    // `@compose` takes StetCSS classes only: a class the project defines in native CSS fails the
+    // build there (`Invalid @compose class`), so it stays unknown (#293).
+    rules['no-invalid-classes'] && createInvalidClassesReport(context.text, css, {
+      ...withSourceRuleOptions(context, options, 'no-invalid-classes'),
+      definedClasses: undefined
+    }),
     rules['no-conflicting-classes'] && createConflictingClassesReport(context.text, css, withSourceRuleOptions(context, options, 'no-conflicting-classes')),
     rules['prefer-canonical-classes'] && createCanonicalComposeDirectiveReport(context.text, css, withSourceRuleOptions(context, options, 'prefer-canonical-classes')),
     rules['no-unapproved-raw-values'] && createUnapprovedRawValueClassesReport(context.text, css, withSourceRuleOptions(context, options, 'no-unapproved-raw-values'))
