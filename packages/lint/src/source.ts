@@ -1,21 +1,25 @@
 import type { StetCSS } from '@stet-css/engine'
 import {
   collectCSSDirectiveRanges,
+  parseStetCSSClassList,
   type CSSDirectiveRuleRange,
   type SourceRange
 } from '@stet-css/lexer'
-import { getClassPositions, languageSettings } from '@stet-css/language'
+import { getClassPositions, getElementClassAttributes, languageSettings } from '@stet-css/language'
 import { extname } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import {
   createCanonicalComposeDirectiveReport,
   createClassListLintReport,
   createConflictingClassesReport,
+  createElementConflictingClassesReport,
   createInvalidClassesReport,
   createSortClassesReport,
   createUnapprovedRawValueClassesReport,
   type StetCSSCanonicalClassesReportOptions,
   type StetCSSClassListLintReportOptions,
+  type StetCSSElementAddedClass,
+  type StetCSSElementClass,
   type StetCSSInvalidClassesReportOptions,
   type StetCSSLintReportOptions,
   type StetCSSLintDiagnostic,
@@ -411,12 +415,80 @@ function toSourceDiagnostic(
   }
 }
 
+function isWithin(range: SourceRange, outer: SourceRange) {
+  return outer.start <= range.start && range.end <= outer.end
+}
+
+/** The classes of `contexts`, at source ranges. */
+function collectContextClasses(contexts: ClassListContext[]): StetCSSElementClass[] {
+  return contexts.flatMap((context) => parseStetCSSClassList(context.text, { preserveSpaces: true, ...context.decoding })
+    .filter((item) => item.type === 'class')
+    .map((item) => ({
+      className: item.token,
+      range: { start: context.range.start + item.start, end: context.range.start + item.end }
+    })))
+}
+
+const SVELTE_CLASS_DIRECTIVE_PREFIX = 'class:'
+
+/**
+ * `no-conflicting-classes` across one element's static `class` and the Vue `:class` binding or
+ * Svelte `class:` directives that add to it, which the framework merges onto the same element.
+ * Static classes are the `class` value's own text; a Svelte `{…}` inside it is left out.
+ */
+function createElementConflictDiagnostics(
+  contexts: ClassListContext[],
+  options: StetCSSLintContentOptions
+): StetCSSLintSourceDiagnostic[] {
+  const diagnostics: StetCSSLintSourceDiagnostic[] = []
+  for (const element of getElementClassAttributes(createTextDocument(options.filePath, options.content) as any)) {
+    const staticAttribute = element.attributes.find((attribute) => attribute.name === 'class')
+    const staticRange = staticAttribute?.valueRange
+    if (!staticRange) continue
+    const staticClasses = collectContextClasses(contexts.filter((context) => !context.decoding.scriptString && isWithin(context.range, staticRange)))
+    const addedClasses: StetCSSElementAddedClass[] = []
+    for (const attribute of element.attributes) {
+      if (attribute === staticAttribute || attribute.name === 'class') continue
+      if (attribute.name.startsWith(SVELTE_CLASS_DIRECTIVE_PREFIX)) {
+        // Svelte splits modifiers off a directive name at `|`; the class is what precedes it.
+        const className = attribute.name.slice(SVELTE_CLASS_DIRECTIVE_PREFIX.length).split('|')[0]
+        const start = attribute.nameRange.start + SVELTE_CLASS_DIRECTIVE_PREFIX.length
+        addedClasses.push({ className, range: { start, end: start + className.length }, origin: 'a class: directive' })
+        continue
+      }
+      const valueRange = attribute.valueRange
+      if (!valueRange) continue
+      addedClasses.push(...collectContextClasses(contexts.filter((context) => isWithin(context.range, valueRange)))
+        .map((item) => ({ ...item, origin: attribute.name })))
+    }
+    const report = createElementConflictingClassesReport({ staticClasses, addedClasses }, options.css, {
+      severity: options.severities?.['no-conflicting-classes']
+    })
+    for (const diagnostic of report.diagnostics) {
+      diagnostics.push({
+        ruleId: diagnostic.ruleId,
+        code: diagnostic.code,
+        severity: diagnostic.severity,
+        message: diagnostic.message,
+        range: diagnostic.range,
+        loc: toLocationRange(options.content, diagnostic.range),
+        source: 'StetCSS',
+        sourceKind: 'class-attribute',
+        ...(diagnostic.data ? { data: diagnostic.data } : {})
+      })
+    }
+  }
+  return diagnostics
+}
+
 export function lintStetCSSContent(options: StetCSSLintContentOptions): StetCSSLintFileResult {
   const diagnostics: StetCSSLintSourceDiagnostic[] = []
   const rules = resolveRules(options.rules)
-  for (const context of collectClassListContexts(options.content, options.filePath, options.ignoredKeys)) {
+  const contexts = collectClassListContexts(options.content, options.filePath, options.ignoredKeys)
+  for (const context of contexts) {
     diagnostics.push(...createContextLintDiagnostics(context, options.css, rules, options).map((diagnostic) => toSourceDiagnostic(options.content, context, diagnostic)))
   }
+  if (rules['no-conflicting-classes']) diagnostics.push(...createElementConflictDiagnostics(contexts, options))
   const languageId = getLanguageId(options.filePath)
   return {
     filePath: options.filePath,

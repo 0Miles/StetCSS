@@ -171,6 +171,8 @@ export default defineConfig([
 
 When two classes conflict, the later class is treated as the effective one and the fix removes the earlier class. For partially overlapping spacing, physical inset, radius, and border width/color/style shorthands, the fix preserves the surviving declarations by splitting the earlier class, such as `mx:md ml:lg` to `mr:md ml:lg` or `b-solid bt-dashed` to `br-solid bb-solid bl-solid bt-dashed`.
 
+The rule also compares an element's static `class` with the classes bound onto the same element: Vue's `:class` or `v-bind:class` (object keys, array items, ternary branches) and Svelte's `class:` directives. A bound class that conflicts with a static one, as in `class="cursor:pointer" :class="{ 'cursor:not-allowed': disabled }"`, is reported at the bound class, because one always overrides the other whatever the condition. This report has no fix: which class to keep depends on intent.
+
 ### `@stet-css/no-unapproved-raw-values`
 
 Disallows raw values in token-backed utilities unless they are explicitly allowed. This rule is opt-in team policy and is not enabled by the recommended config.

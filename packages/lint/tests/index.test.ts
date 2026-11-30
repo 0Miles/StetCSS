@@ -772,6 +772,82 @@ describe('source content linting', () => {
   })
 })
 
+/**
+ * #278: Vue merges a static `class` and a `:class` binding onto one element, and Svelte merges
+ * `class` with its `class:` directives, so a bound class that conflicts with a static one never
+ * switches as the binding intends: `cursor:not-allowed` under `disabled` loses to the static
+ * `cursor:pointer`. Each list alone holds no conflict, which is all the rule used to check.
+ */
+describe('element class conflicts', () => {
+  const conflictsOnly = { rules: { 'sort-classes': false, 'no-invalid-classes': false, 'prefer-canonical-classes': false, 'no-conflicting-classes': true } }
+  const lint = (filePath: string, content: string, options: Partial<Parameters<typeof lintStetCSSContent>[0]> = {}) =>
+    lintStetCSSContent({ content, filePath, css, ...conflictsOnly, ...options }).diagnostics
+  const repro = `<template><div class="cursor:pointer" :class="{ 'cursor:not-allowed': disabled }">x</div></template>`
+
+  test('reports a :class key that conflicts with the static class, at the bound class', () => {
+    const start = repro.indexOf('cursor:not-allowed')
+    expect(lint('/project/App.vue', repro)).toEqual([{
+      ruleId: 'no-conflicting-classes',
+      code: 'conflicting-element-class',
+      severity: 'warning',
+      message: 'Class "cursor:not-allowed" from :class conflicts with static class "cursor:pointer" on the same element; one always overrides the other, so the binding cannot switch between them.',
+      range: { start, end: start + 'cursor:not-allowed'.length },
+      loc: { start: { line: 1, column: start + 1 }, end: { line: 1, column: start + 19 } },
+      source: 'StetCSS',
+      sourceKind: 'class-attribute',
+      data: {
+        message: 'Class "cursor:not-allowed" from :class conflicts with static class "cursor:pointer" on the same element; one always overrides the other, so the binding cannot switch between them.',
+        className: 'cursor:not-allowed',
+        origin: ':class',
+        conflicts: ['cursor:pointer']
+      }
+    }])
+  })
+
+  test.each([
+    ['an array item', `<template><div class="cursor:pointer" :class="['cursor:not-allowed']"></div></template>`, ':class'],
+    ['a ternary branch', `<template><div :class="on ? 'p:0' : 'cursor:not-allowed'" class="cursor:pointer"></div></template>`, ':class'],
+    ['a v-bind:class binding', `<template><div class="cursor:pointer" v-bind:class="{ 'cursor:not-allowed': disabled }"></div></template>`, 'v-bind:class']
+  ])('reports %s that conflicts with the static class', (_, content, origin) => {
+    expect(lint('/project/App.vue', content).map(({ code, data }) => [code, data?.className, data?.origin, data?.conflicts])).toEqual([
+      ['conflicting-element-class', 'cursor:not-allowed', origin, ['cursor:pointer']]
+    ])
+  })
+
+  test('reports a Svelte class directive that conflicts with the static class, at its class name', () => {
+    const content = '<div class="cursor:pointer {extra}" class:cursor:not-allowed={disabled}></div>'
+    const start = content.indexOf('cursor:not-allowed')
+    expect(lint('/project/App.svelte', content)).toEqual([expect.objectContaining({
+      code: 'conflicting-element-class',
+      range: { start, end: start + 'cursor:not-allowed'.length },
+      message: 'Class "cursor:not-allowed" from a class: directive conflicts with static class "cursor:pointer" on the same element; one always overrides the other, so the binding cannot switch between them.'
+    })])
+  })
+
+  test.each([
+    ['different properties', '/project/App.vue', `<template><div class="p:8px" :class="{ 'm:4px': x }"></div></template>`],
+    ['different variants', '/project/App.vue', `<template><div class="cursor:pointer" :class="{ 'cursor:not-allowed:disabled': x }"></div></template>`],
+    ['the same class bound again', '/project/App.vue', `<template><div class="cursor:pointer" :class="{ 'cursor:pointer': x }"></div></template>`],
+    ['a longhand over a shorthand', '/project/App.vue', `<template><div class="p:8px" :class="{ 'pt:0': x }"></div></template>`],
+    ['a binding on another element', '/project/App.vue', `<template><div class="cursor:pointer"><i :class="{ 'cursor:not-allowed': x }"></i></div></template>`],
+    ['two bound classes without a static one', '/project/App.vue', `<template><div :class="{ 'cursor:pointer': a, 'cursor:not-allowed': b }"></div></template>`],
+    ['an ignored key', '/project/App.vue', `<template><div class="cursor:pointer" :class="{ defaultVariants: 'cursor:not-allowed' }"></div></template>`],
+    ['a Svelte expression inside the static class', '/project/App.svelte', `<div class="cursor:pointer {on ? 'cursor:not-allowed' : ''}"></div>`],
+    ['a Svelte directive with other properties', '/project/App.svelte', '<div class="p:8px" class:m:4px={x}></div>'],
+    ['Alpine bindings in HTML', '/project/index.html', `<div class="cursor:pointer" :class="{ 'cursor:not-allowed': x }"></div>`]
+  ])('does not report %s', (_, filePath, content) => {
+    expect(lint(filePath, content)).toEqual([])
+  })
+
+  test('follows the rule switch and severity, and offers no fix', () => {
+    expect(lint('/project/App.vue', repro, { rules: { ...conflictsOnly.rules, 'no-conflicting-classes': false } })).toEqual([])
+    const [diagnostic] = lint('/project/App.vue', repro, { severities: { 'no-conflicting-classes': 'error' } })
+    expect(diagnostic.severity).toBe('error')
+    expect(diagnostic.fixes).toBeUndefined()
+    expect(fixStetCSSContent({ content: repro, filePath: '/project/App.vue', css })).toBe(repro)
+  })
+})
+
 describe('class conflicts', () => {
   test('finds classes with matching declarations and variants', () => {
     expect(findClassConflicts(['m:10px', 'm:20px', 'm:30px:hover', 'm:40px@dark'], css))

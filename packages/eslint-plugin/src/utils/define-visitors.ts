@@ -5,7 +5,15 @@ import withVisitClassNode from './with-visit-class-node'
 import resolveClassNode from './resolve-class-node'
 import { isASCIIWhitespace } from '@stet-css/lexer'
 
-export default function defineVisitors({ context, settings }: { context: RuleContext<any, any[]>, settings: Settings }, visitNode: (node: TSESTree.Node, resolved: ReturnType<typeof resolveClassNode>) => void): RuleListener {
+/**
+ * `elementVisitors` are added to both the script and the Vue template body visitors, for rules that
+ * also read whole elements (`VStartTag`, `SvelteStartTag`).
+ */
+export default function defineVisitors(
+  { context, settings }: { context: RuleContext<any, any[]>, settings: Settings },
+  visitNode: (node: TSESTree.Node, resolved: ReturnType<typeof resolveClassNode>) => void,
+  elementVisitors: RuleListener = {}
+): RuleListener {
   const classAttributeRegex = new RegExp(`^(?:${settings.classAttributes.join('|')})$`)
   const classFunctionsRegex = new RegExp(`^(?:${settings.classFunctions.join('|')})$`)
   const classDeclarationsRegex = new RegExp(`^(?:${settings.classDeclarations.join('|')})$`)
@@ -80,6 +88,7 @@ export default function defineVisitors({ context, settings }: { context: RuleCon
     })
   }
   const scriptVisitor: RuleListener = {
+    ...elementVisitors,
     CallExpression,
     JSXAttribute: function (node: any) {
       if (!node.name || !isClassAttribute(node.name)) return
@@ -136,6 +145,7 @@ export default function defineVisitors({ context, settings }: { context: RuleCon
     }
   }
   const templateBodyVisitor: RuleListener = {
+    ...elementVisitors,
     CallExpression,
     VAttribute: function (node: any) {
       // `:class` and `v-bind:class` bind classes; other directives such as `@class` (v-on) do not.
