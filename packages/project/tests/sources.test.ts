@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, expect, test } from 'vitest'
-import { findCSSManifestEntryFiles, findCSSManifestEntryFilesSync, findStetCSSWorkspaceDirectories } from '../src/entries'
+import { findCSSManifestEntryFiles, findCSSManifestEntryFilesSync, findStetCSSWorkspaceDirectories, findStetCSSWorkspaceDirectoriesSync } from '../src/entries'
 import { loadProjectManifest } from '../src/manifest'
 import { loadProjectManifestSync } from '../src/manifest-sync'
 import { findProjectSourceFiles, isProjectSourceFile, isProjectWalkedDirectory } from '../src/sources'
@@ -167,11 +167,10 @@ function createProjectWithNestedCheckouts() {
  * Guards #276: a git worktree or nested repository inside the project is another project, so
  * its CSS is never an entry. Before, a worktree without `node_modules` made every manifest load
  * of the main checkout (Vite build and dev, `stet-css lint`) fail on the worktree's unresolved
- * import, and its package became a workspace of the language server and ESLint. Ordinary
- * subdirectories and the root's own `.git` keep working.
+ * import. Ordinary subdirectories and the root's own `.git` keep working.
  * Reverse check: making entry discovery descend into nested checkouts turns only this test red.
  */
-test('treats nested git checkouts as project boundaries in entry and workspace discovery', async () => {
+test('treats nested git checkouts as project boundaries in entry discovery', async () => {
   const root = createProjectWithNestedCheckouts()
   const entries = [join(root, 'packages/ui/index.css'), join(root, 'src/style.css')]
 
@@ -179,10 +178,26 @@ test('treats nested git checkouts as project boundaries in entry and workspace d
   expect(findCSSManifestEntryFilesSync(root)).toStrictEqual(entries)
   await expect(loadProjectManifest(root)).resolves.toMatchObject({ entries })
   expect(loadProjectManifestSync(root)).toMatchObject({ entries })
-  await expect(findStetCSSWorkspaceDirectories(root)).resolves.toStrictEqual([
+})
+
+/**
+ * Guards that a StetCSS package in a nested git checkout (a submodule or nested repository)
+ * stays a workspace of its own: ESLint and the language server load its manifest with it as the
+ * root, so its files are checked against its own theme rather than the root's, which leaves its
+ * entries out. Both the async and the sync walk must agree.
+ * Reverse check: stopping either workspace walk at nested checkouts turns only this test red.
+ */
+test('keeps the packages of nested git checkouts as their own workspaces', async () => {
+  const root = createProjectWithNestedCheckouts()
+  const workspaces = [
     root,
-    join(root, 'packages/ui')
-  ])
+    join(root, '.claude/worktrees/feature-x'),
+    join(root, 'packages/ui'),
+    join(root, 'vendor-repo')
+  ]
+
+  await expect(findStetCSSWorkspaceDirectories(root)).resolves.toStrictEqual(workspaces)
+  expect(findStetCSSWorkspaceDirectoriesSync(root)).toStrictEqual(workspaces)
 })
 
 /**

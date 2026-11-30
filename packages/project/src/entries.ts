@@ -178,10 +178,7 @@ function hasStetCSSDependency(packageJSON: PackageJSON) {
 
 async function collectStetCSSPackageWorkspaceDirectories(root: string, directory: string, directories: Set<string>) {
   try {
-    const dirents = await readdir(directory, { withFileTypes: true })
-    // A nested git checkout is another project: its packages are never this project's workspaces (#276).
-    if (directory !== root && isCheckoutListing(dirents)) return
-    for (const dirent of dirents) {
+    for (const dirent of await readdir(directory, { withFileTypes: true })) {
       const file = join(directory, dirent.name)
       if (dirent.isDirectory()) {
         if (isIgnoredProjectDirectory(relative(root, file))) continue
@@ -204,10 +201,7 @@ async function collectStetCSSPackageWorkspaceDirectories(root: string, directory
 
 function collectStetCSSPackageWorkspaceDirectoriesSync(root: string, directory: string, directories: Set<string>) {
   try {
-    const dirents = readdirSync(directory, { withFileTypes: true })
-    // A nested git checkout is another project: its packages are never this project's workspaces (#276).
-    if (directory !== root && isCheckoutListing(dirents)) return
-    for (const dirent of dirents) {
+    for (const dirent of readdirSync(directory, { withFileTypes: true })) {
       const file = join(directory, dirent.name)
       if (dirent.isDirectory()) {
         if (isIgnoredProjectDirectory(relative(root, file))) continue
