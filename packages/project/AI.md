@@ -12,6 +12,7 @@ Resolves a project's manifest: discovers **entry** CSS files, finds workspace ro
 ## Risks
 
 - **Ignored directories** (`PROJECT_IGNORED_DIRECTORIES`) decide both which CSS files can be entries and which files feed static CSS; adding or removing one changes CSS output.
+- **Nested git checkouts** (#276): below the root, a directory holding `.git` (file or directory) is another project; source, entry and workspace discovery stop there (`src/checkout.ts`), and `isProjectWalkedDirectory` answers the same rule per path for `isProjectSourceFile` and the stylesheet's extra project directories. The root's own `.git` changes nothing.
 - **Entry markers**: discovery checks only a top-level `@import "@stet-css/core"`; imported files and package CSS files are never independent entries.
 - **Dependencies** come from compiler results, never from hardcoded package CSS filenames. `onDependency` names each stylesheet the compile reaches before it reads it, also when the load fails, and again on a cache hit; the language server watches through it.
 - **CSS only**: manifests load from `.css` files; JavaScript/TypeScript manifest loading is intentionally unsupported.

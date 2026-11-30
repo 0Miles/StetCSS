@@ -1,5 +1,6 @@
 import { readdir, realpath, stat } from 'node:fs/promises'
-import { basename, extname, isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { isCheckoutDirectory, isCheckoutListing } from './checkout'
 
 /**
  * File extensions read as project sources. Stylesheets are excluded: CSS reaches the
@@ -99,19 +100,35 @@ function isWithinProject(relativePath: string) {
 }
 
 /**
+ * Whether source and entry discovery from `projectDir` reach `directory`: `projectDir` itself, or
+ * a directory inside it under no ignored directory and no nested git checkout (a directory below
+ * `projectDir` holding a `.git` file or directory, `directory` included).
+ */
+export function isProjectWalkedDirectory(directory: string, projectDir: string) {
+  const root = resolve(projectDir)
+  const relativePath = relative(root, resolve(directory))
+  if (relativePath === '') return true
+  if (!isWithinProject(relativePath)) return false
+  const segments = toSegments(relativePath)
+  for (let index = 1; index <= segments.length; index++) {
+    if (isIgnoredDirectorySegments(segments.slice(0, index))) return false
+  }
+  for (let index = 1; index <= segments.length; index++) {
+    if (isCheckoutDirectory(join(root, ...segments.slice(0, index)))) return false
+  }
+  return true
+}
+
+/**
  * Whether `file` is one of the project's own source files: inside `projectDir`, with a
- * source extension, and outside every ignored directory.
+ * source extension, and in a directory the project walk reaches (`isProjectWalkedDirectory`).
  */
 export function isProjectSourceFile(file: string, projectDir: string) {
   const relativePath = relative(resolve(projectDir), resolve(file))
   if (!isWithinProject(relativePath)) return false
   const name = basename(relativePath)
   if (!sourceExtensions.has(extname(name)) || isIgnoredSourceFileName(name)) return false
-  const segments = toSegments(relativePath).slice(0, -1)
-  for (let index = 1; index <= segments.length; index++) {
-    if (isIgnoredDirectorySegments(segments.slice(0, index))) return false
-  }
-  return true
+  return isProjectWalkedDirectory(dirname(resolve(file)), projectDir)
 }
 
 async function getEntryType(path: string, dirent: { isDirectory(): boolean, isFile(): boolean, isSymbolicLink(): boolean }) {
@@ -140,6 +157,8 @@ async function collectProjectSourceFiles(root: string, segments: string[], files
     // Ignore directories that disappear or are unreadable while scanning.
     return
   }
+  // A nested git checkout is another project; the root's own `.git` is skipped by name below.
+  if (segments.length && isCheckoutListing(dirents)) return
   await Promise.all(dirents.map(async (dirent) => {
     const path = join(directory, dirent.name)
     const type = await getEntryType(path, dirent)
@@ -157,7 +176,7 @@ async function collectProjectSourceFiles(root: string, segments: string[], files
 
 /**
  * Lists the project's own source files under `projectDir` as sorted absolute paths,
- * following symlinked files and directories.
+ * following symlinked files and directories and stopping at nested git checkouts.
  */
 export async function findProjectSourceFiles(projectDir = process.cwd()) {
   const files: string[] = []

@@ -2,8 +2,10 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, expect, test } from 'vitest'
-import { findCSSManifestEntryFiles } from '../src/entries'
-import { findProjectSourceFiles, isProjectSourceFile } from '../src/sources'
+import { findCSSManifestEntryFiles, findCSSManifestEntryFilesSync, findStetCSSWorkspaceDirectories } from '../src/entries'
+import { loadProjectManifest } from '../src/manifest'
+import { loadProjectManifestSync } from '../src/manifest-sync'
+import { findProjectSourceFiles, isProjectSourceFile, isProjectWalkedDirectory } from '../src/sources'
 
 const roots: string[] = []
 
@@ -121,4 +123,108 @@ test('finds CSS entries outside the same ignored directories', async () => {
     join(root, 'public/index.css'),
     join(root, 'src/index.css')
   ])
+})
+
+/** Writes `files` (path to content) under `root`. */
+function writeFiles(root: string, files: Record<string, string>) {
+  for (const [file, content] of Object.entries(files)) {
+    mkdirSync(dirname(join(root, file)), { recursive: true })
+    writeFileSync(join(root, file), content)
+  }
+}
+
+/**
+ * The checkout layout of #276: the project root is a git repository, `.claude/worktrees/feature-x`
+ * is a git worktree (its `.git` is a file) and `vendor-repo` a nested repository (its `.git` is a
+ * directory). Both hold an entry whose import does not resolve, as a worktree whose dependencies
+ * are not installed yet does; `packages/ui` is an ordinary subdirectory.
+ */
+function createProjectWithNestedCheckouts() {
+  const root = createProject([])
+  const brokenEntry = "@import '@stet-css/core';\n@import './node_modules/some-ui/theme.css';"
+  const packageJSON = JSON.stringify({ dependencies: { '@stet-css/core': '^0.3.0' } })
+  writeFiles(root, {
+    '.git/HEAD': 'ref: refs/heads/main\n',
+    'package.json': packageJSON,
+    'src/style.css': "@import '@stet-css/core';",
+    'src/App.vue': '<template><div class="block"></div></template>',
+    'packages/ui/index.css': "@import '@stet-css/core';",
+    'packages/ui/Card.vue': '<template><div class="flex"></div></template>',
+    'packages/ui/package.json': packageJSON,
+    '.claude/worktrees/feature-x/.git': 'gitdir: /repo/.git/worktrees/feature-x\n',
+    '.claude/worktrees/feature-x/src/style.css': brokenEntry,
+    '.claude/worktrees/feature-x/src/App.vue': '<template><div class="hidden"></div></template>',
+    '.claude/worktrees/feature-x/package.json': packageJSON,
+    'vendor-repo/.git/HEAD': 'ref: refs/heads/main\n',
+    'vendor-repo/theme.css': brokenEntry,
+    'vendor-repo/lib/page.html': '<div class="grid"></div>',
+    'vendor-repo/package.json': packageJSON
+  })
+  return root
+}
+
+/**
+ * Guards #276: a git worktree or nested repository inside the project is another project, so
+ * its CSS is never an entry. Before, a worktree without `node_modules` made every manifest load
+ * of the main checkout (Vite build and dev, `stet-css lint`) fail on the worktree's unresolved
+ * import, and its package became a workspace of the language server and ESLint. Ordinary
+ * subdirectories and the root's own `.git` keep working.
+ * Reverse check: making entry discovery descend into nested checkouts turns only this test red.
+ */
+test('treats nested git checkouts as project boundaries in entry and workspace discovery', async () => {
+  const root = createProjectWithNestedCheckouts()
+  const entries = [join(root, 'packages/ui/index.css'), join(root, 'src/style.css')]
+
+  await expect(findCSSManifestEntryFiles(root)).resolves.toStrictEqual(entries)
+  expect(findCSSManifestEntryFilesSync(root)).toStrictEqual(entries)
+  await expect(loadProjectManifest(root)).resolves.toMatchObject({ entries })
+  expect(loadProjectManifestSync(root)).toMatchObject({ entries })
+  await expect(findStetCSSWorkspaceDirectories(root)).resolves.toStrictEqual([
+    root,
+    join(root, 'packages/ui')
+  ])
+})
+
+/**
+ * Guards #276 for the class set: sources inside a nested git checkout (worktree or repository)
+ * never feed the project's classes, and the single-path check a dev watcher uses agrees, so a
+ * file saved in a worktree neither adds its classes nor triggers a rebuild of the main checkout.
+ * Reverse check: making source discovery descend into nested checkouts turns only this test red
+ * in this package (and the stylesheet's nested checkout class-set test, which reads this walk).
+ */
+test('skips sources inside nested git checkouts', async () => {
+  const root = createProjectWithNestedCheckouts()
+  const sources = ['packages/ui/Card.vue', 'src/App.vue']
+  const nestedSources = ['.claude/worktrees/feature-x/src/App.vue', 'vendor-repo/lib/page.html']
+
+  await expect(findProjectSourceFiles(root)).resolves.toStrictEqual(sources.map((file) => join(root, file)))
+  for (const file of sources) {
+    expect(isProjectSourceFile(join(root, file), root), file).toBe(true)
+  }
+  for (const file of nestedSources) {
+    expect(isProjectSourceFile(join(root, file), root), file).toBe(false)
+  }
+  // A nested checkout read as a project of its own keeps its sources.
+  expect(isProjectSourceFile(join(root, 'vendor-repo/lib/page.html'), join(root, 'vendor-repo'))).toBe(true)
+})
+
+/**
+ * Guards the walk check callers use to decide whether a directory is already read from another
+ * one (Nuxt layers as extra project directories): a directory at or under a nested checkout is
+ * not reached, so a layer that is a git submodule is still read as its own project.
+ * Reverse check: ignoring nested checkouts in `isProjectWalkedDirectory` turns this test and the
+ * single-path check of the source test above red (`isProjectSourceFile` asks it), and the
+ * stylesheet's nested checkout class-set test.
+ */
+test('does not walk into nested git checkouts', () => {
+  const root = createProjectWithNestedCheckouts()
+
+  expect(isProjectWalkedDirectory(root, root)).toBe(true)
+  expect(isProjectWalkedDirectory(join(root, 'packages/ui'), root)).toBe(true)
+  expect(isProjectWalkedDirectory(join(root, 'vendor-repo'), root)).toBe(false)
+  expect(isProjectWalkedDirectory(join(root, 'vendor-repo/lib'), root)).toBe(false)
+  expect(isProjectWalkedDirectory(join(root, '.claude/worktrees/feature-x/src'), root)).toBe(false)
+  expect(isProjectWalkedDirectory(join(root, 'vendor-repo/lib'), join(root, 'vendor-repo'))).toBe(true)
+  expect(isProjectWalkedDirectory(join(root, 'dist'), root)).toBe(false)
+  expect(isProjectWalkedDirectory(dirname(root), root)).toBe(false)
 })
