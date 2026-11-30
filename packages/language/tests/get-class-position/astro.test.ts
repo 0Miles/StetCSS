@@ -1,6 +1,6 @@
 import { test, it, expect, describe } from 'vitest'
 import dedent from 'ts-dedent'
-import { expectClassPosition } from './test'
+import { expectClassPosition, readClassPositions } from './test'
 
 test.concurrent('class in ternary operator', () => {
   const target = 'class-a'
@@ -24,4 +24,10 @@ test.concurrent('mixed class assignment formats', () => {
     </div>
   `]
   expectClassPosition(target, contents, 'astro')
+})
+
+/** #294: a `class={…}` or `class:list={…}` expression adds only some of its strings. */
+test.concurrent('reads only the strings a class expression adds', () => {
+  expect(readClassPositions('astro', `<div class={mode === 'block' ? 'p:8px' : 'p:4px'}></div><div class:list={[{ 'w:1': mode === 'flex' }, 'm:1']}></div>`))
+    .toEqual(['p:8px', 'p:4px', 'w:1', 'm:1'])
 })

@@ -565,6 +565,24 @@ describe('source content linting', () => {
   })
 
   /**
+   * #294: a class binding adds its object keys, array items, ternary branches and the operands
+   * `&&` and `||` yield; a string it only compares is no class on the element, so it is not
+   * reported as unknown. The bound classes themselves are still checked (`is-fading`, `nope-*`).
+   */
+  test('checks only the strings a class binding adds', () => {
+    expect(unknownClassNames(`<template>
+  <div :class="{ 'is-fading': stage === 'BALL_GLOW_SHRINK' }">a</div>
+  <div :class="mode === 'dock' ? 'p:8px' : 'nope-a'">b</div>
+  <div :class="{ 'is-wide': mode === 'block' }">c</div>
+  <div v-bind:class="[sort === 'DESC' &amp;&amp; 'nope-b', 'nope-c', list.includes('nope-d') ? 'p:4px' : '']">d</div>
+</template>`, '/project/App.vue')).toEqual(['is-fading', 'nope-a', 'is-wide', 'nope-b', 'nope-c'])
+    expect(unknownClassNames(`<div class={mode === 'dock' ? 'nope-a' : 'p:4px'} class:p:8px={mode === 'nope-b'}></div>`, '/project/App.svelte'))
+      .toEqual(['nope-a'])
+    expect(unknownClassNames(`<div class:list={[{ 'nope-a': mode === 'dock' }, mode === 'nope-b' && 'p:4px']}></div>`, '/project/Page.astro'))
+      .toEqual(['nope-a'])
+  })
+
+  /**
    * #240: with decoded classes mapped back onto their source spelling, an attribute holding a
    * character reference is fixed in place: each class keeps its spelling and the reference
    * between them stays where it was. A space spelled `&#x20` without its `;` reads on into a hex

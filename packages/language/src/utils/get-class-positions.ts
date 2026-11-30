@@ -14,6 +14,7 @@ import {
 } from '@stet-css/lexer'
 import { getStetCSSAstroFrontmatter, getStetCSSAstroMarkupElements } from '@stet-css/lexer/astro'
 import { decodeStetCSSHTMLAttributeValue, decodeStetCSSJSXAttributeString } from '@stet-css/lexer/character-reference'
+import { collectStetCSSClassBindingStrings } from '@stet-css/lexer/class-binding'
 import { parseOxcOnSourceStack } from './oxc-stack'
 
 export interface ClassPosition {
@@ -138,6 +139,10 @@ const ASTRO_SOURCE_EXT = /\.astro$/
 
 /** The bindings the build reads decoded: Vue compiles `:class` from the decoded attribute. */
 const DECODED_CLASS_BINDINGS = new Set([':class', 'v-bind:class'])
+
+/** The `{…}` bindings whose expression adds classes in a Svelte or Astro file, read as written. */
+const EXPRESSION_CLASS_BINDINGS = new Set(['class', 'class:list'])
+const SVELTE_SOURCE_EXT = /\.svelte$/
 
 /**
  * One attribute of a tag's rest, as the HTML tokenizer reads it; `group` is `''` to capture its
@@ -346,11 +351,11 @@ export interface ElementClassAttribute {
   /** The value between its quotes; unset for an attribute with no value or an unquoted one. */
   valueRange?: SourceRange
   /**
-   * For a Vue binding: the bodies of the strings whose classes the binding adds, read as the ESLint
-   * plugin reads a `:class` expression (object keys, or a string, array or object value; array
-   * items; ternary branches; the right side of `&&` and `||`). Strings used otherwise, such as a
-   * comparison operand or a call argument, and templates holding expressions are left out. Empty
-   * when the binding does not parse.
+   * For a Vue binding: the bodies of the strings whose classes the binding adds as written, read
+   * by `collectStetCSSClassBindingStrings` (object keys, array items, ternary branches, the
+   * operands `&&`, `||` and `??` yield). Strings used otherwise, such as a comparison operand or
+   * an object value, strings passed to a call, and templates holding expressions are left out.
+   * Empty when the binding does not parse.
    */
   classStringRanges?: SourceRange[]
 }
@@ -362,69 +367,50 @@ export interface ElementClassAttributes {
   attributes: ElementClassAttribute[]
 }
 
-const SVELTE_SOURCE_EXT = /\.svelte$/
+/** A string in a class binding whose classes the binding adds; see `collectBindingClassStrings`. */
+interface BindingClassString {
+  /** Its body, between its quotes or backticks, in source offsets. */
+  range: SourceRange
+  /** Whether it reaches the element through a call (`cn('p:8')`). */
+  call: boolean
+  /** Whether it is a template literal holding placeholders. */
+  placeholders: boolean
+}
 
 /**
- * The bodies of the strings in a Vue class binding's value (`value`, the text between its quotes
- * as written, at `offset` in the source) whose classes the binding adds; see
- * `ElementClassAttribute.classStringRanges`. Vue decodes the value's character references before
- * it parses the expression (`n &gt; 0`), so the decoded value is parsed and each string mapped
- * back to where it is spelled. Keep in step with the ESLint plugin's `with-visit-class-node.ts`.
+ * The strings in a class binding's expression (`value`, as written, at `offset` in the source)
+ * whose classes the binding adds, as `collectStetCSSClassBindingStrings` reads them, so a
+ * comparison operand (`mode === 'dock'`) is not one. With `decode`, for a Vue binding: Vue decodes
+ * the value's character references before it parses the expression (`n &gt; 0`), so the decoded
+ * value is parsed and each string mapped back to where it is spelled. Undefined when the
+ * expression does not parse. `@stet-css/source` reads a binding through the same function.
  */
-function collectBindingClassStringRanges(value: string, offset: number): SourceRange[] {
-  const decoded = decodeStetCSSHTMLAttributeValue(value)
+function collectBindingClassStrings(value: string, offset: number, decode: boolean): BindingClassString[] | undefined {
+  const decoded = decode ? decodeStetCSSHTMLAttributeValue(value) : undefined
   // Wrapped in parentheses so an object literal parses as an expression, not a block.
-  const program = parseOxcOnSourceStack('binding.ts', `(${decoded.value}\n)`, { range: true, sourceType: 'module', lang: 'ts' })
+  const program = parseOxcOnSourceStack('binding.ts', `(${decoded?.value ?? value}\n)`, { range: true, sourceType: 'module', lang: 'ts' })
   const statement = (program as { body?: OxcNode[] } | undefined)?.body
-  if (!statement || statement.length !== 1 || statement[0].type !== 'ExpressionStatement') return []
-  const ranges: SourceRange[] = []
-  const addString = (node: OxcNode) => {
+  if (!statement || statement.length !== 1 || statement[0].type !== 'ExpressionStatement') return
+  // Where the spelling of a decoded unit starts and ends in `value`.
+  const spellingStart = (unit: number) => decoded ? decoded.starts[unit] : unit
+  const spellingEnd = (unit: number) => decoded ? decoded.ends[unit] : unit + 1
+  const strings: BindingClassString[] = []
+  for (const { node, call } of collectStetCSSClassBindingStrings(statement[0].expression)) {
+    if (node.type === 'Identifier') continue
     const range = getNodeRange(node)
-    if (!range) return
-    // Decoded units of the string, past the opening parenthesis: its quotes are the first and last.
+    if (!range) continue
+    // Units of the string, past the opening parenthesis: its quotes are the first and last.
     const first = range[0] - 1
     const last = range[1] - 2
-    if (last <= first) return
-    // The body runs from where the opening quote's spelling ends to where the closing one's begins.
-    ranges.push({ start: offset + decoded.ends[first], end: offset + decoded.starts[last] })
+    if (last <= first) continue
+    strings.push({
+      // The body runs from where the opening quote's spelling ends to where the closing one's begins.
+      range: { start: offset + spellingEnd(first), end: offset + spellingStart(last) },
+      call,
+      placeholders: node.type === 'TemplateLiteral' && !!(node.expressions as unknown[] | undefined)?.length
+    })
   }
-  const visit = (node: unknown) => {
-    if (!isOxcNode(node)) return
-    switch (node.type) {
-      case 'ParenthesizedExpression':
-        visit(node.expression)
-        return
-      case 'Literal':
-        if (typeof node.value === 'string') addString(node)
-        return
-      case 'TemplateLiteral':
-        if (!(node.expressions as unknown[] | undefined)?.length) addString(node)
-        return
-      case 'ConditionalExpression':
-        visit(node.consequent)
-        visit(node.alternate)
-        return
-      case 'LogicalExpression':
-        visit(node.right)
-        return
-      case 'ArrayExpression':
-        for (const element of (node.elements as unknown[] | undefined) ?? []) visit(element)
-        return
-      case 'ObjectExpression':
-        for (const property of (node.properties as unknown[] | undefined) ?? []) {
-          if (!isOxcNode(property) || property.type !== 'Property' || property.shorthand) continue
-          const value = property.value
-          if (isOxcNode(value) && ['Literal', 'ArrayExpression', 'ObjectExpression'].includes(value.type) && typeof value.value !== 'boolean') {
-            visit(value)
-          } else if (isOxcNode(property.key) && property.key.type === 'Literal') {
-            visit(property.key)
-          }
-        }
-        return
-    }
-  }
-  visit(statement[0].expression)
-  return ranges
+  return strings.sort((a, b) => a.range.start - b.range.start)
 }
 
 /**
@@ -459,7 +445,11 @@ export function getElementClassAttributes(textDocument: TextDocument): ElementCl
         nameRange: { start: nameStart, end: nameStart + name.length },
         ...(valueRange ? { valueRange } : {}),
         ...(valueRange && DECODED_CLASS_BINDINGS.has(name)
-          ? { classStringRanges: collectBindingClassStringRanges(value.slice(1, -1), valueRange.start) }
+          ? {
+            classStringRanges: (collectBindingClassStrings(value.slice(1, -1), valueRange.start, true) ?? [])
+              .filter((string) => !string.call && !string.placeholders)
+              .map((string) => string.range)
+          }
           : {})
       })
     }
@@ -1270,6 +1260,9 @@ export default function getClassPositions(
   // written, and a reference splitting a string gives their positions other ranges.
   const decodedBindingRanges: SourceRange[] = []
   const decodesBindings = VUE_SOURCE_EXT.test(documentPath)
+  // Svelte's `class={…}` and Astro's `class={…}` and `class:list={…}`, read as written.
+  const expressionBindingExpressions = new Set<ClassMatcher>()
+  const readsExpressionBindings = SVELTE_SOURCE_EXT.test(documentPath) || ASTRO_SOURCE_EXT.test(documentPath)
   if (classAttributeBindings) {
     const bindingExpressions: ClassMatcher[] = []
     for (const eachClassAttribute in classAttributeBindings) {
@@ -1278,6 +1271,9 @@ export default function getClassPositions(
       const binding: ClassMatcher = [eachClassAttribute + '=', eachClassAttributeBinding[0], eachClassAttributeBinding[1]]
       const quoted = binding[1] === '"' || binding[1] === '\''
       if (decodesBindings && quoted && DECODED_CLASS_BINDINGS.has(eachClassAttribute)) decodedBindingExpressions.add(binding)
+      if (readsExpressionBindings && binding[1] === '{' && binding[2] === '}' && EXPRESSION_CLASS_BINDINGS.has(eachClassAttribute)) {
+        expressionBindingExpressions.add(binding)
+      }
       bindingExpressions.push(binding)
     }
     // First, so a range both scans find keeps the binding's reading.
@@ -1306,6 +1302,12 @@ export default function getClassPositions(
         return
       }
       if (characterReferences) decodedBindingRanges.push({ start: eachAttrStart, end: eachClassPositionEnd })
+      // A class binding adds only some of its strings: not a comparison operand (`mode === 'dock'`)
+      // or an object value. One that does not parse keeps every string, as the scan below reads it.
+      const bindingClassStrings = characterReferences || (expressionBindingExpressions.has(eachClassMatcher) && isMarkup(eachAttrStart))
+        ? collectBindingClassStrings(eachClassPositionExpression, eachAttrStart, !!characterReferences)
+        : undefined
+      const firstBindingPosition = classPositions.length
 
       // Strings inside a template's `${…}` join its text at runtime; this scan cannot tell which
       // ends touch it, so it leaves them out.
@@ -1357,6 +1359,11 @@ export default function getClassPositions(
           acceptsClassRange,
           { scriptString: '`', characterReferences }
         ))
+      }
+
+      if (bindingClassStrings) {
+        const added = classPositions.splice(firstBindingPosition)
+        classPositions.push(...added.filter(({ range }) => bindingClassStrings.some((string) => string.range.start <= range.start && range.end <= string.range.end)))
       }
     })
   }

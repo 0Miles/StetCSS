@@ -46,11 +46,14 @@ describe('element class attributes', () => {
     expect(read('svelte', `<div class={on ? 'a' : 'b'}></div>`)[0][0]).toBe('class')
   })
 
-  /** Review round 1, F1: a string the binding compares or passes to a call adds no class. */
+  /**
+   * Review round 1, F1: a string the binding compares or passes to a call adds no class. Vue adds
+   * an object's keys, never its values, so `'d'` is none either (#294).
+   */
   it('lists only the binding strings whose classes Vue adds', () => {
     const content = `<template><div :class="[{ 'a': x === 'b', c: 'd', 'e': true }, f ? 'g' : fn('h'), i && 'j', \`k\`, \`l\${m}\`]"></div></template>`
     const [binding] = getElementClassAttributes(createDoc('vue', content))[0].attributes
-    expect(binding.classStringRanges?.map(({ start, end }) => content.slice(start, end))).toEqual(['a', 'd', 'e', 'g', 'j', 'k'])
+    expect(binding.classStringRanges?.map(({ start, end }) => content.slice(start, end))).toEqual(['a', 'e', 'g', 'j', 'k'])
     expect(getElementClassAttributes(createDoc('vue', `<template><div :class="{ 'a': "></div></template>`))[0].attributes[0].classStringRanges).toEqual([])
   })
 
