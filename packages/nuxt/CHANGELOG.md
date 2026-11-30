@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.5.0](https://github.com/0Miles/StetCSS/compare/nuxt-v0.4.0...nuxt-v0.5.0) (2026-11-30)
+
+
+### ⚠ BREAKING CHANGES
+
+* **project,astro:** `.md` files are no longer read for classes by default. Add Markdown that holds classes with `@source` in the CSS entry, e.g. `@source "../docs/**/*.md";`. Astro pages under `src/pages` are read by `@stet-css/astro` without changes.
+
+### Features
+
+* **project,astro:** stop reading .md files as default sources ([#295](https://github.com/0Miles/StetCSS/issues/295)) ([db1a3fe](https://github.com/0Miles/StetCSS/commit/db1a3fe058ed40a768cf6317a871cf5a72306ab9))
+
 ## [0.4.0](https://github.com/0Miles/StetCSS/compare/nuxt-v0.3.0...nuxt-v0.4.0) (2026-11-30)
 
 

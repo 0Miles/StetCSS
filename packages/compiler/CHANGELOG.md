@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/0Miles/StetCSS/compare/compiler-v0.4.0...compiler-v0.5.0) (2026-11-30)
+
+
+### Miscellaneous Chores
+
+* **compiler:** Synchronize stet-css versions
+
 ## [0.4.0](https://github.com/0Miles/StetCSS/compare/compiler-v0.3.0...compiler-v0.4.0) (2026-11-30)
 
 

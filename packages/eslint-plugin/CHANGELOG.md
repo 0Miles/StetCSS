@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.5.0](https://github.com/0Miles/StetCSS/compare/eslint-plugin-v0.4.0...eslint-plugin-v0.5.0) (2026-11-30)
+
+
+### Features
+
+* **eslint-plugin:** know project-defined CSS classes in no-invalid-classes ([#293](https://github.com/0Miles/StetCSS/issues/293)) ([abd5fd6](https://github.com/0Miles/StetCSS/commit/abd5fd6255c7e39b62d808ccf0a277614d4d42e1))
+
+
+### Bug Fixes
+
+* **lint:** accept a shorthand the generated CSS lets a later side override ([#297](https://github.com/0Miles/StetCSS/issues/297)) ([ff77a00](https://github.com/0Miles/StetCSS/commit/ff77a00851f152be29da2cff70c8e8be43ec728a))
+
 ## [0.4.0](https://github.com/0Miles/StetCSS/compare/eslint-plugin-v0.3.0...eslint-plugin-v0.4.0) (2026-11-30)
 
 

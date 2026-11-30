@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.5.0](https://github.com/0Miles/StetCSS/compare/cli-v0.4.0...cli-v0.5.0) (2026-11-30)
+
+
+### ⚠ BREAKING CHANGES
+
+* **project,astro:** `.md` files are no longer read for classes by default. Add Markdown that holds classes with `@source` in the CSS entry, e.g. `@source "../docs/**/*.md";`. Astro pages under `src/pages` are read by `@stet-css/astro` without changes.
+
+### Features
+
+* **cli:** list only the checked classes in stylish `inspect --classes` output ([#296](https://github.com/0Miles/StetCSS/issues/296)) ([3e32dfc](https://github.com/0Miles/StetCSS/commit/3e32dfca1cbeea4573516a85f821e27b453d8e69))
+* **cli:** stop reporting project-defined CSS classes as unknown in lint ([#293](https://github.com/0Miles/StetCSS/issues/293)) ([31fcfd2](https://github.com/0Miles/StetCSS/commit/31fcfd2ba6ad7ba8395ba773317c584c29ed21b5))
+* **project,astro:** stop reading .md files as default sources ([#295](https://github.com/0Miles/StetCSS/issues/295)) ([db1a3fe](https://github.com/0Miles/StetCSS/commit/db1a3fe058ed40a768cf6317a871cf5a72306ab9))
+
+
+### Bug Fixes
+
+* **lint:** keep reporting project-defined classes passed to [@compose](https://github.com/compose) ([#293](https://github.com/0Miles/StetCSS/issues/293)) ([f066111](https://github.com/0Miles/StetCSS/commit/f0661111492ad450c2794d1277883ad80a5e3c07))
+
 ## [0.4.0](https://github.com/0Miles/StetCSS/compare/cli-v0.3.0...cli-v0.4.0) (2026-11-30)
 
 
