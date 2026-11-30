@@ -36,7 +36,11 @@ const STYLE_BLOCK_EXTENSIONS = new Set(['.vue', '.svelte', '.astro'])
 const STYLE_BLOCK_RE = /<style\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/style>/gi
 const STYLE_LANG_RE = /\blang\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))/i
 
-/** `import 'x.css'`, `import s from 'x.css'`, `import('x.css')`, `require('x.css')`, also with a query. */
+/**
+ * `import <path>`, `import s from <path>`, `import(<path>)` and `require(<path>)`, where `<path>` is
+ * a quoted path ending in `.css`, also with a query. Examples here leave the quotes out: the
+ * published file is scanned for import specifiers (`check:packages`).
+ */
 const SCRIPT_CSS_IMPORT_RE = /\b(?:import|from|require)\s*\(?\s*(['"])([^'"\r\n]+?\.css)(?:[?#][^'"\r\n]*)?\1/g
 
 function isPreprocessed(syntax: CSSDefinedClassSyntax | undefined) {
@@ -284,9 +288,9 @@ export function getSourceStyleSheets(source: string, filename: string): SourceSt
 }
 
 /**
- * The `.css` files a script imports, as written and without a query: `import 'pkg/a.css'`,
- * `import styles from './a.css'`, `import('./a.css')` and `require('./a.css')`. Found by pattern
- * on the raw text, so a commented-out import counts too.
+ * The `.css` files a script imports, as written and without a query: the quoted `.css` path of a
+ * side-effect import, an import with bindings, a dynamic `import()` or a `require()` call (the
+ * tests list the spellings). Found by pattern on the raw text, so a commented-out import counts too.
  */
 export function findScriptCSSImportSources(source: string): string[] {
   const sources: string[] = []
