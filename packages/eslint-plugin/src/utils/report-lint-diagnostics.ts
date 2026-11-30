@@ -15,6 +15,7 @@ export const messageIdByCode: Record<string, string> = {
   'unknown-class': 'disallowUnknownClass',
   'conflicting-class': 'collisionClass',
   'partially-conflicting-class': 'partialCollisionClass',
+  'conflicting-element-class': 'elementCollisionClass',
   'prefer-canonical-class': 'preferClass',
   'prefer-native-declaration': 'preferClass',
   'prefer-variant-block': 'preferClass',

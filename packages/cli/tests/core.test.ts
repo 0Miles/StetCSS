@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest'
 import pkg from '../package.json' with { type: 'json' }
 
 interface TestDiagnostic {
+  ruleId?: string
   code: string
   sourceKind?: string
   fixes?: { kind: string, safety: string }[]
@@ -490,6 +491,38 @@ describe('lint command', () => {
         code: 'manifest-loading-error',
         sourceKind: 'manifest'
       }))
+    } finally {
+      fs.rmSync(cwd, { recursive: true, force: true })
+    }
+  })
+
+  /**
+   * Vue merges a static `class` and a `:class` binding onto one element, so a bound class that
+   * conflicts with a static one never switches as the binding intends (#278). Run with
+   * `--rules all`, as the ticket found it; the conflict carries no fix.
+   */
+  it('reports a :class binding that conflicts with the static class on the same element', () => {
+    const cwd = fs.mkdtempSync(resolve(os.tmpdir(), 'stet-css-cli-lint-element-conflict-'))
+    try {
+      const conflicting = `<template>\n  <div class="cursor:pointer" :class="{ 'cursor:not-allowed': disabled }">x</div>\n</template>\n`
+      const unrelated = `<template>\n  <div class="p:8px" :class="{ 'm:4px': x }">x</div>\n</template>\n`
+      fs.writeFileSync(resolve(cwd, 'Conflicting.vue'), conflicting)
+      fs.writeFileSync(resolve(cwd, 'Unrelated.vue'), unrelated)
+      const report = JSON.parse(runCLI(['lint', '--rules', 'all', '--exit-code', 'never', 'Conflicting.vue', 'Unrelated.vue'], { cwd }))
+      const byFile = Object.fromEntries(report.files.map((file: { filePath: string, diagnostics: TestDiagnostic[] }) => [
+        toReportPath(report.cwd, file.filePath),
+        file.diagnostics.filter((diagnostic) => diagnostic.ruleId === 'no-conflicting-classes')
+      ]))
+      expect(byFile['Unrelated.vue']).toEqual([])
+      expect(byFile['Conflicting.vue']).toEqual([expect.objectContaining({
+        code: 'conflicting-element-class',
+        message: 'Class "cursor:not-allowed" from :class conflicts with static class "cursor:pointer" on the same element; one always overrides the other, so the binding cannot switch between them.',
+        loc: { start: { line: 2, column: 42 }, end: { line: 2, column: 60 } }
+      })])
+      expect(byFile['Conflicting.vue'][0].fixes).toBeUndefined()
+
+      runCLI(['lint', '--rules', 'all', '--fix', '--exit-code', 'never', 'Conflicting.vue'], { cwd })
+      expect(fs.readFileSync(resolve(cwd, 'Conflicting.vue'), 'utf8')).toBe(conflicting)
     } finally {
       fs.rmSync(cwd, { recursive: true, force: true })
     }

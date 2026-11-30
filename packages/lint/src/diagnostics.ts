@@ -10,6 +10,7 @@ import {
   sortClassList
 } from './class-list-edits'
 import findClassConflicts from './find-class-conflicts'
+import findElementClassConflicts from './find-element-class-conflicts'
 import findPartialClassConflicts from './find-partial-class-conflicts'
 import type { RawValuePolicyOptions } from './find-unapproved-raw-value-classes'
 import findUnapprovedRawValueClasses from './find-unapproved-raw-value-classes'
@@ -67,6 +68,24 @@ export interface StetCSSLintReportOptions extends StetCSSClassListEditOptions {
 export interface StetCSSInvalidClassesReportOptions extends StetCSSLintReportOptions, ClassValidationOptions { }
 
 export type StetCSSConflictingClassesReportOptions = StetCSSLintReportOptions
+
+/** One class on an element, at a range in the caller's coordinates. */
+export interface StetCSSElementClass {
+  className: string
+  range: StetCSSLintRange
+}
+
+/** A class a binding may add to the element. */
+export interface StetCSSElementAddedClass extends StetCSSElementClass {
+  /** Where the class comes from, as the message names it: `:class`, `v-bind:class`, `a class: directive`. */
+  origin: string
+}
+
+/** The classes one element gets from its static `class` and from the bindings that add to it. */
+export interface StetCSSElementClasses {
+  staticClasses: StetCSSElementClass[]
+  addedClasses: StetCSSElementAddedClass[]
+}
 
 export interface StetCSSCanonicalClassesReportOptions extends StetCSSLintReportOptions, CanonicalClassNameOptions { }
 
@@ -156,6 +175,11 @@ function formatFullConflictMessage(removedClassNames: string[], keptClassNames: 
 
 function formatPartialConflictMessage(actual: string, replacement: string, conflict: string) {
   return `Replace ${formatClassName(actual)} with ${formatClassList(replacement)}; later class ${formatClassName(conflict)} overrides part of ${formatClassName(actual)}.`
+}
+
+function formatElementConflictMessage(className: string, origin: string, conflicts: string[]) {
+  const plural = conflicts.length !== 1
+  return `Class ${formatClassName(className)} from ${origin} conflicts with static ${plural ? 'classes' : 'class'} ${formatClassList(conflicts)} on the same element; one always overrides the other, so the binding cannot switch between them.`
 }
 
 function formatCanonicalClassMessage(actual: string, recommended: string) {
@@ -294,6 +318,43 @@ export function createConflictingClassesReport(
   }
 
   return createReport(diagnostics)
+}
+
+/**
+ * `no-conflicting-classes` across the lists one element merges: each class a binding may add
+ * that fully conflicts with a static class is reported at the added class. Which of the two applies
+ * follows the generated CSS, not the binding's condition, and which one to keep depends on intent,
+ * so there is no fix. Ranges are passed through in the caller's coordinates.
+ */
+export function createElementConflictingClassesReport(
+  element: StetCSSElementClasses,
+  css: StetCSS,
+  options: Pick<StetCSSLintReportOptions, 'severity'> = {}
+): StetCSSLintReport {
+  if (!element.staticClasses.length || !element.addedClasses.length) return createReport()
+  const severity = resolveSeverity('no-conflicting-classes', options.severity)
+  const conflicts = findElementClassConflicts(
+    element.staticClasses.map(({ className }) => className),
+    element.addedClasses.map(({ className }) => className),
+    css
+  )
+  return createReport(conflicts.map(({ index, className, conflicts }) => {
+    const { origin, range } = element.addedClasses[index]
+    const message = formatElementConflictMessage(className, origin, conflicts)
+    return {
+      ruleId: 'no-conflicting-classes',
+      code: 'conflicting-element-class',
+      message,
+      severity,
+      range: { start: range.start, end: range.end },
+      data: {
+        message,
+        className,
+        origin,
+        conflicts
+      }
+    }
+  }))
 }
 
 export function createCanonicalClassesReport(

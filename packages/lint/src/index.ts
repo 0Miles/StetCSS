@@ -7,6 +7,7 @@ export {
   sortClassList
 } from './class-list-edits'
 export { default as findClassConflicts } from './find-class-conflicts'
+export { default as findElementClassConflicts } from './find-element-class-conflicts'
 export { default as findPartialClassConflicts } from './find-partial-class-conflicts'
 export { default as findUnapprovedRawValueClasses } from './find-unapproved-raw-value-classes'
 export { default as getClassValidationIssues, createIgnoredClassesRegex } from './get-class-validation-issues'
@@ -15,6 +16,7 @@ export {
   createCanonicalComposeDirectiveReport,
   createClassListLintReport,
   createConflictingClassesReport,
+  createElementConflictingClassesReport,
   createInvalidClassesReport,
   createSortClassesReport,
   createUnapprovedRawValueClassesReport
@@ -36,6 +38,7 @@ export {
 
 export type { ClassConflict } from './find-class-conflicts'
 export type { StetCSSClassListEditOptions } from './class-list-edits'
+export type { ElementClassConflict } from './find-element-class-conflicts'
 export type { PartialClassConflict } from './find-partial-class-conflicts'
 export type {
   RawValuePolicyOptions,
@@ -55,6 +58,9 @@ export type {
   StetCSSCanonicalClassesReportOptions,
   StetCSSClassListLintReportOptions,
   StetCSSConflictingClassesReportOptions,
+  StetCSSElementAddedClass,
+  StetCSSElementClass,
+  StetCSSElementClasses,
   StetCSSLintDiagnostic,
   StetCSSLintDiagnosticData,
   StetCSSLintDiagnosticSeverity,
