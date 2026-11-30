@@ -50,6 +50,11 @@
       "types": "./dist/character-reference.d.ts",
       "import": "./dist/character-reference.js",
       "default": "./dist/character-reference.js"
+    },
+    "./class-binding": {
+      "types": "./dist/class-binding.d.ts",
+      "import": "./dist/class-binding.js",
+      "default": "./dist/class-binding.js"
     }
   },
   "typesVersions": {
@@ -62,6 +67,9 @@
       ],
       "./character-reference": [
         "./dist/character-reference.d.ts"
+      ],
+      "./class-binding": [
+        "./dist/class-binding.d.ts"
       ]
     }
   },

@@ -95,6 +95,23 @@ function walkPlaceholder(content: string, index: number, visitor: PlaceholderVis
   return -1
 }
 
+const SKIP_EXPRESSION: PlaceholderVisitor = {
+  string() {},
+  templateStart() {},
+  templateEnd() {},
+  placeholderStart() {},
+  placeholderEnd() {}
+}
+
+/**
+ * The index of the `}` that closes the expression starting at `index`, just after its `{` (a
+ * markup expression such as Astro's `class={…}`), read past the strings, braces and template
+ * literals inside it as a placeholder's is. Returns -1 when none does.
+ */
+export function findExpressionEnd(content: string, index: number): number {
+  return walkPlaceholder(content, index, SKIP_EXPRESSION)
+}
+
 /**
  * Pushes to `parts` the strings and template literals of the placeholder whose `$` is at `start`,
  * each followed by a space, with the placeholders of those templates and the fragments touching

@@ -1,4 +1,5 @@
 import { extractClassCandidates } from '../extract-class-candidates'
+import { addClassBindingClasses } from './class-binding'
 import { extractOxcClasses } from './oxc'
 import { loadOptionalPeer } from './optional-peer'
 import type { SourceAdapter, SourceAdapterInput } from './types'
@@ -16,13 +17,13 @@ interface SvelteAttributeValue extends SvelteRange {
   type?: string
   data?: string
   raw?: string
+  expression?: unknown
 }
 
 interface SvelteAttribute {
   type?: string
   name?: string
   value?: SvelteAttributeValue[]
-  expression?: SvelteRange
 }
 
 interface SvelteScript extends SvelteRange {
@@ -78,16 +79,18 @@ function visitMarkup(node: SvelteMarkupNode | undefined, source: string, content
   if (Array.isArray(node.attributes)) {
     for (const attribute of node.attributes) {
       if (attribute.type === 'Class') {
+        // `class:name={condition}`: the name is the class; the expression only decides whether
+        // it applies, so a string compared there (`mode === 'block'`) is no candidate.
         addClassString(classes, attribute.name)
-        if (attribute.expression?.start != null && attribute.expression?.end != null) {
-          addOxc(classes, source, content.slice(attribute.expression.start, attribute.expression.end))
-        }
         continue
       }
       if (attribute.type !== 'Attribute' || attribute.name !== 'class') continue
       for (const value of attribute.value || []) {
         if (value.type === 'Text') {
           addClassString(classes, value.data ?? value.raw)
+        } else if (value.type === 'MustacheTag' && value.expression) {
+          // Svelte parsed the expression already; only the strings it adds are candidates.
+          addClassBindingClasses(classes, value.expression)
         } else if (value.start != null && value.end != null) {
           addOxc(classes, source, content.slice(value.start, value.end))
         }

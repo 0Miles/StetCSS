@@ -370,6 +370,58 @@ const frontmatterClasses = 'fg:red'
     ])
   })
 
+  /**
+   * #294: a class binding adds its object keys, array items, ternary branches and the operands
+   * `&&` and `||` yield, so a string it only compares, or passes to a call used as a condition,
+   * is no candidate: `'block'` in `mode === 'block'` would generate `.block{display:block}` for
+   * no element.
+   */
+  describe('class bindings', () => {
+    test('extracts only the strings a Vue binding adds', async () => {
+      const classes = await extractVueClasses('App.vue', `
+        <template>
+          <div :class="{ 'is-fading': stage === 'BALL_GLOW_SHRINK' }">a</div>
+          <div :class="mode === 'dock' ? 'p:8px' : 'p:4px'">b</div>
+          <div v-bind:class="{ 'is-wide': mode === 'block', active }">c</div>
+          <div :class="[size, { hidden: list.includes('grid') }, on &amp;&amp; 'fg:red', cls || 'm:1', cn('flex', ok &amp;&amp; 'gap:2')]">d</div>
+        </template>
+      `)
+      expect(classes).toEqual(expect.arrayContaining(['is-fading', 'p:8px', 'p:4px', 'is-wide', 'active', 'hidden', 'fg:red', 'm:1', 'flex', 'gap:2']))
+      for (const operand of ['BALL_GLOW_SHRINK', 'dock', 'block', 'grid', 'stage', 'mode', 'size', 'on', 'ok']) {
+        expect(classes, operand).not.toContain(operand)
+      }
+    })
+
+    test('extracts a Vue binding that does not parse from its text', async () => {
+      await expect(extractVueClasses('App.vue', `<template><div :class="{ 'p:8px' }"></div></template>`))
+        .resolves.toEqual(['p:8px'])
+    })
+
+    test('extracts only the strings a Svelte class expression adds, and no class: directive condition', async () => {
+      const classes = await extractSvelteClasses('App.svelte', `
+        <div class={mode === 'block' ? 'p:8px' : 'p:4px'}>a</div>
+        <div class="x {mode === 'grid' ? 'p:2' : ''}" class:is-wide={mode === 'flex'}>b</div>
+        <div class={[{ 'm:1': size === 'inline' }, ok && 'gap:2']}>c</div>
+      `)
+      expect(classes).toEqual(expect.arrayContaining(['p:8px', 'p:4px', 'x', 'p:2', 'is-wide', 'm:1', 'gap:2']))
+      for (const operand of ['block', 'grid', 'flex', 'inline', 'ok']) {
+        expect(classes, operand).not.toContain(operand)
+      }
+    })
+
+    test('extracts only the strings an Astro class or class:list expression adds', () => {
+      const classes = extractAstroClasses('Page.astro', `
+<div class={mode === 'block' ? 'p:8px' : 'p:4px'}>a</div>
+<div class:list={[{ 'w:1': mode === 'flex' }, 'm:1', { '}': 1 }]}>b</div>
+<div class={\`gap:2 \${on ? 'fg:red' : ''}\`} class:list={{ hidden }}>c</div>
+`)
+      expect(classes).toEqual(expect.arrayContaining(['p:8px', 'p:4px', 'w:1', 'm:1', 'gap:2', 'fg:red', 'hidden']))
+      for (const operand of ['block', 'flex', 'mode', 'on']) {
+        expect(classes, operand).not.toContain(operand)
+      }
+    })
+  })
+
   test('warns once per peer and falls back to text extraction when an optional framework parser is missing', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     setOptionalPeerImporterForTest(async () => {
