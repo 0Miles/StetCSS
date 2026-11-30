@@ -47,7 +47,7 @@ describe('stetCSS options', () => {
     const { css } = await buildProject({
       plugins: [stetCSS({ adapters: [probeAdapter] })],
       prefix: 'stet-css-vite-adapters-',
-      styleCSS: '@import "@stet-css/core";\n',
+      styleCSS: '@import "@stet-css/core";\n@source "../adapter-probe.md";\n',
       setup: (root) => writeFileSync(join(root, 'adapter-probe.md'), 'probe\n')
     })
 

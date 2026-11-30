@@ -25,6 +25,11 @@ export interface PluginHost {
   projectDir?: string
   /** More project directories read by the project rules, such as Nuxt layers. */
   extraProjectDirs?: string[]
+  /**
+   * Patterns the class set reads like `@source`, absolute or relative to the project root: the
+   * framework's own pages that are no project source, such as Astro's Markdown pages.
+   */
+  include?: string[]
   /** Absolute files or directories the class set never reads: the framework's build output. */
   ignorePaths?: string[]
 }

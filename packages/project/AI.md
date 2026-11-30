@@ -11,6 +11,7 @@ Resolves a project's manifest: discovers **entry** CSS files, finds workspace ro
 
 ## Risks
 
+- **Source extensions** (`PROJECT_SOURCE_EXTENSIONS`) decide which files feed static CSS; adding or removing one changes CSS output. `.md` is out (#295): its prose turned into rules, and the CSS followed whichever documents a checkout held. `.mdx` stays; `@stet-css/astro` adds Astro's Markdown pages through the Vite plugin host's `include`, and other projects use `@source`.
 - **Ignored directories** (`PROJECT_IGNORED_DIRECTORIES`) decide both which CSS files can be entries and which files feed static CSS; adding or removing one changes CSS output.
 - **Nested git checkouts** (#276): below the root, a directory holding `.git` (file or directory) is another project; source and entry discovery stop there (`src/checkout.ts`), while the workspace walk still finds its StetCSS `package.json` so it stays its own workspace for ESLint and the language server, and `isProjectWalkedDirectory` answers the same rule per path for `isProjectSourceFile` and the stylesheet's extra project directories. The root's own `.git` changes nothing.
 - **Entry markers**: discovery checks only a top-level `@import "@stet-css/core"`; imported files and package CSS files are never independent entries.

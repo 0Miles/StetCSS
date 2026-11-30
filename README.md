@@ -36,6 +36,17 @@ Import `@stet-css/core` from the CSS entry your app already loads:
 
 The build scans your source files and writes the rules for the classes it finds into that stylesheet. Each integration's README covers its setup, and [`examples/`](examples) has a working project for each framework.
 
+### Markdown
+
+Markdown (`.md`) files are not source files: their prose would otherwise turn into CSS, so a design note mentioning `fg:red` would ship a `.fg\:red` rule, and the CSS would change with whichever documents a checkout or a Docker build context happens to hold. `.mdx` files are still read. `@stet-css/astro` reads the Markdown pages under `src/pages` itself. Where Markdown is pages elsewhere, such as a VitePress site or a documentation site, add it with `@source` in the CSS entry (paths are relative to the stylesheet):
+
+```css
+@import '@stet-css/core';
+@source "../docs/**/*.md";
+```
+
+Up to 0.4.0 every `.md` file outside dependency and build output directories was read. A project whose rules came from Markdown names those directories with `@source`; an `@source` pattern also reads inside `node_modules` and build output, so name the Markdown directories rather than `**/*.md` from the project root.
+
 ## Packages
 
 ### Build integrations

@@ -61,6 +61,6 @@ new StetCSSPlugin({
 | --- | --- | --- | --- |
 | `adapters` | `SourceAdapter[]` | `[]` | Custom source adapters. For each file the class set reads, the first adapter whose `test` matches extracts its classes, custom ones before the built-in ones. |
 
-`adapters` is the only option. Any other key throws and names `adapters`; a removed key such as `mode`, `injectRuntime` or `scanner` names its replacement, and class rules (`@safelist`, `@blocklist`, `@source`, `@source not`) go in the CSS entry. An adapter sees the files the class set reads: the project's source files and the entry's `@source` files. Scanner options passed straight to the plugin (`new StetCSSPlugin({ safelist })`) throw the same way.
+`adapters` is the only option. Any other key throws and names `adapters`; a removed key such as `mode`, `injectRuntime` or `scanner` names its replacement, and class rules (`@safelist`, `@blocklist`, `@source`, `@source not`) go in the CSS entry. An adapter sees the files the class set reads: the project's source files and the entry's `@source` files. `.md` files are not project sources, so the adapter above sees only the Markdown an `@source` names. Scanner options passed straight to the plugin (`new StetCSSPlugin({ safelist })`) throw the same way.
 
 See [`examples/webpack`](https://github.com/0Miles/StetCSS/tree/main/examples/webpack) for a complete project setup.

@@ -21,7 +21,7 @@ export default defineConfig({
 })
 ```
 
-`stetCSS()` builds static CSS. It reads classes from the project's files, `.astro` templates included, and writes their rules into the CSS that imports StetCSS. Nothing ships to the browser besides that CSS: no runtime script, no `<style id="stet-css">`. `astro dev` updates the CSS when a class changes.
+`stetCSS()` builds static CSS. It reads classes from the project's files, `.astro` templates included, and writes their rules into the CSS that imports StetCSS. Markdown is not a project source (see [Markdown](https://github.com/0Miles/StetCSS#markdown)), but the integration reads the Markdown pages under `src/pages` (the `pages` directory of `srcDir`); Markdown elsewhere, such as content collections, needs `@source`. Nothing ships to the browser besides that CSS: no runtime script, no `<style id="stet-css">`. `astro dev` updates the CSS when a class changes.
 
 Import StetCSS from a CSS file:
 
@@ -61,6 +61,6 @@ stetCSS({
 | --- | --- | --- | --- |
 | `adapters` | `SourceAdapter[]` | `[]` | Custom source adapters. For each file the class set reads, the first adapter whose `test` matches extracts its classes, custom ones before the built-in ones. |
 
-`adapters` is the only option. Any other key throws and names `adapters`; a removed key such as `mode`, `injectRuntime` or `scanner` names its replacement, and class rules (`@safelist`, `@blocklist`, `@source`, `@source not`) go in the CSS entry. An adapter sees the files the class set reads: the project's source files and the entry's `@source` files.
+`adapters` is the only option. Any other key throws and names `adapters`; a removed key such as `mode`, `injectRuntime` or `scanner` names its replacement, and class rules (`@safelist`, `@blocklist`, `@source`, `@source not`) go in the CSS entry. An adapter sees the files the class set reads: the project's source files and the entry's `@source` files. Markdown pages under `src/pages` are among them; other `.md` files reach the adapter only through `@source`.
 
 See [`examples/astro`](https://github.com/0Miles/StetCSS/tree/main/examples/astro) for a full project setup.

@@ -12,7 +12,7 @@ npm install @stet-css/stylesheet
 
 `@stet-css/stylesheet` detects StetCSS stylesheet entries, resolves stylesheet import graphs, compiles CSS-first directives, registers stylesheet sources, and composes final CSS with emittedGlobals metadata.
 
-It accepts structural scanner state from callers and does not depend on `@stet-css/scanner`. It decides the static class set itself: the project's own source files (from `@stet-css/project/sources`), plus every entry's `@source` files, minus every entry's `@source not` files, read through `@stet-css/source` adapters, plus `@safelist`, minus `@blocklist`. `resolveStylesheetSourceFiles()` lists those files and `isStylesheetSourceFile()` answers the same rule for one changed path.
+It accepts structural scanner state from callers and does not depend on `@stet-css/scanner`. It decides the static class set itself: the project's own source files (from `@stet-css/project/sources`), plus every entry's `@source` files and the caller's `include` patterns (a framework integration's own pages, such as Astro's Markdown pages), minus every entry's `@source not` files, read through `@stet-css/source` adapters, plus `@safelist`, minus `@blocklist`. `resolveStylesheetSourceFiles()` lists those files and `isStylesheetSourceFile()` answers the same rule for one changed path.
 
 ## API
 
