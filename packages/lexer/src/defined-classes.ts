@@ -144,8 +144,12 @@ function readClassName(selector: string, index: number) {
   return { name, end: cursor }
 }
 
-/** Adds the class names of one selector: each `.name` outside strings, comments and `[…]`. */
-function addSelectorClassNames(selector: string, names: Set<string>, preprocessed: boolean) {
+/**
+ * Adds the class names of one selector: each `.name` outside strings, comments and `[…]`. In Less
+ * a name followed by `(` is a parametric mixin (`.shadow(@depth) { … }`), which Less never outputs.
+ */
+function addSelectorClassNames(selector: string, names: Set<string>, syntax: CSSDefinedClassSyntax | undefined) {
+  const preprocessed = isPreprocessed(syntax)
   let bracketDepth = 0
   for (let index = 0; index < selector.length; index++) {
     const skipped = skipOpaque(selector, index, preprocessed, 0)
@@ -158,7 +162,7 @@ function addSelectorClassNames(selector: string, names: Set<string>, preprocesse
     else if (char === ']') bracketDepth = Math.max(0, bracketDepth - 1)
     else if (char === '.' && !bracketDepth) {
       const { name, end } = readClassName(selector, index + 1)
-      if (name) names.add(name)
+      if (name && !(syntax === 'less' && selector[end] === '(')) names.add(name)
       index = end - 1
     }
   }
@@ -194,7 +198,8 @@ function resolveNestedSelectors(selectors: string[], parents: readonly string[])
  * and `.card .title`, also inside `@media` or other at-rule blocks, inside `:is()`, `:not()` and
  * `:global()`, and through nesting, where `&__title` under `.card` defines `card__title`.
  * At-rule preludes (`@variant`, `@media`) and declarations define none, nor do attribute
- * selectors or classes continued by SCSS or Less interpolation (`.icon-#{$name}`).
+ * selectors, classes continued by SCSS or Less interpolation (`.icon-#{$name}`), or Less
+ * parametric mixin definitions (`.shadow(@depth) { … }`).
  */
 export function collectCSSClassSelectorNames(source: string, options: CollectCSSClassSelectorNamesOptions = {}): string[] {
   const preprocessed = isPreprocessed(options.syntax)
@@ -223,7 +228,7 @@ export function collectCSSClassSelectorNames(source: string, options: CollectCSS
       enclosing.push(parents)
       if (prelude && !prelude.startsWith('@')) {
         const selectors = resolveNestedSelectors(splitCSSSelectorList(prelude), parents)
-        for (const selector of selectors) addSelectorClassNames(selector, names, preprocessed)
+        for (const selector of selectors) addSelectorClassNames(selector, names, options.syntax)
         parents = selectors
       }
       statementStart = index + 1
