@@ -2,7 +2,7 @@ import { execFileSync } from 'child_process'
 import { createRequire } from 'module'
 import fs from 'node:fs'
 import os from 'node:os'
-import { relative, resolve } from 'path'
+import { basename, relative, resolve } from 'path'
 import { pathToFileURL } from 'url'
 import { describe, expect, it } from 'vitest'
 import pkg from '../package.json' with { type: 'json' }
@@ -488,6 +488,45 @@ describe('lint command', () => {
       } finally {
         fs.rmSync(cwd, { recursive: true, force: true })
       }
+    })
+
+    /**
+     * Prevents (#293 review F1): a project-defined class passed to `@compose` linting clean while
+     * the build fails on it (`Invalid @compose class`); the same class in markup stays known.
+     */
+    it('still reports a project-defined class passed to @compose', () => {
+      const cwd = fs.mkdtempSync(resolve(os.tmpdir(), 'stet-css-cli-lint-unknown-compose-'))
+      try {
+        fs.mkdirSync(resolve(cwd, 'src'))
+        fs.writeFileSync(resolve(cwd, 'src/style.css'), "@import '@stet-css/core';\n.my-btn { cursor: pointer; }\n")
+        fs.writeFileSync(resolve(cwd, 'src/other.css'), '.z { @compose my-btn; }\n')
+        fs.writeFileSync(resolve(cwd, 'src/index.html'), '<div class="my-btn"></div>\n')
+        const error = runFailedCLI(['lint', 'src/other.css', 'src/index.html', '--disallow-unknown-class'], { cwd })
+        const report = JSON.parse(String(error.stdout)) as { files: { filePath: string, diagnostics: { code: string, sourceKind: string, data?: { className?: string } }[] }[] }
+        expect(report.files.flatMap((file) => file.diagnostics
+          .filter((diagnostic) => diagnostic.code === 'unknown-class')
+          .map((diagnostic) => [basename(file.filePath), diagnostic.sourceKind, diagnostic.data?.className])))
+          .toEqual([['other.css', 'compose-directive', 'my-btn']])
+      } finally {
+        fs.rmSync(cwd, { recursive: true, force: true })
+      }
+    })
+
+    /** Prevents (#293 review F2): a Less parametric mixin definition, which Less never outputs, defining its name. */
+    it('still reports a class only a Less parametric mixin names', () => {
+      withVueProject('stet-css-cli-lint-unknown-less-mixin-', (cwd) => {
+        fs.writeFileSync(resolve(cwd, 'src/Card.vue'), [
+          '<template><div class="card-shadow card"></div></template>',
+          '<style lang="less">',
+          '.card-shadow(@depth) { box-shadow: 0 @depth 2px #000; }',
+          '.card { .card-shadow(1px); }',
+          '</style>',
+          ''
+        ].join('\n'))
+        const error = runFailedCLI(['lint', 'src/Card.vue', '--disallow-unknown-class'], { cwd })
+        expect(error.status).toBe(1)
+        expect(unknownMessages(JSON.parse(String(error.stdout)))).toEqual([unknownMessage('card-shadow')])
+      })
     })
 
     it('knows the style block classes of input read from stdin', () => {
