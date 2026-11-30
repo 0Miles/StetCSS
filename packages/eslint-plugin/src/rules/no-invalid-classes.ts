@@ -30,7 +30,8 @@ export default createRule({
         css,
         ruleId: 'no-invalid-classes',
         ruleOptions: {
-          disallowUnknownClass: options.disallowUnknownClass
+          disallowUnknownClass: options.disallowUnknownClass,
+          ignoredClasses: options.ignoredClasses
         }
       })
     }
@@ -41,7 +42,8 @@ export default createRule({
         resolved,
         createInvalidClassesReport(resolved.raw, css, {
           ...resolved.options,
-          disallowUnknownClass: options.disallowUnknownClass
+          disallowUnknownClass: options.disallowUnknownClass,
+          ignoredClasses: options.ignoredClasses
         }).diagnostics
       )
     })
