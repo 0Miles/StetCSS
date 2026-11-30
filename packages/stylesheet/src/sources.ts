@@ -1,7 +1,7 @@
 import { readFileSync, statSync } from 'node:fs'
 import { dirname, isAbsolute, matchesGlob, relative, resolve } from 'node:path'
 import fg from 'fast-glob'
-import { findProjectSourceFiles, isIgnoredProjectDirectory, isProjectSourceFile } from '@stet-css/project/sources'
+import { findProjectSourceFiles, isProjectSourceFile, isProjectWalkedDirectory } from '@stet-css/project/sources'
 import { extractSourceClassCandidates, type SourceAdapter } from '@stet-css/source'
 import { createFileStampCache } from '@stet-css/compiler'
 import { filterExcludedClasses, type ClassExcludePattern } from './class-exclusion'
@@ -130,12 +130,12 @@ export function resolveStylesheetIncludedFiles(scope: Pick<StylesheetSourceScope
   return withoutExcludedFiles(globIncludedFiles(toProjectPatterns(scope.include, projectDir), projectDir), projectDir, scope.exclude)
 }
 
-/** Whether `parentDir`'s project walk already reaches `dir`: inside it, under no ignored directory. */
+/**
+ * Whether `parentDir`'s project walk already reaches `dir`: inside it, under no ignored directory
+ * and no nested git checkout.
+ */
 function isWalkedFrom(dir: string, parentDir: string) {
-  const relativePath = relative(parentDir, dir)
-  if (!relativePath || relativePath.startsWith('..') || isAbsolute(relativePath)) return false
-  const segments = toPosixPath(relativePath).split('/')
-  return !segments.some((_, index) => isIgnoredProjectDirectory(segments.slice(0, index + 1).join('/')))
+  return dir !== parentDir && isProjectWalkedDirectory(dir, parentDir)
 }
 
 /**
