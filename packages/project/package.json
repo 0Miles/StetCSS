@@ -54,6 +54,11 @@
       "types": "./dist/sources.d.ts",
       "import": "./dist/sources.js",
       "default": "./dist/sources.js"
+    },
+    "./defined-classes": {
+      "types": "./dist/defined-classes.d.ts",
+      "import": "./dist/defined-classes.js",
+      "default": "./dist/defined-classes.js"
     }
   },
   "files": [

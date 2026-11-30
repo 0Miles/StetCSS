@@ -7,6 +7,7 @@ Resolves a project's manifest: discovers **entry** CSS files, finds workspace ro
 - Entry discovery belongs here alone: scanner, ESLint, the language server, and individual integrations rely on this package instead of discovering entries themselves.
 - Which files are the project's own sources (`./sources`: source extensions and ignored directories) belongs here too; entry discovery skips the same directories. `@stet-css/stylesheet` builds the static class set on top of it.
 - CSS import graphs and directive parsing: `@stet-css/compiler`.
+- Which classes the project defines in its own CSS (`./defined-classes`, #293): the CLI's and the ESLint plugin's unknown-class check both read them here; the scanners they use (class selectors, style blocks, script `.css` imports) are `@stet-css/lexer/defined-classes`.
 - Virtual module ids and `?stet-css-manifest` request helpers: `@stet-css/integration`.
 
 ## Risks
@@ -20,4 +21,5 @@ Resolves a project's manifest: discovers **entry** CSS files, finds workspace ro
 - **Entry extensions**: discovery reads `.css` by default (`CSS_MANIFEST_ENTRY_EXTENSIONS`), which manifest loading needs. Static CSS builds pass `extensions: STYLE_ENTRY_EXTENSIONS` to also find `.scss` and `.sass` entries; markers there still need their semicolon.
 - **Caches** (#202): entry discovery still lists every directory on each call but rereads a CSS file only when its stamp (mtime, ctime, size) changed; `loadProjectManifest({ cache: true })` reuses a compiled manifest while every entry and imported file keeps its stamp (`src/manifest-cache.ts`). Both use `createFileStampCache` from `@stet-css/compiler`. A cached result is shared between callers, so nothing may mutate it.
 - **Load results**: `loadManifest()` and `loadProjectManifest()` return the compile result (`manifest` plus `dependencies`); read `.manifest` when that is all a call site needs.
+- **Defined classes** (`collectProjectDefinedClassesSync`): classes in native selectors of the entries and the `.css` they `@import`, of `.vue`/`.svelte`/`.astro` `<style>` blocks, and of the `.css` sources import, following `@import` from each. A class read here is never reported unknown, so reading too widely hides typos; keep to what the ruling on #293 lists (no new syntax or config). Each file's result is kept by stamp in a `createFileStampCache`; the source walk (`findProjectSourceFilesSync`) runs on every call.
 - **Manifest loading** feeds the CLI, ESLint, language server, VS Code, diagnostics, and the Vite, Webpack, Next, and Nuxt integrations, so a behaviour change here crosses packages.
