@@ -5,7 +5,9 @@ import { isCheckoutDirectory, isCheckoutListing } from './checkout'
 
 /**
  * File extensions read as project sources. Stylesheets are excluded: CSS reaches the
- * class set only through stylesheet entries.
+ * class set only through stylesheet entries. `.md` is excluded too (#295): it is mostly
+ * prose, whose words would become rules; a project whose Markdown is pages adds it with
+ * `@source`, and `@stet-css/astro` adds Astro's Markdown pages itself.
  */
 export const PROJECT_SOURCE_EXTENSIONS: readonly string[] = [
   '.html',
@@ -21,7 +23,6 @@ export const PROJECT_SOURCE_EXTENSIONS: readonly string[] = [
   '.svelte',
   '.astro',
   '.vue',
-  '.md',
   '.mdx',
   '.pug',
   '.php'
@@ -90,7 +91,6 @@ export function isIgnoredProjectDirectory(relativeDirectory: string) {
 function isIgnoredSourceFileName(name: string) {
   return name.endsWith('.d.ts')
     || name.includes('.test.')
-    || name.endsWith('README.md')
 }
 
 function isWithinProject(relativePath: string) {

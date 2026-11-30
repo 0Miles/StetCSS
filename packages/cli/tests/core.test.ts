@@ -205,6 +205,90 @@ describe('inspect command', () => {
       fs.rmSync(cwd, { recursive: true, force: true })
     }
   })
+
+  describe('stylish output with --classes', () => {
+    const projectCSS = [
+      '@import "@stet-css/core";',
+      '@theme { --color-brand: #22ac38; }',
+      '@utilities { shadow-card { box-shadow: 0 2px 4px rgb(0 0 0 / .2); } }'
+    ].join('\n')
+
+    function withProject(test: (cwd: string) => void, css = projectCSS) {
+      const cwd = fs.mkdtempSync(resolve(os.tmpdir(), 'stet-css-cli-inspect-classes-'))
+      try {
+        fs.writeFileSync(resolve(cwd, 'index.css'), css)
+        fs.writeFileSync(resolve(cwd, 'index.html'), '<div class="fg:brand shadow-card hover:bg:red text-decoration:bad()"></div>')
+        test(cwd)
+      } finally {
+        fs.rmSync(cwd, { recursive: true, force: true })
+      }
+    }
+
+    /**
+     * Prevents (#296): checking a few classes printing every invalid scanner candidate of the
+     * project first, so the checked classes' results are buried, and judging `@theme` and
+     * `@utilities` classes by the default manifest.
+     */
+    it('lists only the checked classes and exits 1 when one is missing', () => {
+      withProject((cwd) => {
+        const error = runFailedCLI(['inspect', '--classes', 'fg:brand shadow-card hover:bg:red', '--format', 'stylish'], { cwd })
+        expect(error.status).toBe(1)
+        expect(String(error.stdout)).toBe([
+          'PRESENT fg:brand (generated)',
+          'PRESENT shadow-card (generated)',
+          'MISSING hover:bg:red (invalid)',
+          'Missing CSS: 1/3',
+          ''
+        ].join('\n'))
+        expect(String(error.stderr)).toBe('')
+      })
+    })
+
+    it('exits 0 when every checked class is present', () => {
+      withProject((cwd) => {
+        const output = runCLI(['inspect', '--classes', 'fg:brand shadow-card', '--format', 'stylish'], { cwd })
+        expect(output).toBe([
+          'PRESENT fg:brand (generated)',
+          'PRESENT shadow-card (generated)',
+          'Missing CSS: 0/2',
+          ''
+        ].join('\n'))
+      })
+    })
+
+    /**
+     * Prevents: `--max-warnings` failing a class check on scanner warnings the check does not print.
+     */
+    it('ignores scanner warnings for --max-warnings', () => {
+      withProject((cwd) => {
+        const output = runCLI(['inspect', '--classes', 'fg:brand', '--format', 'stylish', '--max-warnings', '0'], { cwd })
+        expect(output).toBe('PRESENT fg:brand (generated)\nMissing CSS: 0/1\n')
+      })
+    })
+
+    it('prints the full report with scanner diagnostics under --scanner-diagnostics', () => {
+      withProject((cwd) => {
+        const output = runCLI(['inspect', '--classes', 'fg:brand', '--format', 'stylish', '--scanner-diagnostics'], { cwd })
+        expect(output).toContain('Scanned 1 files, 1 stylesheet entries.')
+        expect(output).toContain('Missing CSS: 0/1')
+        expect(output).toContain('WARNING invalid-scanner-class: Scanner candidate "hover:bg:red" did not generate StetCSS rules.')
+        expect(output).toContain('WARNING invalid-scanner-class: Scanner candidate "text-decoration:bad()" did not generate StetCSS rules.')
+      })
+    })
+
+    /**
+     * Prevents: a broken entry silently judging the checked classes by the default manifest.
+     */
+    it('prints stylesheet errors to stderr and exits 1', () => {
+      withProject((cwd) => {
+        const error = runFailedCLI(['inspect', '--classes', 'block', '--format', 'stylish'], { cwd })
+        expect(error.status).toBe(1)
+        expect(String(error.stdout)).not.toContain('invalid-scanner-class')
+        expect(String(error.stdout)).toContain('block')
+        expect(String(error.stderr)).toMatch(/^ERROR stylesheet-error: .*CSS file not found/)
+      }, '@import "@stet-css/core";\n@import "./missing.css";')
+    })
+  })
 })
 
 describe('lint command', () => {

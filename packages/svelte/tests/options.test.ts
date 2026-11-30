@@ -42,7 +42,7 @@ describe('stetCSS options', () => {
     const root = mkdtempSync(join(packageDir, 'tests', '.tmp-adapters-'))
     try {
       writeFileSync(join(root, 'index.html'), '<link rel="stylesheet" href="./style.css">\n<h1 class="fg:crimson">Adapters</h1>\n')
-      writeFileSync(join(root, 'style.css'), '@import "@stet-css/core";\n')
+      writeFileSync(join(root, 'style.css'), '@import "@stet-css/core";\n@source "./adapter-probe.md";\n')
       writeFileSync(join(root, 'adapter-probe.md'), 'Read only by the custom adapter.\n')
 
       await build({

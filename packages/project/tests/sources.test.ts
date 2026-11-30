@@ -31,7 +31,7 @@ const sourceFiles = [
   'src/components/Card.svelte',
   'src/components/Panel.vue',
   'src/app.tsx',
-  'docs/guide.md',
+  'docs/guide.mdx',
   'public/pages/about.html',
   '.vitepress/theme/Layout.vue'
 ]
@@ -53,6 +53,8 @@ const nonSourceFiles = [
   'src/app.test.tsx',
   'src/env.d.ts',
   'README.md',
+  'docs/notes.md',
+  'src/pages/post.md',
   'src/styles.css',
   'src/data.json'
 ]
@@ -61,9 +63,12 @@ const nonSourceFiles = [
  * Guards which files count as the user's own sources, the base of the static class set.
  * Breaks when a build output, dependency or cache directory is scanned (stale or foreign
  * classes reach the CSS) or when a real template is skipped (its classes lose their rules).
+ * `.md` is prose, not a template (#295): `fg:red` written in a design note must not add a rule,
+ * and whether it does must not depend on which documents a checkout holds; `.mdx` stays a source.
  * Lists and the single-path check are asserted on the same tree so a watcher and a full
  * build cannot disagree about one file.
- * Reverse check: dropping the `.d.ts` file rule in `src/sources.ts` turns only this test red.
+ * Reverse check: dropping the `.d.ts` file rule in `src/sources.ts`, or adding `.md` back to
+ * `PROJECT_SOURCE_EXTENSIONS`, turns only this test red.
  */
 test('lists project source files outside dependency, build output and cache directories', async () => {
   const root = createProject([...sourceFiles, ...nonSourceFiles])

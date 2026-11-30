@@ -85,7 +85,7 @@ import {
 } from '@stet-css/project/sources'
 ```
 
-`findProjectSourceFiles(projectDir)` lists files with a source extension (`PROJECT_SOURCE_EXTENSIONS`) outside the ignored directories (`PROJECT_IGNORED_DIRECTORIES`: dependencies such as `node_modules` and `vendor`, version control, build output and tool caches, matched by name at any depth), skipping `*.d.ts`, `*.test.*` and `README.md` files. Symlinked files and directories are followed, except a link back to a directory it is already inside. `isProjectSourceFile(file, projectDir)` answers the same rule for one path, and `isProjectWalkedDirectory(directory, projectDir)` answers whether the walk from `projectDir` reaches a directory. Entry and workspace discovery skip the same directories. `.gitignore` is not read.
+`findProjectSourceFiles(projectDir)` lists files with a source extension (`PROJECT_SOURCE_EXTENSIONS`; `.mdx` is one, `.md` is not, see [Markdown](https://github.com/0Miles/StetCSS#markdown)) outside the ignored directories (`PROJECT_IGNORED_DIRECTORIES`: dependencies such as `node_modules` and `vendor`, version control, build output and tool caches, matched by name at any depth), skipping `*.d.ts` and `*.test.*` files. Symlinked files and directories are followed, except a link back to a directory it is already inside. `isProjectSourceFile(file, projectDir)` answers the same rule for one path, and `isProjectWalkedDirectory(directory, projectDir)` answers whether the walk from `projectDir` reaches a directory. Entry and workspace discovery skip the same directories. `.gitignore` is not read.
 
 ### Nested git checkouts
 

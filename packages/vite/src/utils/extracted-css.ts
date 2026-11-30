@@ -20,6 +20,7 @@ export function getStylesheetSourceContext(context: PluginContext): StylesheetSo
     styleCSSSources: sortStyleCSSSources(context.styleCSSSources),
     projectDir: getProjectDir(context),
     extraProjectDirs: context.host?.extraProjectDirs,
+    include: context.host?.include,
     ignorePaths: context.host?.ignorePaths
   }
 }

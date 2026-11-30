@@ -78,6 +78,7 @@ export default async function runProgram(argv: string[] = process.argv) {
     .option('--format <format>', 'Diagnostic output format: json or stylish.', 'json')
     .option('--exit-code <mode>', 'Exit code behavior: diagnostics or never.', 'diagnostics')
     .option('--max-warnings <number>', 'Exit with a non-zero status if warnings exceed this count.')
+    .option('--scanner-diagnostics', 'With --classes and --format stylish, also print the scanner state and its diagnostics.')
     .action(async (sourcePaths: string[], options: InspectOptions) => {
       const { default: runInspect } = await import('./inspect')
       await runInspect(sourcePaths, options)
