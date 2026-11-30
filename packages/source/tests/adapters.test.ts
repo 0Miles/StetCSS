@@ -399,15 +399,20 @@ const frontmatterClasses = 'fg:red'
       ["(on ? 'p:8px' : 'p:4px').trim()", ['p:8px', 'p:4px']],
       ["items.map((i) => (i.on ? 'p:1px' : 'p:2px'))", ['p:1px', 'p:2px']],
       ["{ sm: 'p:4px', lg: 'p:8px' }[size]", ['p:4px', 'p:8px']],
+      // Review round 2, F3: a parenthesised or cast lookup picks a value too, not a key.
+      ["({ sm: 'p:4px', lg: 'p:8px' })[size]", ['p:4px', 'p:8px']],
+      ["({ sm: 'p:4px', lg: 'p:8px' } as Record<string, string>)[size]", ['p:4px', 'p:8px']],
       ["{ ...{ 'p:8px': on }, 'fg:red': mode === 'block' }", ['p:8px', 'fg:red']],
       ["(mode === 'block' ? 'p:8px ' : '') + 'fg:red'", ['p:8px', 'fg:red']]
     ])('extracts the strings %s passes on, in Vue, Svelte and Astro', async (expression, expected) => {
       const vue = await extractVueClasses('/p/App.vue', `<template><div :class="${expression}"></div></template>`)
-      const svelte = await extractSvelteClasses('/p/App.svelte', `<div class={${expression}}></div>`)
+      // `lang="ts"`, so Svelte parses a cast in the markup as well.
+      const svelte = await extractSvelteClasses('/p/App.svelte', `<script lang="ts"></script><div class={${expression}}></div>`)
       const astro = extractAstroClasses('/p/Page.astro', `<div class={${expression}}></div>`)
       for (const classes of [vue, svelte, astro]) {
         expect(classes).toEqual(expect.arrayContaining(expected))
         expect(classes).not.toContain('block')
+        expect(classes).not.toContain('sm')
       }
     })
 

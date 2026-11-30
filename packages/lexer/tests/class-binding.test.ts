@@ -99,6 +99,10 @@ describe('collectStetCSSClassBindingStrings', () => {
     // `{ sm: 'p:4', lg: 'p:8' }[size]` picks a value; `classes[mode === 'a' ? 'x' : 'y']` names a member.
     expect(read({ type: 'MemberExpression', object: { type: 'ObjectExpression', properties: [prop(id('sm'), str('p:4')), prop(id('lg'), str('p:8'))] }, property: id('size'), computed: true }))
       .toEqual(['~p:4', '~p:8'])
+    // Review round 2, F3: also when the object is parenthesised or cast.
+    const lookup = { type: 'ObjectExpression', properties: [prop(id('sm'), str('p:4')), prop(id('lg'), str('p:8'))] }
+    expect(read({ type: 'MemberExpression', object: { type: 'ParenthesizedExpression', expression: { type: 'TSAsExpression', expression: lookup } }, property: id('size'), computed: true }))
+      .toEqual(['~p:4', '~p:8'])
     expect(read({ type: 'MemberExpression', object: id('classes'), property: cond(eq(id('mode'), str('a')), str('x'), str('y')), computed: true }))
       .toEqual([])
     // `{ ...{ 'p:8': on }, ...rest }` adds the keys it spreads.

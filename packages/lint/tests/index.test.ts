@@ -585,6 +585,9 @@ describe('source content linting', () => {
       .toEqual(['nope-a', 'nope-b'])
     expect(unknownClassNames(`<div class={['nope-a', on && 'nope-b'].filter(Boolean).join(' ')}></div>`, '/project/App.svelte'))
       .toEqual(['nope-a', 'nope-b'])
+    // Review round 2, F3: a parenthesised object lookup's values are checked.
+    expect(unknownClassNames(`<template><div :class="({ sm: 'nope-a', lg: 'nope-b' })[size]"></div></template>`, '/project/App.vue'))
+      .toEqual(['nope-a', 'nope-b'])
   })
 
   /**

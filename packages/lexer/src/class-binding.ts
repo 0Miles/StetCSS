@@ -34,6 +34,12 @@ const WRAPPED_EXPRESSIONS = new Set([
   'TSTypeAssertion'
 ])
 
+/** `node` without the parentheses, `as`, `satisfies` and `!` wrapped around it. */
+function unwrapExpression(node: unknown): unknown {
+  while (isScriptNode(node) && WRAPPED_EXPRESSIONS.has(node.type)) node = node.expression
+  return node
+}
+
 /** Nodes whose value holds no class string: names, numbers, booleans and types. */
 const CLASSLESS_NODES = new Set([
   'Identifier',
@@ -149,7 +155,8 @@ export function collectStetCSSClassBindingStrings(expression: unknown): StetCSSC
       }
       case 'MemberExpression': {
         // `{ sm: 'p:4', lg: 'p:8' }[size]` picks one of the object's values; its keys are names.
-        const object = node.object
+        // Also when parenthesised or cast: `({ … } as Record<string, string>)[size]`.
+        const object = unwrapExpression(node.object)
         if (isScriptNode(object) && object.type === 'ObjectExpression') {
           const values = ((object.properties as unknown[] | undefined) ?? [])
             .map((property) => isScriptNode(property) ? property.type === 'Property' ? property.value : property : undefined)

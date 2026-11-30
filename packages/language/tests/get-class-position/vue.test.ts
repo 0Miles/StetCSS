@@ -68,3 +68,9 @@ test.concurrent('reads the strings an operation in a class binding passes on', (
   expect(readClassPositions('vue', `<div :class="[{ sm: 'p:4', lg: 'p:8' }[size], (mode === 'dock' ? 'gap:2' : '').trim()]"></div>`))
     .toEqual(['p:4', 'p:8', 'gap:2'])
 })
+
+/** Review round 2, F3: a parenthesised or cast object lookup picks one of its values. */
+test.concurrent('reads the values a parenthesised object lookup picks from', () => {
+  expect(readClassPositions('vue', `<div :class="({ sm: 'p:4px', lg: 'p:8px' })[size]"></div>`)).toEqual(['p:4px', 'p:8px'])
+  expect(readClassPositions('vue', `<div :class="({ sm: 'p:4px', lg: 'p:8px' } as Record<string, string>)[size]"></div>`)).toEqual(['p:4px', 'p:8px'])
+})
