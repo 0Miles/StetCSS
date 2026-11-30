@@ -1,6 +1,6 @@
 # @stet-css/astro
 
-Owns the Astro integration: it registers `@stet-css/vite` through `astro:config:setup`, passing the Markdown pages under `srcDir`'s `pages` directory as the host's `include` (`.md` is no project source, #295), and nothing else. It injects no runtime, registers no middleware and rewrites no built HTML.
+Owns the Astro integration: it registers `@stet-css/vite` through `astro:config:setup`, passing the Markdown pages under `srcDir`'s `pages` directory as the host's `include` (`.md` is no project source, #295), and nothing else. A glob's `**` skips dot directories, so `.well-known`, the one Astro routes, has its own pattern. It injects no runtime, registers no middleware and rewrites no built HTML.
 
 ## Boundaries
 
