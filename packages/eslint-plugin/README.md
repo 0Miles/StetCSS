@@ -96,7 +96,9 @@ export default defineConfig([
 ])
 ```
 
-Classes from a component library or BEM naming are unknown to the manifest too. List them in `ignoredClasses`: each entry is a JavaScript regex source matched against the whole class name, so `'button-.*'` excludes `button-tertiary` but not `my-button-tertiary`. A matching class is never reported as unknown, but is still reported when it generates invalid CSS. `ignoredClasses` takes effect only with `disallowUnknownClass: true`; the CLI's `--ignore-class` option fills the same field.
+Classes the project defines in its own CSS are known: classes in native selectors of the CSS entry and the `.css` files it `@import`s, of the `<style>` blocks of `.vue`, `.svelte` and `.astro` files (the linted file's own blocks as currently edited), and of the `.css` files a source imports (`import 'primeicons/primeicons.css'`). So `.card__title` in a component's `<style>`, or `.my-btn` in the entry, is not reported, while a typo such as `flexx` still is. `stet-css lint --disallow-unknown-class` reads the same classes. In a long-running ESLint, a class added to another file is picked up within five seconds.
+
+Other classes from a component library or BEM naming are unknown to the manifest too. List them in `ignoredClasses`: each entry is a JavaScript regex source matched against the whole class name, so `'button-.*'` excludes `button-tertiary` but not `my-button-tertiary`. A matching class is never reported as unknown, but is still reported when it generates invalid CSS. `ignoredClasses` takes effect only with `disallowUnknownClass: true`; the CLI's `--ignore-class` option fills the same field.
 
 ```js
 import { defineConfig } from 'eslint/config'
