@@ -266,6 +266,63 @@ function getDocumentPath(textDocument: TextDocument) {
   return textDocument.uri.split(/[?#]/)[0]
 }
 
+interface MarkupStartTag {
+  /** Offset of the tag's `<`. */
+  start: number
+  /** Offset just after the tag's `>`, or the end of the file for a tag left open. */
+  end: number
+  tagName: string
+  /** Offset of `rest`, the text after the tag name through its `>`. */
+  restStart: number
+  rest: string
+}
+
+/**
+ * Walks the markup of an HTML, Vue or Svelte file as the HTML tokenizer reads it: `onContent`
+ * gets the content of each comment-free `<script>` and `<style>` element and of a Vue root
+ * `<template>` read as raw text, `onStartTag` every other start tag outside them.
+ */
+function walkMarkup(
+  source: string,
+  vue: boolean,
+  onContent: (range: SourceRange) => void,
+  onStartTag?: (tag: MarkupStartTag) => void
+) {
+  const token = new RegExp(MARKUP_TOKEN.source, MARKUP_TOKEN.flags)
+  // How many Vue `<template>` elements are open: at 0, a `<template>` is the SFC's root one.
+  let templateDepth = 0
+  for (let match = token.exec(source); match; match = token.exec(source)) {
+    const [element, name, startTagRest, closing, tagName, tagRest] = match
+    if (name) {
+      // The element's content, after its start tag.
+      onContent({ start: match.index + 1 + name.length + startTagRest.length, end: match.index + element.length })
+      continue
+    }
+    if (tagName && !closing) {
+      onStartTag?.({
+        start: match.index,
+        end: match.index + element.length,
+        tagName,
+        restStart: match.index + 1 + tagName.length,
+        rest: tagRest
+      })
+    }
+    if (!vue || tagName !== 'template') continue
+    if (closing) {
+      templateDepth = Math.max(0, templateDepth - 1)
+    } else if (templateDepth === 0 && isRawVueTemplate(tagRest)) {
+      // Raw text up to the first `</template`, which the scan then reads as the closing tag.
+      VUE_TEMPLATE_END.lastIndex = token.lastIndex
+      const end = VUE_TEMPLATE_END.exec(source)?.index ?? source.length
+      onContent({ start: token.lastIndex, end })
+      token.lastIndex = end
+      templateDepth++
+    } else if (!tagRest.endsWith('/>')) {
+      templateDepth++
+    }
+  }
+}
+
 function collectNonMarkupRanges(source: string, astro: boolean, vue: boolean) {
   const ranges: SourceRange[] = []
   if (astro) {
@@ -278,31 +335,64 @@ function collectNonMarkupRanges(source: string, astro: boolean, vue: boolean) {
     }
     return ranges
   }
-  const token = new RegExp(MARKUP_TOKEN.source, MARKUP_TOKEN.flags)
-  // How many Vue `<template>` elements are open: at 0, a `<template>` is the SFC's root one.
-  let templateDepth = 0
-  for (let match = token.exec(source); match; match = token.exec(source)) {
-    const [element, name, startTagRest, closing, tagName, tagRest] = match
-    if (name) {
-      // The element's content, after its start tag.
-      ranges.push({ start: match.index + 1 + name.length + startTagRest.length, end: match.index + element.length })
-      continue
-    }
-    if (!vue || tagName !== 'template') continue
-    if (closing) {
-      templateDepth = Math.max(0, templateDepth - 1)
-    } else if (templateDepth === 0 && isRawVueTemplate(tagRest)) {
-      // Raw text up to the first `</template`, which the scan then reads as the closing tag.
-      VUE_TEMPLATE_END.lastIndex = token.lastIndex
-      const end = VUE_TEMPLATE_END.exec(source)?.index ?? source.length
-      ranges.push({ start: token.lastIndex, end })
-      token.lastIndex = end
-      templateDepth++
-    } else if (!tagRest.endsWith('/>')) {
-      templateDepth++
-    }
-  }
+  walkMarkup(source, vue, (range) => ranges.push(range))
   return ranges
+}
+
+export interface ElementClassAttribute {
+  /** The attribute name as written: `class`, `:class`, `v-bind:class` or `class:active`. */
+  name: string
+  nameRange: SourceRange
+  /** The value between its quotes; unset for an attribute with no value or an unquoted one. */
+  valueRange?: SourceRange
+}
+
+export interface ElementClassAttributes {
+  tagName: string
+  /** The start tag, from its `<` through its `>`. */
+  range: SourceRange
+  attributes: ElementClassAttribute[]
+}
+
+const SVELTE_SOURCE_EXT = /\.svelte$/
+
+/**
+ * The attributes that put classes on one element, for each start tag that has any, in a Vue or
+ * Svelte file: `class`, and Vue's `:class` and `v-bind:class` bindings or Svelte's `class:`
+ * directives, which the framework merges with it onto the same element. Start tags are read as
+ * `getClassPositions` reads markup (outside comments, scripts, styles and a raw Vue root
+ * template). An attribute value holding a `>` or whitespace without quotes, such as Svelte's
+ * `class:a={x > y}`, ends the tag early as the HTML tokenizer would, so the attributes after it
+ * are not listed. Other files return no elements.
+ */
+export function getElementClassAttributes(textDocument: TextDocument): ElementClassAttributes[] {
+  const documentPath = getDocumentPath(textDocument)
+  const vue = VUE_SOURCE_EXT.test(documentPath)
+  const svelte = SVELTE_SOURCE_EXT.test(documentPath)
+  if (!vue && !svelte) return []
+  const isClassAttribute = (name: string) => name === 'class'
+    || (vue ? DECODED_CLASS_BINDINGS.has(name) : name.length > 'class:'.length && name.startsWith('class:'))
+  const elements: ElementClassAttributes[] = []
+  walkMarkup(textDocument.getText(), vue, () => {}, (tag) => {
+    const attributes: ElementClassAttribute[] = []
+    const attribute = new RegExp(TAG_ATTRIBUTE.source, TAG_ATTRIBUTE.flags)
+    for (const match of tag.rest.matchAll(attribute)) {
+      const [whole, name, value] = match
+      if (!isClassAttribute(name)) continue
+      const nameStart = tag.restStart + (match.index ?? 0)
+      const quoted = value !== undefined && /^(["'])[\s\S]*\1$/.test(value)
+      const valueStart = tag.restStart + (match.index ?? 0) + whole.length - (value?.length ?? 0)
+      attributes.push({
+        name,
+        nameRange: { start: nameStart, end: nameStart + name.length },
+        ...(quoted ? { valueRange: { start: valueStart + 1, end: valueStart + value.length - 1 } } : {})
+      })
+    }
+    if (attributes.length) {
+      elements.push({ tagName: tag.tagName, range: { start: tag.start, end: tag.end }, attributes })
+    }
+  })
+  return elements
 }
 
 /** How a context's source spelling decodes into its classes; `ClassPosition` carries the same fields. */

@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest'
+import { getElementClassAttributes } from '../../src'
+import createDoc from '../helpers/create-doc'
+
+/** Each element's class attributes as `name=value`, with the value sliced out of the source by its range. */
+function read(ext: 'vue' | 'svelte' | 'html', content: string) {
+  return getElementClassAttributes(createDoc(ext, content)).map((element) => element.attributes.map((attribute) => {
+    expect(content.slice(attribute.nameRange.start, attribute.nameRange.end)).toBe(attribute.name)
+    return attribute.valueRange
+      ? `${attribute.name}=${content.slice(attribute.valueRange.start, attribute.valueRange.end)}`
+      : attribute.name
+  }))
+}
+
+/**
+ * The attributes Vue and Svelte merge onto one element's class list, grouped by start tag, so lint
+ * can check the static `class` against the classes a binding or directive adds (#278).
+ */
+describe('element class attributes', () => {
+  it('groups a Vue class and its :class binding by element', () => {
+    expect(read('vue', `<template><div class="cursor:pointer" id="a" :class="{ 'cursor:not-allowed': disabled }"><p v-bind:class="x">t</p></div></template>`))
+      .toEqual([
+        ['class=cursor:pointer', `:class={ 'cursor:not-allowed': disabled }`],
+        ['v-bind:class=x']
+      ])
+  })
+
+  it('reads single quotes and leaves other directives and attributes out', () => {
+    expect(read('vue', `<template><a class='p:8px' @class="x" v-tooltip:class="y" className="z" :style="w"></a></template>`))
+      .toEqual([['class=p:8px']])
+  })
+
+  it('skips Vue scripts, comments and a raw root template', () => {
+    expect(read('vue', `<script>const t = '<div class="a" :class="b">'</script><!-- <i class="c"> -->`)).toEqual([])
+    expect(read('vue', `<template lang="pug">\ndiv(class="a")\n<b class="c"></b></template>`)).toEqual([])
+  })
+
+  it('reads Svelte class directives, which Vue files do not have', () => {
+    expect(read('svelte', `<div class="cursor:pointer" class:cursor:not-allowed={disabled} class:list></div>`))
+      .toEqual([['class=cursor:pointer', 'class:cursor:not-allowed', 'class:list']])
+    expect(read('vue', `<template><div class:active={x}></div></template>`)).toEqual([])
+    expect(read('svelte', `<div :class="x" class:={y}></div>`)).toEqual([])
+  })
+
+  it('leaves an unquoted value without a range', () => {
+    expect(read('svelte', `<div class={on ? 'a' : 'b'}></div>`)[0][0]).toBe('class')
+  })
+
+  it('returns nothing for other files', () => {
+    expect(read('html', `<div class="a" :class="b"></div>`)).toEqual([])
+  })
+})

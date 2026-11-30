@@ -13,9 +13,12 @@ export * from './semantic/types'
 export type { StetCSSManifest } from '@stet-css/schema/manifest'
 export {
   default as getClassPositions,
+  getElementClassAttributes,
   ClassPositionCache,
   type ClassPosition,
   type ClassPositionSettings,
+  type ElementClassAttribute,
+  type ElementClassAttributes,
   type GetClassPositionsOptions
 } from './utils/get-class-positions'
 export {
