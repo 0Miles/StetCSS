@@ -1,3 +1,4 @@
+import { readdirSync, realpathSync, statSync } from 'node:fs'
 import { readdir, realpath, stat } from 'node:fs/promises'
 import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { isCheckoutDirectory, isCheckoutListing } from './checkout'
@@ -181,5 +182,52 @@ async function collectProjectSourceFiles(root: string, segments: string[], files
 export async function findProjectSourceFiles(projectDir = process.cwd()) {
   const files: string[] = []
   await collectProjectSourceFiles(resolve(projectDir), [], files, [])
+  return files.sort()
+}
+
+function getEntryTypeSync(path: string, dirent: { isDirectory(): boolean, isFile(): boolean, isSymbolicLink(): boolean }) {
+  if (!dirent.isSymbolicLink()) {
+    return dirent.isDirectory() ? 'directory' : dirent.isFile() ? 'file' : undefined
+  }
+  try {
+    const stats = statSync(path)
+    return stats.isDirectory() ? 'directory' : stats.isFile() ? 'file' : undefined
+  } catch {
+    // Ignore broken symlinks.
+    return undefined
+  }
+}
+
+function collectProjectSourceFilesSync(root: string, segments: string[], files: string[], ancestors: readonly string[]) {
+  const directory = join(root, ...segments)
+  let dirents
+  let realDirectory: string
+  try {
+    realDirectory = realpathSync(directory)
+    if (ancestors.includes(realDirectory)) return
+    dirents = readdirSync(directory, { withFileTypes: true })
+  } catch {
+    return
+  }
+  if (segments.length && isCheckoutListing(dirents)) return
+  for (const dirent of dirents) {
+    const path = join(directory, dirent.name)
+    const type = getEntryTypeSync(path, dirent)
+    if (type === 'directory') {
+      const directorySegments = [...segments, dirent.name]
+      if (isIgnoredDirectorySegments(directorySegments)) continue
+      collectProjectSourceFilesSync(root, directorySegments, files, [...ancestors, realDirectory])
+      continue
+    }
+    if (type !== 'file') continue
+    if (!sourceExtensions.has(extname(dirent.name)) || isIgnoredSourceFileName(dirent.name)) continue
+    files.push(path)
+  }
+}
+
+/** `findProjectSourceFiles` for callers that cannot await, such as an ESLint rule. */
+export function findProjectSourceFilesSync(projectDir = process.cwd()) {
+  const files: string[] = []
+  collectProjectSourceFilesSync(resolve(projectDir), [], files, [])
   return files.sort()
 }

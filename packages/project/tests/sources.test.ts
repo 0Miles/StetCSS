@@ -5,7 +5,7 @@ import { afterEach, expect, test } from 'vitest'
 import { findCSSManifestEntryFiles, findCSSManifestEntryFilesSync, findStetCSSWorkspaceDirectories, findStetCSSWorkspaceDirectoriesSync } from '../src/entries'
 import { loadProjectManifest } from '../src/manifest'
 import { loadProjectManifestSync } from '../src/manifest-sync'
-import { findProjectSourceFiles, isProjectSourceFile, isProjectWalkedDirectory } from '../src/sources'
+import { findProjectSourceFiles, findProjectSourceFilesSync, isProjectSourceFile, isProjectWalkedDirectory } from '../src/sources'
 
 const roots: string[] = []
 
@@ -71,6 +71,7 @@ test('lists project source files outside dependency, build output and cache dire
   await expect(findProjectSourceFiles(root)).resolves.toStrictEqual(
     sourceFiles.map((file) => join(root, file)).sort()
   )
+  expect(findProjectSourceFilesSync(root)).toStrictEqual(sourceFiles.map((file) => join(root, file)).sort())
   for (const file of sourceFiles) {
     expect(isProjectSourceFile(join(root, file), root), file).toBe(true)
   }
@@ -101,6 +102,7 @@ test('follows symlinked source files and directories without looping', async () 
     join(root, 'src/app.tsx'),
     join(root, 'src/kit/Inner.vue')
   ])
+  expect(findProjectSourceFilesSync(root)).toStrictEqual(files)
   expect(isProjectSourceFile(join(root, 'src/Shared.vue'), root)).toBe(true)
   expect(isProjectSourceFile(join(root, 'src/kit/Inner.vue'), root)).toBe(true)
 })
@@ -213,6 +215,7 @@ test('skips sources inside nested git checkouts', async () => {
   const nestedSources = ['.claude/worktrees/feature-x/src/App.vue', 'vendor-repo/lib/page.html']
 
   await expect(findProjectSourceFiles(root)).resolves.toStrictEqual(sources.map((file) => join(root, file)))
+  expect(findProjectSourceFilesSync(root)).toStrictEqual(sources.map((file) => join(root, file)))
   for (const file of sources) {
     expect(isProjectSourceFile(join(root, file), root), file).toBe(true)
   }
