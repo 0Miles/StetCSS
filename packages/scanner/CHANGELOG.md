@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/0Miles/StetCSS/compare/scanner-v0.4.0...scanner-v0.5.0) (2026-11-30)
+
+
+### Miscellaneous Chores
+
+* **scanner:** Synchronize stet-css versions
+
 ## [0.4.0](https://github.com/0Miles/StetCSS/compare/scanner-v0.3.0...scanner-v0.4.0) (2026-11-30)
 
 
