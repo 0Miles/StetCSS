@@ -66,6 +66,14 @@ describe('collectCSSClassSelectorNames', () => {
     ].join('\n'), { syntax: 'scss' })).toEqual(['kept', 'after'])
     expect(collectCSSClassSelectorNames('.a { background: url(//cdn.example/a.png) } .b {}')).toEqual(['a', 'b'])
   })
+
+  /** Less outputs no rule for a parametric mixin definition, so its name defines no class. */
+  test('reads no class from a Less parametric mixin definition', () => {
+    expect(collectCSSClassSelectorNames('.card-shadow(@depth) { box-shadow: none }', { syntax: 'less' })).toEqual([])
+    expect(collectCSSClassSelectorNames('.m() when (iscolor(@c)) { .inner {} } .plain { .m(); }', { syntax: 'less' }))
+      .toEqual(['inner', 'plain'])
+    expect(collectCSSClassSelectorNames('.a:not(.b) {}', { syntax: 'less' })).toEqual(['a', 'b'])
+  })
 })
 
 describe('getSourceStyleSheets', () => {
