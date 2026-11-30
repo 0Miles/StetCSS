@@ -3,6 +3,7 @@ import settings, { Settings } from '../settings'
 import { StetCSS, createCSSWithNativeDeclarations, defaultManifest } from './stet-css'
 import { findCSSManifestEntryFilesSync, findStetCSSWorkspaceDirectoriesSync } from '@stet-css/project/entries'
 import { loadProjectManifestSync, type LoadProjectManifestResult } from '@stet-css/project/manifest-sync'
+import { collectProjectDefinedClassesSync, withSourceDefinedClasses } from '@stet-css/project/defined-classes'
 import path from 'node:path'
 import { existsSync } from 'node:fs'
 import isSameOrChildPath from './is-same-or-child-path'
@@ -117,6 +118,54 @@ function getFileCSS(context: RuleContext<any, any[]>, filename: string) {
     if (sourceCode) cssBySourceCode.set(sourceCode, css)
   }
   return css
+}
+
+/**
+ * How long a workspace's defined classes (#293) are trusted. Collecting them walks the workspace's
+ * sources, so it runs at most this often per workspace; a class added to a stylesheet or a saved
+ * component's `<style>` reaches the lint after at most this long. The linted file's own `<style>`
+ * blocks are read from its text on every lint.
+ */
+export const DEFINED_CLASSES_TTL_MS = ENTRY_DISCOVERY_TTL_MS
+
+const definedClassesByWorkspaceDirectory = new Map<string, { classes: ReadonlySet<string>, collectedAt: number }>()
+
+function getWorkspaceEntries(workspaceDir: string) {
+  const known = entriesByWorkspaceDirectory.get(workspaceDir)
+  return known && Date.now() - known.discoveredAt < ENTRY_DISCOVERY_TTL_MS
+    ? known.entries
+    : discoverEntries(workspaceDir)
+}
+
+function getWorkspaceDefinedClasses(workspaceDir: string) {
+  const known = definedClassesByWorkspaceDirectory.get(workspaceDir)
+  if (known && Date.now() - known.collectedAt < DEFINED_CLASSES_TTL_MS) return known.classes
+  const classes = collectProjectDefinedClassesSync(workspaceDir, { entries: getWorkspaceEntries(workspaceDir) })
+  definedClassesByWorkspaceDirectory.set(workspaceDir, { classes, collectedAt: Date.now() })
+  return classes
+}
+
+const definedClassesBySourceCode = new WeakMap<object, ReadonlySet<string>>()
+const noDefinedClasses: ReadonlySet<string> = new Set()
+
+/**
+ * The classes the linted file's project defines in its own CSS, plus those of the file's own
+ * `<style>` blocks: known to `no-invalid-classes` under `disallowUnknownClass`, as in the CLI.
+ */
+export function resolveDefinedClasses(context: RuleContext<any, any[]>): ReadonlySet<string> {
+  const sourceCode = context.sourceCode as (object & { getText(): string }) | undefined
+  let classes = sourceCode && definedClassesBySourceCode.get(sourceCode)
+  if (!classes) {
+    const filename = getContextFilename(context)
+    const projectClasses = filename
+      ? getWorkspaceDefinedClasses(resolveWorkspaceDirectory(context, filename))
+      : noDefinedClasses
+    classes = sourceCode
+      ? withSourceDefinedClasses(projectClasses, sourceCode.getText(), context.filename || '')
+      : projectClasses
+    if (sourceCode) definedClassesBySourceCode.set(sourceCode, classes)
+  }
+  return classes
 }
 
 // Text without a file on disk has no workspace, so it never shares the per-workspace cache.
