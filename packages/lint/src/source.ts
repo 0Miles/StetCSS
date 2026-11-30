@@ -434,7 +434,8 @@ const SVELTE_CLASS_DIRECTIVE_PREFIX = 'class:'
 /**
  * `no-conflicting-classes` across one element's static `class` and the Vue `:class` binding or
  * Svelte `class:` directives that add to it, which the framework merges onto the same element.
- * Static classes are the `class` value's own text; a Svelte `{…}` inside it is left out.
+ * Static classes are the `class` value's own text; a Svelte `{…}` inside it is left out. Bound
+ * classes come only from the binding strings `getElementClassAttributes` lists as adding classes.
  */
 function createElementConflictDiagnostics(
   contexts: ClassListContext[],
@@ -456,9 +457,9 @@ function createElementConflictDiagnostics(
         addedClasses.push({ className, range: { start, end: start + className.length }, origin: 'a class: directive' })
         continue
       }
-      const valueRange = attribute.valueRange
-      if (!valueRange) continue
-      addedClasses.push(...collectContextClasses(contexts.filter((context) => isWithin(context.range, valueRange)))
+      // Only the strings whose classes the binding adds: not a comparison operand or call argument.
+      const classStrings = new Set((attribute.classStringRanges ?? []).map(({ start, end }) => `${start}:${end}`))
+      addedClasses.push(...collectContextClasses(contexts.filter((context) => classStrings.has(`${context.range.start}:${context.range.end}`)))
         .map((item) => ({ ...item, origin: attribute.name })))
     }
     const report = createElementConflictingClassesReport({ staticClasses, addedClasses }, options.css, {

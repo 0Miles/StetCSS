@@ -345,6 +345,14 @@ export interface ElementClassAttribute {
   nameRange: SourceRange
   /** The value between its quotes; unset for an attribute with no value or an unquoted one. */
   valueRange?: SourceRange
+  /**
+   * For a Vue binding: the bodies of the strings whose classes the binding adds, read as the ESLint
+   * plugin reads a `:class` expression (object keys, or a string, array or object value; array
+   * items; ternary branches; the right side of `&&` and `||`). Strings used otherwise, such as a
+   * comparison operand or a call argument, and templates holding expressions are left out. Empty
+   * when the binding does not parse.
+   */
+  classStringRanges?: SourceRange[]
 }
 
 export interface ElementClassAttributes {
@@ -355,6 +363,61 @@ export interface ElementClassAttributes {
 }
 
 const SVELTE_SOURCE_EXT = /\.svelte$/
+
+/**
+ * The bodies of the strings in a Vue class binding's expression (`expression`, at `offset` in the
+ * source) whose classes the binding adds; see `ElementClassAttribute.classStringRanges`. Keep in
+ * step with the ESLint plugin's `with-visit-class-node.ts`.
+ */
+function collectBindingClassStringRanges(expression: string, offset: number): SourceRange[] {
+  // Wrapped in parentheses so an object literal parses as an expression, not a block.
+  const program = parseOxcOnSourceStack('binding.ts', `(${expression}\n)`, { range: true, sourceType: 'module', lang: 'ts' })
+  const statement = (program as { body?: OxcNode[] } | undefined)?.body
+  if (!statement || statement.length !== 1 || statement[0].type !== 'ExpressionStatement') return []
+  const ranges: SourceRange[] = []
+  const addString = (node: OxcNode) => {
+    const range = getNodeRange(node)
+    // Back to source offsets past the opening parenthesis, then inside the quotes.
+    if (range) ranges.push({ start: offset + range[0] - 1 + 1, end: offset + range[1] - 1 - 1 })
+  }
+  const visit = (node: unknown) => {
+    if (!isOxcNode(node)) return
+    switch (node.type) {
+      case 'ParenthesizedExpression':
+        visit(node.expression)
+        return
+      case 'Literal':
+        if (typeof node.value === 'string') addString(node)
+        return
+      case 'TemplateLiteral':
+        if (!(node.expressions as unknown[] | undefined)?.length) addString(node)
+        return
+      case 'ConditionalExpression':
+        visit(node.consequent)
+        visit(node.alternate)
+        return
+      case 'LogicalExpression':
+        visit(node.right)
+        return
+      case 'ArrayExpression':
+        for (const element of (node.elements as unknown[] | undefined) ?? []) visit(element)
+        return
+      case 'ObjectExpression':
+        for (const property of (node.properties as unknown[] | undefined) ?? []) {
+          if (!isOxcNode(property) || property.type !== 'Property' || property.shorthand) continue
+          const value = property.value
+          if (isOxcNode(value) && ['Literal', 'ArrayExpression', 'ObjectExpression'].includes(value.type) && typeof value.value !== 'boolean') {
+            visit(value)
+          } else if (isOxcNode(property.key) && property.key.type === 'Literal') {
+            visit(property.key)
+          }
+        }
+        return
+    }
+  }
+  visit(statement[0].expression)
+  return ranges
+}
 
 /**
  * The attributes that put classes on one element, for each start tag that has any, in a Vue or
@@ -382,10 +445,14 @@ export function getElementClassAttributes(textDocument: TextDocument): ElementCl
       const nameStart = tag.restStart + (match.index ?? 0)
       const quoted = value !== undefined && /^(["'])[\s\S]*\1$/.test(value)
       const valueStart = tag.restStart + (match.index ?? 0) + whole.length - (value?.length ?? 0)
+      const valueRange = quoted ? { start: valueStart + 1, end: valueStart + value.length - 1 } : undefined
       attributes.push({
         name,
         nameRange: { start: nameStart, end: nameStart + name.length },
-        ...(quoted ? { valueRange: { start: valueStart + 1, end: valueStart + value.length - 1 } } : {})
+        ...(valueRange ? { valueRange } : {}),
+        ...(valueRange && DECODED_CLASS_BINDINGS.has(name)
+          ? { classStringRanges: collectBindingClassStringRanges(value.slice(1, -1), valueRange.start) }
+          : {})
       })
     }
     if (attributes.length) {
