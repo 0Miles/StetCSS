@@ -90,6 +90,25 @@ npx @stet-css/cli inspect --classes "btn card" --format json --exit-code never
 
 Use `--classes` to ask whether specific class names are present in the generated CSS path. The report explains each checked class as `generated`, `native-css` (an entry's native CSS has a rule for it), `safelist`, `invalid`, `blocklisted`, or `not-detected`.
 
+#### Validate classes
+
+To check whether a few classes work in this project, run `inspect --classes` with `--format stylish`. Classes are judged by the manifest the project's CSS entries compile to, with their `@theme` tokens and `@utilities`, as the build judges them:
+
+```bash
+npx stet-css inspect --classes "fg:brand shadow-card hover:bg:red" --format stylish
+```
+
+```txt
+PRESENT fg:brand (generated)
+PRESENT shadow-card (generated)
+MISSING hover:bg:red (invalid)
+Missing CSS: 1/3
+```
+
+The output lists only the checked classes, one line each in the order given, and the command exits 1 when any of them is missing. The project's scanner diagnostics, such as `invalid-scanner-class` for every other invalid class in its sources, are left out and do not count towards `--max-warnings`; add `--scanner-diagnostics` to print the full stylish report instead. Stylesheet entry errors and warnings still go to stderr and still set the exit code, because a broken entry makes the classes be judged by the default manifest.
+
+A class is checked against the classes the scanned sources use: one no source uses yet is `MISSING ... (not-detected)` whether or not it is valid. Write it into a source file first and run the check again, or, from code, validate it with [`isClassValid()` and the project's manifest](../validator#validating-against-a-projects-manifest).
+
 The JSON report includes:
 
 | Field | Description |
@@ -114,6 +133,7 @@ Options:
 | `--format <format>` | `json` or `stylish` | `json` | Print machine-readable diagnostics or human-readable output. |
 | `--exit-code <mode>` | `diagnostics` or `never` | `diagnostics` | Control whether diagnostics set a non-zero exit code. |
 | `--max-warnings <number>` | `number` | none | Exit with a non-zero status when warnings exceed this count. |
+| `--scanner-diagnostics` | `boolean` | `false` | With `--classes` and `--format stylish`, print the full report with scanner diagnostics instead of only the checked classes. The JSON report always includes them. |
 
 ## Related docs
 
