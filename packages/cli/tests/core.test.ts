@@ -459,6 +459,47 @@ describe('lint command', () => {
       }
     })
 
+    /**
+     * Prevents (#293): `--disallow-unknown-class` reporting the classes a project styles with its
+     * own CSS (the entry's `.my-btn`, a component `<style>` block's `.card__title`, a class from a
+     * stylesheet a source imports) as unknown, which left only a BEM-wide `--ignore-class` that
+     * also passes typos. A class nothing defines (`flexx`) is still reported.
+     */
+    it('knows the classes the project defines in its entry, style blocks and imported CSS', () => {
+      const cwd = fs.mkdtempSync(resolve(os.tmpdir(), 'stet-css-cli-lint-unknown-defined-'))
+      try {
+        fs.mkdirSync(resolve(cwd, 'src'))
+        fs.mkdirSync(resolve(cwd, 'node_modules/primeicons'), { recursive: true })
+        fs.writeFileSync(resolve(cwd, 'src/style.css'), "@import '@stet-css/core';\n.my-btn { cursor: pointer; }\n")
+        fs.writeFileSync(resolve(cwd, 'src/main.ts'), "import 'primeicons/primeicons.css'\n")
+        fs.writeFileSync(resolve(cwd, 'node_modules/primeicons/primeicons.css'), '.pi-check:before { content: "x"; }\n')
+        fs.writeFileSync(resolve(cwd, 'src/Card.vue'), [
+          '<template>',
+          '  <div class="card__title my-btn pi-check flexx">title</div>',
+          '</template>',
+          '',
+          '<style scoped>',
+          '.card__title { font-weight: 600; }',
+          '</style>',
+          ''
+        ].join('\n'))
+        const error = runFailedCLI(['lint', 'src/**/*.vue', '--disallow-unknown-class'], { cwd })
+        expect(unknownMessages(JSON.parse(String(error.stdout)))).toEqual([unknownMessage('flexx')])
+      } finally {
+        fs.rmSync(cwd, { recursive: true, force: true })
+      }
+    })
+
+    it('knows the style block classes of input read from stdin', () => {
+      withVueProject('stet-css-cli-lint-unknown-defined-stdin-', (cwd) => {
+        const error = runFailedCLI(['lint', '--stdin', '--stdin-filepath', 'src/Card.vue', '--disallow-unknown-class'], {
+          cwd,
+          input: '<template><div class="card__title flexx"></div></template>\n<style>.card__title {}</style>\n'
+        })
+        expect(unknownMessages(JSON.parse(String(error.stdout)))).toEqual([unknownMessage('flexx')])
+      })
+    })
+
     it('rejects an --ignore-class pattern that is not a valid regex', () => {
       withVueProject('stet-css-cli-lint-unknown-bad-regex-', (cwd) => {
         const error = runFailedCLI(['lint', 'src/**/*.vue', '--disallow-unknown-class', '--ignore-class', 'button-('], { cwd })
