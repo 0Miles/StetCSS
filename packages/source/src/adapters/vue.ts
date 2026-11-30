@@ -1,4 +1,5 @@
 import { extractClassCandidates } from '../extract-class-candidates'
+import { addParsedClassBindingClasses } from './class-binding'
 import { extractOxcClasses } from './oxc'
 import { loadOptionalPeer } from './optional-peer'
 import type { SourceAdapter, SourceAdapterInput } from './types'
@@ -39,32 +40,43 @@ function add(classes: Set<string>, classNames: string[]) {
   }
 }
 
+function isClassBinding(prop: VueTemplateProp) {
+  return prop.type === DIRECTIVE_PROP && prop.name === 'bind' && !!prop.arg?.isStatic && prop.arg.content === 'class'
+}
+
 /** The value Vue compiles a `class` attribute or `:class` binding to, character references decoded. */
 function getDecodedClassValue(prop: VueTemplateProp) {
   if (prop.type === ATTRIBUTE_PROP) return prop.name === 'class' ? prop.value?.content : undefined
-  if (prop.type === DIRECTIVE_PROP && prop.name === 'bind' && prop.arg?.isStatic && prop.arg.content === 'class') {
-    return prop.exp?.content
-  }
+  if (isClassBinding(prop)) return prop.exp?.content
 }
 
 /**
- * Vue compiles attribute values and directive expressions with their character references
- * decoded. Extracts every `class` attribute and `:class` binding written with a reference by its
- * decoded value, and returns the template with those attributes blanked out, so the template text
- * extraction does not read them as written.
+ * Extracts the class attributes and bindings the template text extraction would misread, and
+ * returns the template with them blanked out, so that extraction does not read them again:
+ * - a `:class` or `v-bind:class` binding, by the strings Vue adds to the element
+ *   (`addParsedClassBindingClasses`), so a comparison operand such as `'block'` in
+ *   `mode === 'block'` is no candidate; a binding that does not parse is left to the rest below;
+ * - a `class` attribute or binding written with a character reference, by its decoded value:
+ *   Vue compiles attribute values and directive expressions with their references decoded.
  */
-function extractDecodedClassAttributes(classes: Set<string>, root: VueTemplateNode, template: string, templateStart: number) {
+function extractClassAttributes(classes: Set<string>, root: VueTemplateNode, template: string, templateStart: number, source: string) {
   const ranges: { start: number, end: number }[] = []
   const stack = [root]
   while (stack.length) {
     const node = stack.pop()!
     if (node.type === ELEMENT_NODE) {
       for (const prop of node.props || []) {
+        const range = { start: prop.loc.start.offset - templateStart, end: prop.loc.end.offset - templateStart }
+        const expression = isClassBinding(prop) ? prop.exp?.content : undefined
+        if (expression !== undefined && addParsedClassBindingClasses(classes, source, expression)) {
+          ranges.push(range)
+          continue
+        }
         if (!prop.loc.source.includes('&')) continue
         const value = getDecodedClassValue(prop)
         if (value === undefined) continue
         add(classes, extractClassCandidates(value))
-        ranges.push({ start: prop.loc.start.offset - templateStart, end: prop.loc.end.offset - templateStart })
+        ranges.push(range)
       }
     }
     for (const child of node.children || []) stack.push(child)
@@ -96,7 +108,7 @@ export async function extractVueClasses(source: string, content: string): Promis
     if (descriptor.template?.content) {
       const { template } = descriptor
       const content = template.ast
-        ? extractDecodedClassAttributes(classes, template.ast as VueTemplateNode, template.content, template.loc.start.offset)
+        ? extractClassAttributes(classes, template.ast as VueTemplateNode, template.content, template.loc.start.offset, source)
         : template.content
       add(classes, extractClassCandidates(content))
     }

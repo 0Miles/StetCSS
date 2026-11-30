@@ -2,11 +2,16 @@ import { removeSourceRanges } from '@stet-css/lexer'
 import { getStetCSSAstroFrontmatter, getStetCSSAstroMarkupElements } from '@stet-css/lexer/astro'
 import { decodeStetCSSHTMLAttributeValue } from '@stet-css/lexer/character-reference'
 import { extractClassCandidates } from '../extract-class-candidates'
+import { findExpressionEnd } from '../template-placeholders'
+import { addParsedClassBindingClasses } from './class-binding'
 import { extractOxcClasses, extractParsedOxcClasses } from './oxc'
 import type { SourceAdapter, SourceAdapterInput } from './types'
 
 // A static `class` attribute: quoted, or unquoted up to the characters that end an unquoted value.
 const STATIC_CLASS_ATTRIBUTE = /(?<=\s)class\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`{]+))/g
+
+// The start of a `class={…}` or `class:list={…}` expression attribute, through its `{`.
+const CLASS_BINDING = /(?<=\s)class(?::list)?\s*=\s*\{/g
 
 export const ASTRO_SOURCE_EXT = /\.astro(?:\?|$)/
 
@@ -57,6 +62,27 @@ function extractDecodedClassAttributes(classes: Set<string>, markup: string) {
   })
 }
 
+/**
+ * Extracts every `class={…}` and `class:list={…}` expression by the strings it adds to the element
+ * (`addParsedClassBindingClasses`), so a comparison operand such as `'block'` in
+ * `mode === 'block'` is no candidate, and removes it from the markup, so the markup text
+ * extraction does not read it as written. An expression that does not parse stays in the markup.
+ */
+function extractClassBindings(classes: Set<string>, markup: string, source: string) {
+  let result = ''
+  let cursor = 0
+  for (const match of markup.matchAll(CLASS_BINDING)) {
+    // Inside an expression already read, such as JSX in one.
+    if (match.index < cursor) continue
+    const start = match.index + match[0].length
+    const end = findExpressionEnd(markup, start)
+    if (end < 0 || !addParsedClassBindingClasses(classes, source, markup.slice(start, end))) continue
+    result += markup.slice(cursor, match.index) + ' '
+    cursor = end + 1
+  }
+  return result + markup.slice(cursor)
+}
+
 export function extractAstroClasses(source: string, content: string): string[] {
   const classes = new Set<string>()
   const { frontmatter, markup } = extractFrontmatter(content)
@@ -72,7 +98,7 @@ export function extractAstroClasses(source: string, content: string): string[] {
     add(classes, extractOxcClasses(`${source}.ts`, markup.slice(script.start, script.end)))
   }
   // The markup text: the markup without its script and style elements.
-  const template = extractDecodedClassAttributes(classes, removeSourceRanges(markup, elements))
+  const template = extractClassBindings(classes, extractDecodedClassAttributes(classes, removeSourceRanges(markup, elements)), source)
   add(classes, extractClassCandidates(template))
 
   return [...classes]

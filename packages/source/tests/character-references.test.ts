@@ -46,13 +46,14 @@ test.concurrent('extracts JSX attribute strings by the classes the compiled elem
 
 test('extracts Vue class attributes and bindings by the classes Vue renders', async () => {
   // Vue decodes every attribute value, but only `class` and `:class` name classes; the click
-  // handler is read as written by the template text extraction.
+  // handler is read as written by the template text extraction. The binding adds only the string
+  // its `&&` yields, not its condition `ok` (#294).
   await expect(extractVueClasses('App.vue', `
     <template>
       <div class="block&#32;hidden c&nbsp;d a&copyb"><p class=inline&#x2d;flex /></div>
       <span :class="ok &amp;&amp; 'flex&#32;grid'" @click="go('m&#32;n')" />
     </template>
-  `)).resolves.toEqual(['ok', 'flex', 'grid', 'block', 'hidden', 'c\u00A0d', 'a&copyb', 'inline-flex', 'go(\'m&#32;n\')', 'm&#32;n'])
+  `)).resolves.toEqual(['flex', 'grid', 'block', 'hidden', 'c\u00A0d', 'a&copyb', 'inline-flex', 'go(\'m&#32;n\')', 'm&#32;n'])
 })
 
 test('extracts Svelte class attributes by the classes Svelte renders', async () => {

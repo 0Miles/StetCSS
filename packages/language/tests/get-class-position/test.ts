@@ -42,6 +42,10 @@ export function getClassPosition(doc: ReturnType<typeof createDoc>, position: Pa
   })[0] ?? regexClassPosition
 }
 
+/** The classes `getClassPositions` reads in `content`, as written. */
+export const readClassPositions = (ext: keyof typeof languageIdOfExt, content: string, settings?: LanguageSettings) =>
+  getClassPositions(createDoc(ext, content), resolveSettings(settings)).map(({ range }) => content.slice(range.start, range.end))
+
 export const expectClassPosition = (target: string, contents: string[], ext: keyof typeof languageIdOfExt = 'html', settings?: LanguageSettings) => {
   const doc = createDoc(ext, contents.join(''))
   const classPosition = getClassPosition(doc, doc.positionAt(contents[0].length + target.length), settings)
