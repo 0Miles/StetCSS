@@ -234,7 +234,8 @@ export function createInvalidClassesReport(
 
   for (const item of classItems(items)) {
     const issues = getClassValidationIssues(item.token, css, {
-      disallowUnknownClass: options.disallowUnknownClass
+      disallowUnknownClass: options.disallowUnknownClass,
+      ignoredClasses: options.ignoredClasses
     })
     for (const issue of issues) {
       diagnostics.push({

@@ -72,7 +72,7 @@ import {
 } from '@stet-css/project/entries'
 ```
 
-`findCSSManifestEntryFiles(projectDir, { extensions })` searches CSS files for entry markers; pass `extensions: STYLE_ENTRY_EXTENSIONS` to include `.scss` and `.sass` stylesheet entries. `findStetCSSWorkspaceDirectories(rootDir)` creates workspace roots from discovered CSS entries and `package.json` files that declare StetCSS package dependencies.
+`findCSSManifestEntryFiles(projectDir, { extensions })` searches CSS files for entry markers; pass `extensions: STYLE_ENTRY_EXTENSIONS` to include `.scss` and `.sass` stylesheet entries. `findStetCSSWorkspaceDirectories(rootDir)` creates workspace roots from discovered CSS entries and `package.json` files that declare StetCSS package dependencies. Entry discovery does not walk into a nested git checkout (see [Nested git checkouts](#nested-git-checkouts)); the workspace walk still finds a StetCSS `package.json` there, so such a package stays a workspace of its own, whose manifest loads with it as the root.
 
 ## Discover project source files
 
@@ -85,7 +85,20 @@ import {
 } from '@stet-css/project/sources'
 ```
 
-`findProjectSourceFiles(projectDir)` lists files with a source extension (`PROJECT_SOURCE_EXTENSIONS`) outside the ignored directories (`PROJECT_IGNORED_DIRECTORIES`: dependencies such as `node_modules` and `vendor`, version control, build output and tool caches, matched by name at any depth), skipping `*.d.ts`, `*.test.*` and `README.md` files. Symlinked files and directories are followed, except a link back to a directory it is already inside. `isProjectSourceFile(file, projectDir)` answers the same rule for one path. Entry and workspace discovery skip the same directories. `.gitignore` is not read.
+`findProjectSourceFiles(projectDir)` lists files with a source extension (`PROJECT_SOURCE_EXTENSIONS`) outside the ignored directories (`PROJECT_IGNORED_DIRECTORIES`: dependencies such as `node_modules` and `vendor`, version control, build output and tool caches, matched by name at any depth), skipping `*.d.ts`, `*.test.*` and `README.md` files. Symlinked files and directories are followed, except a link back to a directory it is already inside. `isProjectSourceFile(file, projectDir)` answers the same rule for one path, and `isProjectWalkedDirectory(directory, projectDir)` answers whether the walk from `projectDir` reaches a directory. Entry and workspace discovery skip the same directories. `.gitignore` is not read.
+
+### Nested git checkouts
+
+A directory below the project root that holds `.git`, a directory in a nested repository or a file in a git worktree or submodule, is another project: source and entry discovery do not walk into it. Its CSS files are never entries of the outer project, so a worktree under `.claude/worktrees/` whose dependencies are not installed yet cannot break the main checkout's manifest, and its files add no classes. The project root's own `.git` changes nothing.
+
+Git submodules are skipped by the same rule. To read classes from one, add it back with `@source` in a CSS entry, naming its source directory or a glob rather than the submodule root, so its `.git` is not read (paths are relative to the stylesheet):
+
+```css
+@import '@stet-css/core';
+@source '../libs/ui-kit/src';
+```
+
+`@source` adds class sources only; a submodule's own CSS entries stay out of the outer project's manifest. A submodule with a `package.json` that depends on a StetCSS package is still found by `findStetCSSWorkspaceDirectories`, so ESLint and the language server check its files against its own manifest.
 
 ## Manifest modules
 

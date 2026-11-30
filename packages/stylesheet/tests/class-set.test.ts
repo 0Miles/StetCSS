@@ -453,6 +453,47 @@ describe('static source files', () => {
   })
 
   /**
+   * Guards #276: a git worktree or nested repository inside the project is another project, so
+   * its classes stay out of the CSS and a watcher ignores its files, while an `@source` naming
+   * it adds it back and an extra project directory that is a git submodule (a Nuxt layer) is
+   * still read as its own project.
+   * Reverse check: letting extra project directories count as reached through a nested checkout
+   * turns only this test red.
+   */
+  it('leaves nested git checkouts out unless an @source or an extra project directory names them', async () => {
+    const root = createProject({
+      'src/page.html': '<div class="block"></div>',
+      '.claude/worktrees/feature-x/.git': 'gitdir: /repo/.git/worktrees/feature-x\n',
+      '.claude/worktrees/feature-x/src/App.vue': '<template><div class="m:1rem"></div></template>',
+      'vendor-repo/.git/HEAD': 'ref: refs/heads/main\n',
+      'vendor-repo/lib/page.html': '<div class="m:1.25rem"></div>',
+      'layers/base/.git': 'gitdir: ../../.git/modules/base\n',
+      'layers/base/components/Card.vue': '<template><div class="m:1.5rem"></div></template>'
+    })
+    const scanner = new CSSScanner({}, root)
+    await scanner.init()
+    const entry = '@import "@stet-css/core";\n@source \'../vendor-repo/lib\';'
+    const styleCSSSources: StyleCSSSources = new Map()
+    writeFileSync(join(root, 'src/index.css'), entry)
+    await registerStyleCSSSource(scanner, styleCSSSources, join(root, 'src/index.css'), entry, { projectDir: root })
+    const context = { scanner, styleCSSSources, projectDir: root, extraProjectDirs: [join(root, 'layers/base')] }
+
+    const css = await createExtractedCSS(context)
+    const files = await resolveStylesheetSourceFiles(context)
+
+    for (const className of ['block', 'm:1.25rem', 'm:1.5rem']) expect(css).toContain(rule(className))
+    expect(css).not.toContain(rule('m:1rem'))
+    expect(files).toStrictEqual([
+      join(root, 'layers/base/components/Card.vue'),
+      join(root, 'src/page.html'),
+      join(root, 'vendor-repo/lib/page.html')
+    ])
+    for (const file of ['.claude/worktrees/feature-x/src/App.vue', ...files.map((file) => relative(root, file))]) {
+      expect(isStylesheetSourceFile(join(root, file), context), file).toBe(files.includes(join(root, file)))
+    }
+  })
+
+  /**
    * Guards extra project directories (a Nuxt layer outside the project root, or installed
    * under `node_modules`): each is read by the project rules with itself as the root, so its
    * own dependencies and build output stay out while a directory the project's rules would

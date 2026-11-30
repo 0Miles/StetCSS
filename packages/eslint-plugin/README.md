@@ -96,6 +96,23 @@ export default defineConfig([
 ])
 ```
 
+Classes from a component library or BEM naming are unknown to the manifest too. List them in `ignoredClasses`: each entry is a JavaScript regex source matched against the whole class name, so `'button-.*'` excludes `button-tertiary` but not `my-button-tertiary`. A matching class is never reported as unknown, but is still reported when it generates invalid CSS. `ignoredClasses` takes effect only with `disallowUnknownClass: true`; the CLI's `--ignore-class` option fills the same field.
+
+```js
+import { defineConfig } from 'eslint/config'
+
+export default defineConfig([
+  {
+    rules: {
+      '@stet-css/no-invalid-classes': ['error', {
+        disallowUnknownClass: true,
+        ignoredClasses: ['button-.*', 'card__\\w+']
+      }]
+    }
+  }
+])
+```
+
 ### `@stet-css/prefer-canonical-classes`
 
 Prefers canonical StetCSS class forms, including semantic utilities, theme tokens, property aliases, composition utilities, and condition suffix order.

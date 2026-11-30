@@ -20,7 +20,7 @@ Scan source files, detect StetCSS classes, generate CSS rules, and write the gen
 npx @stet-css/cli index.html main.js
 ```
 
-When no source paths are passed, the CLI reads the project's own source files: files under the current directory with a source extension (`.html`, `.js`, `.ts`, `.tsx`, `.vue`, `.svelte`, `.astro`, `.md`, and similar), outside dependency (`node_modules`, `vendor`), version control, build output (`build`, `dist`, `out`, `.next`, `.nuxt`, `.output`, `.svelte-kit`, `.astro`, ...) and cache directories at any depth, and excluding `*.d.ts`, `*.test.*` and `README.md` files. Symlinked files and directories are followed. A CSS entry's `@source` adds files, including files in those directories, and `@source not` removes them; a path without glob characters that names a directory covers everything under it. Source path arguments replace the project's own source files; `@source` and `@source not` still apply.
+When no source paths are passed, the CLI reads the project's own source files: files under the current directory with a source extension (`.html`, `.js`, `.ts`, `.tsx`, `.vue`, `.svelte`, `.astro`, `.md`, and similar), outside dependency (`node_modules`, `vendor`), version control, build output (`build`, `dist`, `out`, `.next`, `.nuxt`, `.output`, `.svelte-kit`, `.astro`, ...) and cache directories at any depth, and excluding `*.d.ts`, `*.test.*` and `README.md` files. A directory below the current directory that holds `.git` (a nested repository, git worktree or submodule) is another project and is not read. Symlinked files and directories are followed. A CSS entry's `@source` adds files, including files in those directories, and `@source not` removes them; a path without glob characters that names a directory covers everything under it. Source path arguments replace the project's own source files; `@source` and `@source not` still apply.
 
 ```bash
 npx @stet-css/cli
@@ -42,7 +42,7 @@ Run machine-readable StetCSS diagnostics for agents, MCP servers, editor tools, 
 npx @stet-css/cli lint index.html main.js
 ```
 
-With no source paths, `lint` checks files under the current directory with a source extension or a `.css`, `.scss` or `.less` extension. It skips the same dependency, build output and cache directories as the root command, and also every directory whose name starts with `.`, including ones the root command reads such as `.storybook`. Source paths are glob patterns matched against files: they are not filtered by those directories, so `lint "dist/**/*.js"` checks build output, but a glob segment does not match a leading `.`, so reach `.storybook` with a pattern that names it (`".storybook/**/*.tsx"`). A bare directory such as `lint dist` matches no files, lints nothing and exits 0.
+With no source paths, `lint` checks files under the current directory with a source extension or a `.css`, `.scss` or `.less` extension. It skips the same dependency, build output and cache directories as the root command, the nested git checkouts the root command skips (directories below the current directory that hold `.git`), and also every directory whose name starts with `.`, including ones the root command reads such as `.storybook`. Source paths are glob patterns matched against files: they are not filtered by those directories, so `lint "dist/**/*.js"` checks build output, but a glob segment does not match a leading `.`, so reach `.storybook` with a pattern that names it (`".storybook/**/*.tsx"`). A bare directory such as `lint dist` matches no files, lints nothing and exits 0.
 
 Use JSON output for tools:
 
@@ -61,8 +61,22 @@ Options:
 | `--fix-directives` | `boolean` | `false` | Allow structural directive fixes when `--fix` writes files. |
 | `--format <format>` | `json` or `stylish` | `json` | Print machine-readable diagnostics or human-readable output. |
 | `--rules <rules>` | comma list | recommended | Select lint rules, `recommended`, or `all`. |
+| `--disallow-unknown-class` | `boolean` | `false` | Report classes the active manifest does not generate (`no-invalid-classes`), the same as the ESLint rule option `disallowUnknownClass`. |
+| `--ignore-class <regex>` | `string`, repeatable | none | Never report a class matching this regex as unknown, the same as the ESLint rule option `ignoredClasses`. |
 | `--exit-code <mode>` | `diagnostics` or `never` | `diagnostics` | Control whether diagnostics set a non-zero exit code. |
 | `--max-warnings <number>` | `number` | none | Exit with a non-zero status when warnings exceed this count. |
+
+By default `lint` reports a class only when it generates invalid CSS: a class that generates no CSS at all, such as `foo:bar`, a variant written first (`hover:bg:red-100`) or a leftover `x` spacing unit (`px:2x`), passes silently. Add `--disallow-unknown-class` to report each of them as `Unknown StetCSS class`, both when linting and in the report written after `--fix`:
+
+```bash
+npx @stet-css/cli lint "src/**/*.vue" --rules all --disallow-unknown-class
+```
+
+Classes that come from a component library or BEM naming are unknown to the manifest too. Exclude them with `--ignore-class`, once per pattern. Each value is a JavaScript regex matched against the whole class name, so `button-.*` excludes `button-tertiary` but not `my-button-tertiary`. A matching class is still reported when it generates invalid CSS, and `--ignore-class` has no effect without `--disallow-unknown-class`:
+
+```bash
+npx @stet-css/cli lint --disallow-unknown-class --ignore-class "button-.*" --ignore-class "card__\w+"
+```
 
 The JSON report uses `version: 1`. Tooling can rely on the top-level `version`, `cwd`, `manifest`, `files`, and `summary` fields. Diagnostic `data` objects may gain additional fields as StetCSS reports become more precise.
 

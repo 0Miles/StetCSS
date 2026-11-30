@@ -14,6 +14,7 @@ import {
   normalizeStetCSSModuleIds
 } from '@stet-css/lexer'
 import { stripResourceQuery } from '@stet-css/integration/manifest-module'
+import { isCheckoutListing } from './checkout'
 import { isIgnoredProjectDirectory } from './sources'
 
 const STET_CSS_PACKAGE_NAME_PATTERN = /^@stet-css\/(?!eslint-|create$)/
@@ -89,7 +90,10 @@ function storeDiscoveredFile(file: string, source: string, startedAt: number) {
 
 async function collectCSSManifestEntryFiles(root: string, directory: string, entries: string[], extensions: readonly string[]) {
   try {
-    for (const dirent of await readdir(directory, { withFileTypes: true })) {
+    const dirents = await readdir(directory, { withFileTypes: true })
+    // A nested git checkout is another project: its CSS is never this project's entry (#276).
+    if (directory !== root && isCheckoutListing(dirents)) return
+    for (const dirent of dirents) {
       const file = join(directory, dirent.name)
       if (dirent.isDirectory()) {
         if (isIgnoredProjectDirectory(relative(root, file))) continue
@@ -113,7 +117,10 @@ async function collectCSSManifestEntryFiles(root: string, directory: string, ent
 
 function collectCSSManifestEntryFilesSync(root: string, directory: string, entries: string[], extensions: readonly string[]) {
   try {
-    for (const dirent of readdirSync(directory, { withFileTypes: true })) {
+    const dirents = readdirSync(directory, { withFileTypes: true })
+    // A nested git checkout is another project: its CSS is never this project's entry (#276).
+    if (directory !== root && isCheckoutListing(dirents)) return
+    for (const dirent of dirents) {
       const file = join(directory, dirent.name)
       if (dirent.isDirectory()) {
         if (isIgnoredProjectDirectory(relative(root, file))) continue

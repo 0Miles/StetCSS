@@ -78,7 +78,18 @@ jsxTester.run('mdx no conflicting classes', CollisionRule, {
 })
 
 jsxTester.run('mdx no invalid classes', InvalidRule, {
-  valid: [],
+  valid: [
+    {
+      code: [
+        '```html',
+        '<div class="btn">Simple</div>',
+        '```'
+      ].join('\n'),
+      options: [{ disallowUnknownClass: true, ignoredClasses: ['btn'] }],
+      filename: 'test.mdx',
+      languageOptions: mdxLanguageOptions
+    },
+  ],
   invalid: [
     {
       code: [
