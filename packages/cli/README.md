@@ -61,8 +61,22 @@ Options:
 | `--fix-directives` | `boolean` | `false` | Allow structural directive fixes when `--fix` writes files. |
 | `--format <format>` | `json` or `stylish` | `json` | Print machine-readable diagnostics or human-readable output. |
 | `--rules <rules>` | comma list | recommended | Select lint rules, `recommended`, or `all`. |
+| `--disallow-unknown-class` | `boolean` | `false` | Report classes the active manifest does not generate (`no-invalid-classes`), the same as the ESLint rule option `disallowUnknownClass`. |
+| `--ignore-class <regex>` | `string`, repeatable | none | Never report a class matching this regex as unknown, the same as the ESLint rule option `ignoredClasses`. |
 | `--exit-code <mode>` | `diagnostics` or `never` | `diagnostics` | Control whether diagnostics set a non-zero exit code. |
 | `--max-warnings <number>` | `number` | none | Exit with a non-zero status when warnings exceed this count. |
+
+By default `lint` reports a class only when it generates invalid CSS: a class that generates no CSS at all, such as `foo:bar`, a variant written first (`hover:bg:red-100`) or a leftover `x` spacing unit (`px:2x`), passes silently. Add `--disallow-unknown-class` to report each of them as `Unknown StetCSS class`, both when linting and in the report written after `--fix`:
+
+```bash
+npx @stet-css/cli lint "src/**/*.vue" --rules all --disallow-unknown-class
+```
+
+Classes that come from a component library or BEM naming are unknown to the manifest too. Exclude them with `--ignore-class`, once per pattern. Each value is a JavaScript regex matched against the whole class name, so `button-.*` excludes `button-tertiary` but not `my-button-tertiary`. A matching class is still reported when it generates invalid CSS, and `--ignore-class` has no effect without `--disallow-unknown-class`:
+
+```bash
+npx @stet-css/cli lint --disallow-unknown-class --ignore-class "button-.*" --ignore-class "card__\w+"
+```
 
 The JSON report uses `version: 1`. Tooling can rely on the top-level `version`, `cwd`, `manifest`, `files`, and `summary` fields. Diagnostic `data` objects may gain additional fields as StetCSS reports become more precise.
 
