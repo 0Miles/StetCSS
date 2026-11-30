@@ -66,6 +66,21 @@ describe('Astro build with stetCSS()', () => {
     expect(css).not.toContain('@utilities')
   })
 
+  /**
+   * Guards that Markdown pages keep their rules although `.md` is no project source (#295):
+   * the integration reads Markdown under `src/pages`, which Astro renders as pages, and still
+   * skips Markdown elsewhere, whose prose would otherwise add rules.
+   * Reverse check: passing no `include` to the Vite plugin in `src/core.ts` turns only the
+   * `fg:olive` assertion red; adding `.md` back to `PROJECT_SOURCE_EXTENSIONS` in
+   * `@stet-css/project` turns the `fg:navy` assertion red.
+   */
+  it('puts the classes of Markdown pages, and of no other Markdown, into the built CSS', () => {
+    const css = readFiles(join(outDir, 'client'), '.css').join('\n')
+
+    expect(css).toContain('.fg\\:olive{')
+    expect(css).not.toContain('.fg\\:navy{')
+  })
+
   it('leaves no runtime or rendered style in the HTML', () => {
     const html = readFiles(join(outDir, 'client'), '.html').join('\n')
 

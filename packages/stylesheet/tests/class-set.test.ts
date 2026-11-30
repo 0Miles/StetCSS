@@ -341,6 +341,71 @@ describe('static class set', () => {
   })
 
   /**
+   * Guards that Markdown prose adds no rules unless a stylesheet asks for it (#295): a design
+   * note mentioning `fg:red` or `grid.update` shipped `.fg\:red`, `.p\:999px` and
+   * `.grid\.update.update` in 0.4.0, and the CSS changed with whichever documents a checkout
+   * held. A documentation site adds its Markdown back with `@source` and gets the rules again.
+   * The note is the issue's reproduction; the expected rules are the ones 0.4.0 shipped.
+   * Reverse check: adding `.md` back to `PROJECT_SOURCE_EXTENSIONS` turns only the default
+   * half red; dropping the `@source` files from a scope's file list turns the `@source` half red.
+   */
+  it('reads Markdown only through @source', async () => {
+    const files = {
+      'src/app.html': '<div class="block"></div>',
+      'docs/notes.md': 'The grid calls `grid.update` after drag; see fg:red and p:999px in prose.\n'
+    }
+
+    const defaultCSS = await extract(createProject(files), '@import "@stet-css/core";')
+
+    expect(defaultCSS).toContain(rule('block'))
+    expect(defaultCSS).not.toContain('.fg\\:red{')
+    expect(defaultCSS).not.toContain('.p\\:999px{')
+    expect(defaultCSS).not.toContain('.grid\\.update')
+
+    const sourcedCSS = await extract(createProject(files), `
+      @import "@stet-css/core";
+      @source "../docs/**/*.md";
+    `)
+
+    expect(sourcedCSS).toContain('.fg\\:red{color:var(--color-red)}')
+    expect(sourcedCSS).toContain('.p\\:999px{padding:999px}')
+  })
+
+  /**
+   * Guards the patterns a framework integration adds to the class set (`include`, how
+   * `@stet-css/astro` adds Markdown pages): they read files no project rule reads, the per-path
+   * check a dev watcher uses agrees, and an entry's `@source not` still removes them.
+   * Reverse check: leaving the context's `include` out of the scope turns only this test red.
+   */
+  it('reads the files an integration includes, minus @source not', async () => {
+    const root = createProject({
+      'src/app.html': '<div class="block"></div>',
+      'src/pages/post.md': '<div class="m:1rem"></div>\n',
+      'src/pages/draft.md': '<div class="p:0.5rem"></div>\n',
+      'docs/notes.md': 'see fg:red\n'
+    })
+    const scanner = new CSSScanner({}, root)
+    await scanner.init()
+    const styleCSSSources: StyleCSSSources = new Map()
+    await registerStyleCSSSource(scanner, styleCSSSources, join(root, 'src/index.css'), `
+      @import "@stet-css/core";
+      @source not './pages/draft.md';
+    `, { projectDir: root })
+    const context = { scanner, styleCSSSources, projectDir: root, include: [join(root, 'src/pages/**/*.md')] }
+
+    const css = await createExtractedCSS(context)
+
+    expect(css).toContain(rule('block'))
+    expect(css).toContain(rule('m:1rem'))
+    expect(css).not.toContain(rule('p:0.5rem'))
+    expect(css).not.toContain('.fg\\:red{')
+    expect(await resolveStylesheetSourceFiles(context)).toStrictEqual([join(root, 'src/app.html'), join(root, 'src/pages/post.md')])
+    expect(isStylesheetSourceFile(join(root, 'src/pages/post.md'), context)).toBe(true)
+    expect(isStylesheetSourceFile(join(root, 'src/pages/draft.md'), context)).toBe(false)
+    expect(isStylesheetSourceFile(join(root, 'docs/notes.md'), context)).toBe(false)
+  })
+
+  /**
    * Guards that the scanner's custom `adapters` also read project files, so a project with
    * its own template syntax keeps the classes only its adapter can find.
    * Reverse check: dropping the scanner's adapters from the scope turns only this test red.

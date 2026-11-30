@@ -276,7 +276,7 @@ describe('Webpack static CSS', () => {
     const { default: webpackModule } = await import('webpack')
     const root = createFixture('adapters', {
       'src/index.js': 'import "./app.css"\n',
-      'src/app.css': '@import "@stet-css/core";\n',
+      'src/app.css': '@import "@stet-css/core";\n@source "../adapter-probe.md";\n',
       'adapter-probe.md': 'Read only by the custom adapter.\n'
     })
 

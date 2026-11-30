@@ -152,6 +152,12 @@ export interface StylesheetSourceContext {
    */
   extraProjectDirs?: string[]
   /**
+   * Patterns added like `@source` by a framework integration, absolute or relative to the
+   * project root: files of the framework's own that are pages but no project source, such
+   * as Astro's Markdown pages. `@source not` and `ignorePaths` still apply.
+   */
+  include?: string[]
+  /**
    * Absolute files or directories the class set never reads, not even through `@source`;
    * a build integration passes its output directory so emitted bundles neither feed classes
    * back nor become watched sources.
@@ -909,7 +915,7 @@ function createStylesheetSourceScope(context: StylesheetSourceContext): Styleshe
     projectDir: context.projectDir ?? scanner.cwd,
     sources: context.sources,
     extraProjectDirs: context.extraProjectDirs,
-    include: directives.include,
+    include: [...(context.include ?? []), ...(directives.include ?? [])],
     exclude: directives.exclude,
     safelist: directives.safelist,
     blocklist: directives.blocklist,
@@ -1086,6 +1092,7 @@ export async function createExtractedCSSResult(options: CreateExtractedCSSOption
     leadingLayers: givenLeadingLayers,
     sources,
     extraProjectDirs,
+    include,
     ignorePaths,
     ...compileOptions
   } = options
@@ -1095,6 +1102,7 @@ export async function createExtractedCSSResult(options: CreateExtractedCSSOption
     projectDir: compileOptions.projectDir,
     sources,
     extraProjectDirs,
+    include,
     ignorePaths
   }
   // One class set for every entry's generated rules; native CSS is kept as written.
