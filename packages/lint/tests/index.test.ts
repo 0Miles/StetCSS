@@ -808,7 +808,10 @@ describe('element class conflicts', () => {
     ['an array item', `<template><div class="cursor:pointer" :class="['cursor:not-allowed']"></div></template>`, ':class'],
     ['a ternary branch', `<template><div :class="on ? 'p:0' : 'cursor:not-allowed'" class="cursor:pointer"></div></template>`, ':class'],
     ['a v-bind:class binding', `<template><div class="cursor:pointer" v-bind:class="{ 'cursor:not-allowed': disabled }"></div></template>`, 'v-bind:class'],
-    ['the right side of && beside a comparison', `<template><div class="cursor:pointer" :class="[state === 'hidden' && 'cursor:not-allowed']"></div></template>`, ':class']
+    ['the right side of && beside a comparison', `<template><div class="cursor:pointer" :class="[state === 'hidden' && 'cursor:not-allowed']"></div></template>`, ':class'],
+    // Review round 2, F2: Vue decodes the binding's character references before parsing it.
+    ['a binding whose condition is spelled with &gt;', `<template><div class="cursor:pointer" :class="{ 'cursor:not-allowed': n &gt; 0 }"></div></template>`, ':class'],
+    ['a binding whose && is spelled with &amp;', `<template><div class="cursor:pointer" :class="[x &amp;&amp; 'cursor:not-allowed']"></div></template>`, ':class']
   ])('reports %s that conflicts with the static class', (_, content, origin) => {
     expect(lint('/project/App.vue', content).map(({ code, data }) => [code, data?.className, data?.origin, data?.conflicts])).toEqual([
       ['conflicting-element-class', 'cursor:not-allowed', origin, ['cursor:pointer']]
