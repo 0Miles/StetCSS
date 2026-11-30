@@ -4,6 +4,12 @@ import { formatClassName, formatReason } from './diagnostic-format'
 
 export interface ClassValidationOptions {
   disallowUnknownClass?: boolean
+  /**
+   * Regex sources for classes that are not StetCSS classes (component-library or BEM classes),
+   * each matched against the whole class name, like `ignoredKeys`. A matching class is never
+   * reported as unknown under `disallowUnknownClass`; invalid CSS is still reported.
+   */
+  ignoredClasses?: string[]
   displayClassName?: string
 }
 
@@ -13,6 +19,20 @@ export interface ClassValidationIssue {
   kind: ClassValidationIssueKind
   className: string
   message: string
+}
+
+const ignoredClassesRegexCache = new WeakMap<string[], RegExp | undefined>()
+
+/**
+ * Compiles `ignoredClasses` into one whole-name regex, or `undefined` when the list is empty.
+ * Throws a `SyntaxError` when a pattern is not a valid regex.
+ */
+export function createIgnoredClassesRegex(ignoredClasses: string[] | undefined): RegExp | undefined {
+  if (!ignoredClasses?.length) return undefined
+  if (ignoredClassesRegexCache.has(ignoredClasses)) return ignoredClassesRegexCache.get(ignoredClasses)
+  const regex = new RegExp(`^(?:${ignoredClasses.map((pattern) => `(?:${pattern})`).join('|')})$`)
+  ignoredClassesRegexCache.set(ignoredClasses, regex)
+  return regex
 }
 
 export default function getClassValidationIssues(
@@ -34,7 +54,7 @@ export default function getClassValidationIssues(
         className,
         message: `Class ${formatClassName(displayClassName)} emits invalid CSS: ${reason}`
       })
-    } else if (options.disallowUnknownClass) {
+    } else if (options.disallowUnknownClass && !createIgnoredClassesRegex(options.ignoredClasses)?.test(className)) {
       issues.push({
         kind: 'unknown',
         className,

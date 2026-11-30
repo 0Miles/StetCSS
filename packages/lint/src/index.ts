@@ -9,7 +9,7 @@ export {
 export { default as findClassConflicts } from './find-class-conflicts'
 export { default as findPartialClassConflicts } from './find-partial-class-conflicts'
 export { default as findUnapprovedRawValueClasses } from './find-unapproved-raw-value-classes'
-export { default as getClassValidationIssues } from './get-class-validation-issues'
+export { default as getClassValidationIssues, createIgnoredClassesRegex } from './get-class-validation-issues'
 export {
   createCanonicalClassesReport,
   createCanonicalComposeDirectiveReport,
