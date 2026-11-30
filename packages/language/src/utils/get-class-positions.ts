@@ -354,7 +354,8 @@ export interface ElementClassAttribute {
    * For a Vue binding: the bodies of the strings whose classes the binding adds as written, read
    * by `collectStetCSSClassBindingStrings` (object keys, array items, ternary branches, the
    * operands `&&`, `||` and `??` yield). Strings used otherwise, such as a comparison operand or
-   * an object value, strings passed to a call, and templates holding expressions are left out.
+   * an object value, strings the binding adds only through an operation (a call's argument, an
+   * operand of `+`: `derived`), and templates holding expressions are left out.
    * Empty when the binding does not parse.
    */
   classStringRanges?: SourceRange[]
@@ -371,8 +372,8 @@ export interface ElementClassAttributes {
 interface BindingClassString {
   /** Its body, between its quotes or backticks, in source offsets. */
   range: SourceRange
-  /** Whether it reaches the element through a call (`cn('p:8')`). */
-  call: boolean
+  /** Whether it reaches the element only through an operation (`cn('p:8')`, `'a ' + b`). */
+  derived: boolean
   /** Whether it is a template literal holding placeholders. */
   placeholders: boolean
 }
@@ -395,7 +396,7 @@ function collectBindingClassStrings(value: string, offset: number, decode: boole
   const spellingStart = (unit: number) => decoded ? decoded.starts[unit] : unit
   const spellingEnd = (unit: number) => decoded ? decoded.ends[unit] : unit + 1
   const strings: BindingClassString[] = []
-  for (const { node, call } of collectStetCSSClassBindingStrings(statement[0].expression)) {
+  for (const { node, derived } of collectStetCSSClassBindingStrings(statement[0].expression)) {
     if (node.type === 'Identifier') continue
     const range = getNodeRange(node)
     if (!range) continue
@@ -406,7 +407,7 @@ function collectBindingClassStrings(value: string, offset: number, decode: boole
     strings.push({
       // The body runs from where the opening quote's spelling ends to where the closing one's begins.
       range: { start: offset + spellingEnd(first), end: offset + spellingStart(last) },
-      call,
+      derived,
       placeholders: node.type === 'TemplateLiteral' && !!(node.expressions as unknown[] | undefined)?.length
     })
   }
@@ -447,7 +448,7 @@ export function getElementClassAttributes(textDocument: TextDocument): ElementCl
         ...(valueRange && DECODED_CLASS_BINDINGS.has(name)
           ? {
             classStringRanges: (collectBindingClassStrings(value.slice(1, -1), valueRange.start, true) ?? [])
-              .filter((string) => !string.call && !string.placeholders)
+              .filter((string) => !string.derived && !string.placeholders)
               .map((string) => string.range)
           }
           : {})

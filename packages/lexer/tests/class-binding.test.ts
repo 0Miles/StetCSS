@@ -8,15 +8,18 @@ const eq = (left: StetCSSScriptNode, right: StetCSSScriptNode): StetCSSScriptNod
 const prop = (key: StetCSSScriptNode, value: StetCSSScriptNode, extra: object = {}): StetCSSScriptNode => ({ type: 'Property', key, value, computed: false, shorthand: false, ...extra })
 const call = (callee: StetCSSScriptNode, ...args: StetCSSScriptNode[]): StetCSSScriptNode => ({ type: 'CallExpression', callee, arguments: args })
 
-/** What each collected string names: its value, an identifier key's name, or a template's first text. */
+/**
+ * What each collected string names: its value, an identifier key's name, or a template's first
+ * text; `~` marks a derived one.
+ */
 function read(expression: StetCSSScriptNode) {
-  return collectStetCSSClassBindingStrings(expression).map(({ node, call }) => {
+  return collectStetCSSClassBindingStrings(expression).map(({ node, derived }) => {
     const text = node.type === 'Identifier'
       ? node.name
       : node.type === 'TemplateLiteral'
         ? `\`${(node.quasis as { value: { cooked: string } }[])[0].value.cooked}\``
         : node.value
-    return call ? `call:${text}` : text
+    return derived ? `~${text}` : text
   })
 }
 
@@ -76,7 +79,39 @@ describe('collectStetCSSClassBindingStrings', () => {
         { type: 'ConditionalExpression', test: call({ type: 'MemberExpression', object: id('list'), property: id('includes') }, str('grid')), consequent: str('a'), alternate: str('b') },
         { type: 'ObjectExpression', properties: [prop(str('c'), call(id('has'), str('d')))] }
       ]
-    })).toEqual(['call:flex', 'call:p:8', 'a', 'b', 'c'])
+    })).toEqual(['~flex', '~p:8', 'a', 'b', 'c'])
+  })
+
+  const member = (object: StetCSSScriptNode, name: string): StetCSSScriptNode => ({ type: 'MemberExpression', object, property: id(name), computed: false })
+  const cond = (test: StetCSSScriptNode, consequent: StetCSSScriptNode, alternate: StetCSSScriptNode): StetCSSScriptNode => ({ type: 'ConditionalExpression', test, consequent, alternate })
+
+  /**
+   * Review round 1, F1: operations on class strings pass them on, so they stay candidates; the
+   * strings they compare still do not.
+   */
+  it('reads the strings an operation passes on, marked derived', () => {
+    expect(read({ type: 'BinaryExpression', operator: '+', left: str('p:8px '), right: cond(eq(id('mode'), str('dock')), str('fg:red'), str('')) }))
+      .toEqual(['~p:8px ', '~fg:red', '~'])
+    // `['p:8px', on && 'fg:red'].filter(Boolean).join(' ')`
+    const array: StetCSSScriptNode = { type: 'ArrayExpression', elements: [str('p:8px'), { type: 'LogicalExpression', operator: '&&', left: id('on'), right: str('fg:red') }] }
+    expect(read(call(member(call(member(array, 'filter'), id('Boolean')), 'join'), str(' '))))
+      .toEqual(['~p:8px', '~fg:red', '~ '])
+    // `{ sm: 'p:4', lg: 'p:8' }[size]` picks a value; `classes[mode === 'a' ? 'x' : 'y']` names a member.
+    expect(read({ type: 'MemberExpression', object: { type: 'ObjectExpression', properties: [prop(id('sm'), str('p:4')), prop(id('lg'), str('p:8'))] }, property: id('size'), computed: true }))
+      .toEqual(['~p:4', '~p:8'])
+    expect(read({ type: 'MemberExpression', object: id('classes'), property: cond(eq(id('mode'), str('a')), str('x'), str('y')), computed: true }))
+      .toEqual([])
+    // `{ ...{ 'p:8': on }, ...rest }` adds the keys it spreads.
+    expect(read({ type: 'ObjectExpression', properties: [{ type: 'SpreadElement', argument: { type: 'ObjectExpression', properties: [prop(str('p:8'), id('on'))] } }, { type: 'SpreadElement', argument: id('rest') }] }))
+      .toEqual(['p:8'])
+    // `items.map((i) => (i.on ? 'p:1' : 'p:2'))`, `` tw`p:8` ``: nodes it does not model keep their strings.
+    expect(read(call(member(id('items'), 'map'), { type: 'ArrowFunctionExpression', params: [id('i')], body: cond(eq(member(id('i'), 'kind'), str('no')), str('p:1'), str('p:2')) })))
+      .toEqual(['~p:1', '~p:2'])
+    expect(read({ type: 'TaggedTemplateExpression', tag: id('tw'), quasi: { type: 'TemplateLiteral', quasis: [{ value: { cooked: 'p:8' } }], expressions: [] } }))
+      .toEqual(['~`p:8`'])
+    // Arithmetic and unary operators yield numbers and booleans.
+    expect(read({ type: 'ArrayExpression', elements: [{ type: 'BinaryExpression', operator: '-', left: str('a'), right: str('b') }, { type: 'UnaryExpression', operator: '!', argument: str('c') }] }))
+      .toEqual([])
   })
 
   it('reads nothing from a value that holds no class string', () => {

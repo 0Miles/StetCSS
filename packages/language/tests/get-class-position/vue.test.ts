@@ -61,3 +61,10 @@ test.concurrent('reads only the strings a class binding adds', () => {
 test.concurrent('reads every string of a class binding that does not parse', () => {
   expect(readClassPositions('vue', `<div :class="{ 'p:8px' }"></div>`)).toEqual(['p:8px'])
 })
+
+/** Review round 1, F2: an operation on class strings passes them on, so they are read. */
+test.concurrent('reads the strings an operation in a class binding passes on', () => {
+  expect(readClassPositions('vue', `<div :class="'p:8 ' + (on ? 'fg:red' : '')"></div>`)).toEqual(['p:8', 'fg:red'])
+  expect(readClassPositions('vue', `<div :class="[{ sm: 'p:4', lg: 'p:8' }[size], (mode === 'dock' ? 'gap:2' : '').trim()]"></div>`))
+    .toEqual(['p:4', 'p:8', 'gap:2'])
+})

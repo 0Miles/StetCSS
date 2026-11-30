@@ -580,6 +580,11 @@ describe('source content linting', () => {
       .toEqual(['nope-a'])
     expect(unknownClassNames(`<div class:list={[{ 'nope-a': mode === 'dock' }, mode === 'nope-b' && 'p:4px']}></div>`, '/project/Page.astro'))
       .toEqual(['nope-a'])
+    // Review round 1, F2: strings an operation passes on are still checked.
+    expect(unknownClassNames(`<template><div :class="'nope-a ' + (mode === 'dock' ? 'nope-b' : '')"></div></template>`, '/project/App.vue'))
+      .toEqual(['nope-a', 'nope-b'])
+    expect(unknownClassNames(`<div class={['nope-a', on && 'nope-b'].filter(Boolean).join(' ')}></div>`, '/project/App.svelte'))
+      .toEqual(['nope-a', 'nope-b'])
   })
 
   /**

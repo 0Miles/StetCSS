@@ -392,6 +392,25 @@ const frontmatterClasses = 'fg:red'
       }
     })
 
+    /** Review round 1, F1: an operation on class strings passes them on to the element. */
+    test.each([
+      ["'p:8px ' + (on ? 'fg:red' : '')", ['p:8px', 'fg:red']],
+      ["['p:8px', on && 'fg:red'].filter(Boolean).join(' ')", ['p:8px', 'fg:red']],
+      ["(on ? 'p:8px' : 'p:4px').trim()", ['p:8px', 'p:4px']],
+      ["items.map((i) => (i.on ? 'p:1px' : 'p:2px'))", ['p:1px', 'p:2px']],
+      ["{ sm: 'p:4px', lg: 'p:8px' }[size]", ['p:4px', 'p:8px']],
+      ["{ ...{ 'p:8px': on }, 'fg:red': mode === 'block' }", ['p:8px', 'fg:red']],
+      ["(mode === 'block' ? 'p:8px ' : '') + 'fg:red'", ['p:8px', 'fg:red']]
+    ])('extracts the strings %s passes on, in Vue, Svelte and Astro', async (expression, expected) => {
+      const vue = await extractVueClasses('/p/App.vue', `<template><div :class="${expression}"></div></template>`)
+      const svelte = await extractSvelteClasses('/p/App.svelte', `<div class={${expression}}></div>`)
+      const astro = extractAstroClasses('/p/Page.astro', `<div class={${expression}}></div>`)
+      for (const classes of [vue, svelte, astro]) {
+        expect(classes).toEqual(expect.arrayContaining(expected))
+        expect(classes).not.toContain('block')
+      }
+    })
+
     test('extracts a Vue binding that does not parse from its text', async () => {
       await expect(extractVueClasses('App.vue', `<template><div :class="{ 'p:8px' }"></div></template>`))
         .resolves.toEqual(['p:8px'])
