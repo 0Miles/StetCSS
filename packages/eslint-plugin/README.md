@@ -96,7 +96,9 @@ export default defineConfig([
 ])
 ```
 
-Classes from a component library or BEM naming are unknown to the manifest too. List them in `ignoredClasses`: each entry is a JavaScript regex source matched against the whole class name, so `'button-.*'` excludes `button-tertiary` but not `my-button-tertiary`. A matching class is never reported as unknown, but is still reported when it generates invalid CSS. `ignoredClasses` takes effect only with `disallowUnknownClass: true`; the CLI's `--ignore-class` option fills the same field.
+Classes the project defines in its own CSS are known: classes in native selectors of the CSS entry and the `.css` files it `@import`s, of the `<style>` blocks of `.vue`, `.svelte` and `.astro` files (the linted file's own blocks as currently edited), and of the `.css` files a source imports (`import 'primeicons/primeicons.css'`). So `.card__title` in a component's `<style>`, or `.my-btn` in the entry, is not reported, while a typo such as `flexx` still is. `stet-css lint --disallow-unknown-class` reads the same classes. In a long-running ESLint, a class added to another file is picked up within five seconds.
+
+Other classes from a component library or BEM naming are unknown to the manifest too. List them in `ignoredClasses`: each entry is a JavaScript regex source matched against the whole class name, so `'button-.*'` excludes `button-tertiary` but not `my-button-tertiary`. A matching class is never reported as unknown, but is still reported when it generates invalid CSS. `ignoredClasses` takes effect only with `disallowUnknownClass: true`; the CLI's `--ignore-class` option fills the same field.
 
 ```js
 import { defineConfig } from 'eslint/config'
@@ -186,7 +188,9 @@ export default defineConfig([
 ])
 ```
 
-When two classes conflict, the later class is treated as the effective one and the fix removes the earlier class. For partially overlapping spacing, physical inset, radius, and border width/color/style shorthands, the fix preserves the surviving declarations by splitting the earlier class, such as `mx:md ml:lg` to `mr:md ml:lg` or `b-solid bt-dashed` to `br-solid bb-solid bl-solid bt-dashed`.
+When two classes conflict, the later class is treated as the effective one and the fix removes the earlier class.
+
+A spacing, physical inset, radius, or border width/color/style shorthand followed by a class that sets only some of its sides, such as `m:0 mb:8px` or `r:md rtl:lg`, is not reported when the generated CSS emits the shorthand's rule first: the later class then always wins, so the list does what it says. When the generated CSS emits the later class first, the shorthand overrides it and the rule reports the shorthand; the fix preserves the surviving declarations by splitting it, such as `border-style:solid bt-dashed` to `br-solid bb-solid bl-solid bt-dashed`.
 
 The rule also compares an element's static `class` with the classes bound onto the same element: Vue's `:class` or `v-bind:class` (object keys, array items, ternary branches) and Svelte's `class:` directives. A bound class that conflicts with a static one, as in `class="cursor:pointer" :class="{ 'cursor:not-allowed': disabled }"`, is reported at the bound class, because one always overrides the other whatever the condition. This report has no fix: which class to keep depends on intent.
 

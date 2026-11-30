@@ -10,6 +10,7 @@ import {
   type StetCSSLintSourceDiagnostic,
   type StetCSSLintSummary
 } from '@stet-css/lint'
+import { collectProjectDefinedClassesSync, withSourceDefinedClasses } from '@stet-css/project/defined-classes'
 import { loadProjectManifest } from '@stet-css/project/manifest'
 import { PROJECT_IGNORED_DIRECTORIES, PROJECT_SOURCE_EXTENSIONS, isProjectWalkedDirectory } from '@stet-css/project/sources'
 import fg from 'fast-glob'
@@ -182,18 +183,38 @@ function resolveRuleOptions(options: LintOptions): StetCSSLintContentRuleOptions
   }
 }
 
+/**
+ * The rule options for one input: under `disallowUnknownClass`, the classes the project defines in
+ * its own CSS plus those of the input's own `<style>` blocks are known (#293), as in the ESLint plugin.
+ */
+function resolveInputRuleOptions(
+  input: SourceInput,
+  ruleOptions: StetCSSLintContentRuleOptions,
+  definedClasses: ReadonlySet<string> | undefined
+): StetCSSLintContentRuleOptions {
+  if (!definedClasses) return ruleOptions
+  return {
+    ...ruleOptions,
+    'no-invalid-classes': {
+      ...ruleOptions['no-invalid-classes'],
+      definedClasses: withSourceDefinedClasses(definedClasses, input.content, input.filePath)
+    }
+  }
+}
+
 function lintInputs(
   inputs: SourceInput[],
   css: CSSWithNativeDeclarations,
   rules: Record<StetCSSLintRuleId, boolean>,
-  ruleOptions: StetCSSLintContentRuleOptions
+  ruleOptions: StetCSSLintContentRuleOptions,
+  definedClasses: ReadonlySet<string> | undefined
 ) {
   return inputs.map((input) => lintStetCSSContent({
     content: input.content,
     filePath: input.filePath,
     css,
     rules,
-    ruleOptions
+    ruleOptions: resolveInputRuleOptions(input, ruleOptions, definedClasses)
   })).filter((result) => result.diagnostics.length)
 }
 
@@ -202,6 +223,7 @@ function applyFileFixes(
   css: CSSWithNativeDeclarations,
   rules: Record<StetCSSLintRuleId, boolean>,
   ruleOptions: StetCSSLintContentRuleOptions,
+  definedClasses: ReadonlySet<string> | undefined,
   includeDirectiveFixes: boolean
 ) {
   for (const input of inputs) {
@@ -211,7 +233,7 @@ function applyFileFixes(
       filePath: input.filePath,
       css,
       rules,
-      ruleOptions,
+      ruleOptions: resolveInputRuleOptions(input, ruleOptions, definedClasses),
       includeDirectiveFixes
     })
     if (fixed !== input.content) {
@@ -239,10 +261,13 @@ export default async function runLint(specifiedSourcePaths: string[] = [], optio
       entries: manifestResult.entries,
       diagnostics: []
     }
-    files = lintInputs(inputs, css, rules, ruleOptions)
+    const definedClasses = rules['no-invalid-classes'] && ruleOptions['no-invalid-classes']?.disallowUnknownClass
+      ? collectProjectDefinedClassesSync(cwd, { entries: manifestResult.entries })
+      : undefined
+    files = lintInputs(inputs, css, rules, ruleOptions, definedClasses)
     if (options.fix && !options.fixDryRun) {
-      applyFileFixes(inputs, css, rules, ruleOptions, Boolean(options.fixDirectives))
-      files = lintInputs(inputs, css, rules, ruleOptions)
+      applyFileFixes(inputs, css, rules, ruleOptions, definedClasses, Boolean(options.fixDirectives))
+      files = lintInputs(inputs, css, rules, ruleOptions, definedClasses)
     }
   } catch (error) {
     const diagnostic = createManifestDiagnostic(cwd, error)

@@ -1,5 +1,5 @@
 import { generateValidRules } from '@stet-css/validator'
-import type { GeneratedRule, StetCSS } from '@stet-css/engine'
+import { compareRulePriority, type GeneratedRule, type StetCSS } from '@stet-css/engine'
 import {
   inspectStetCSSClass,
   type StetCSSClassInspection
@@ -28,7 +28,10 @@ interface PartialClassConflictEntry {
   suffix: string
   family: PartialConflictFamily
   parts: ConflictPart[]
+  /** The rule of the family's spelling (the canonical class when the class was written another way). */
   rule: GeneratedRule
+  /** The rule the class itself generates, which decides where it sits in the generated CSS. */
+  ownRule: GeneratedRule | undefined
 }
 
 export interface PartialClassConflict {
@@ -295,7 +298,7 @@ function getReplacementClassNames(family: PartialConflictFamily, parts: Conflict
 function getFamilyEntry(
   inspection: StetCSSClassInspection,
   rule: GeneratedRule
-): Omit<PartialClassConflictEntry, 'className' | 'rule'> | undefined {
+): Omit<PartialClassConflictEntry, 'className' | 'rule' | 'ownRule'> | undefined {
   const declarationEntry = getDeclarationEntry(rule)
   for (const family of partialConflictFamilies) {
     const propertyParts = declarationEntry && family.propertyParts?.[declarationEntry[0]]
@@ -342,6 +345,7 @@ function getCandidateEntry(
     className,
     ...familyEntry,
     rule,
+    ownRule: rule
   }
 }
 
@@ -356,8 +360,9 @@ function getClassEntry(className: string, css: StetCSS): PartialClassConflictEnt
 
   const canonicalClassName = suggestCanonicalClassName(className, css)
   const canonicalEntry = canonicalClassName ? getCandidateEntry(canonicalClassName, css) : undefined
-  if (canonicalEntry) return { ...canonicalEntry, className }
-  return directEntry
+  if (!canonicalEntry) return directEntry
+  const ownRules = generateValidRules(className, css)
+  return { ...canonicalEntry, className, ownRule: ownRules.length === 1 ? ownRules[0] : undefined }
 }
 
 function isProperSubset(subset: ConflictPart[], superset: ConflictPart[]) {
@@ -377,11 +382,22 @@ function validateReplacement(classNames: string[], source: PartialClassConflictE
   return classNames.join(' ')
 }
 
+/**
+ * Whether the generated CSS always emits the earlier class's rule before the later one's, so the
+ * later class wins wherever both apply. Rules that compare equal keep their insertion order, which
+ * depends on how the classes were collected, so they guarantee nothing.
+ */
+function isOverriddenInGeneratedOrder(source: PartialClassConflictEntry, conflict: PartialClassConflictEntry) {
+  if (!source.ownRule || !conflict.ownRule) return false
+  return compareRulePriority(source.ownRule, conflict.ownRule) < 0
+}
+
 function getPartialConflictReplacement(source: PartialClassConflictEntry, conflict: PartialClassConflictEntry, css: StetCSS) {
   if (source.family.name !== conflict.family.name) return
   if (source.suffix !== conflict.suffix) return
   if (!equalVariants(source.rule, conflict.rule)) return
   if (!isProperSubset(conflict.parts, source.parts)) return
+  if (isOverriddenInGeneratedOrder(source, conflict)) return
 
   const replacementClassNames = getReplacementClassNames(
     source.family,

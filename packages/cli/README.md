@@ -72,7 +72,9 @@ By default `lint` reports a class only when it generates invalid CSS: a class th
 npx @stet-css/cli lint "src/**/*.vue" --rules all --disallow-unknown-class
 ```
 
-Classes that come from a component library or BEM naming are unknown to the manifest too. Exclude them with `--ignore-class`, once per pattern. Each value is a JavaScript regex matched against the whole class name, so `button-.*` excludes `button-tertiary` but not `my-button-tertiary`. A matching class is still reported when it generates invalid CSS, and `--ignore-class` has no effect without `--disallow-unknown-class`:
+Classes the project defines in its own CSS are known: classes in native selectors of the CSS entry and the `.css` files it `@import`s, of the `<style>` blocks of `.vue`, `.svelte` and `.astro` files, and of the `.css` files a source imports (`import 'primeicons/primeicons.css'`). So `.card__title` in a component's `<style>`, or `.my-btn` in the entry, is not reported, while a typo such as `flexx` still is. The ESLint rule reads the same classes. An `@compose` argument is still reported, because `@compose` accepts StetCSS classes only. A Less parametric mixin (`.shadow(@depth) { … }`) defines no class, because Less never outputs it.
+
+Other classes that come from a component library or BEM naming are unknown to the manifest too. Exclude them with `--ignore-class`, once per pattern. Each value is a JavaScript regex matched against the whole class name, so `button-.*` excludes `button-tertiary` but not `my-button-tertiary`. A matching class is still reported when it generates invalid CSS, and `--ignore-class` has no effect without `--disallow-unknown-class`:
 
 ```bash
 npx @stet-css/cli lint --disallow-unknown-class --ignore-class "button-.*" --ignore-class "card__\w+"

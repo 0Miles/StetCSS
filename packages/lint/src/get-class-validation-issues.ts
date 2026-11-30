@@ -10,6 +10,12 @@ export interface ClassValidationOptions {
    * reported as unknown under `disallowUnknownClass`; invalid CSS is still reported.
    */
   ignoredClasses?: string[]
+  /**
+   * Classes the project defines in its own CSS (entry stylesheets and their imports, component
+   * `<style>` blocks, stylesheets its sources import). They are known, so never reported as
+   * unknown under `disallowUnknownClass`; invalid CSS is still reported.
+   */
+  definedClasses?: ReadonlySet<string>
   displayClassName?: string
 }
 
@@ -54,7 +60,11 @@ export default function getClassValidationIssues(
         className,
         message: `Class ${formatClassName(displayClassName)} emits invalid CSS: ${reason}`
       })
-    } else if (options.disallowUnknownClass && !createIgnoredClassesRegex(options.ignoredClasses)?.test(className)) {
+    } else if (
+      options.disallowUnknownClass
+      && !options.definedClasses?.has(className)
+      && !createIgnoredClassesRegex(options.ignoredClasses)?.test(className)
+    ) {
       issues.push({
         kind: 'unknown',
         className,

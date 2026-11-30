@@ -1,5 +1,5 @@
 import defineVisitors from '../utils/define-visitors'
-import resolveContext from '../utils/resolve-context'
+import resolveContext, { resolveDefinedClasses } from '../utils/resolve-context'
 import createRule from '../create-rule'
 import { noInvalidClassesOptionsSchema } from '../settings-schema'
 import { createInvalidClassesReport } from '@stet-css/lint'
@@ -23,6 +23,7 @@ export default createRule({
   defaultOptions: [],
   create: function (context) {
     const { options, settings, css } = resolveContext(context)
+    const definedClasses = options.disallowUnknownClass ? resolveDefinedClasses(context) : undefined
     if (shouldUseSourceVisitors(context)) {
       return defineSourceVisitors({
         context,
@@ -31,7 +32,8 @@ export default createRule({
         ruleId: 'no-invalid-classes',
         ruleOptions: {
           disallowUnknownClass: options.disallowUnknownClass,
-          ignoredClasses: options.ignoredClasses
+          ignoredClasses: options.ignoredClasses,
+          definedClasses
         }
       })
     }
@@ -43,7 +45,8 @@ export default createRule({
         createInvalidClassesReport(resolved.raw, css, {
           ...resolved.options,
           disallowUnknownClass: options.disallowUnknownClass,
-          ignoredClasses: options.ignoredClasses
+          ignoredClasses: options.ignoredClasses,
+          definedClasses
         }).diagnostics
       )
     })
