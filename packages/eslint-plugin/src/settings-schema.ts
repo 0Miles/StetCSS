@@ -20,7 +20,8 @@ export const stetCSSSettingsSchema: JSONSchema4 = {
 export const noInvalidClassesOptionsSchema: JSONSchema4 = {
   type: 'object',
   properties: {
-    disallowUnknownClass: { type: 'boolean' }
+    disallowUnknownClass: { type: 'boolean' },
+    ignoredClasses: sourceMatcherSchema
   },
   additionalProperties: false
 }

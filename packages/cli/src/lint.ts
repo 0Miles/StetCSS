@@ -4,6 +4,7 @@ import {
   lintStetCSSContent,
   resolveStetCSSLintRules,
   summarizeStetCSSLintFiles,
+  type StetCSSLintContentRuleOptions,
   type StetCSSLintFileResult,
   type StetCSSLintRuleId,
   type StetCSSLintSourceDiagnostic,
@@ -33,6 +34,10 @@ export interface LintOptions {
   stdinFilepath?: string
   exitCode?: 'diagnostics' | 'never'
   rules?: string
+  /** Report classes the active manifest does not generate (`no-invalid-classes`). */
+  disallowUnknownClass?: boolean
+  /** `--ignore-class` values: regex sources for classes never reported as unknown. */
+  ignoreClass?: string[]
 }
 
 interface CLILintReport {
@@ -168,16 +173,27 @@ function resolveSourceInputs(cwd: string, specifiedSourcePaths: string[], option
   })
 }
 
+function resolveRuleOptions(options: LintOptions): StetCSSLintContentRuleOptions {
+  return {
+    'no-invalid-classes': {
+      disallowUnknownClass: Boolean(options.disallowUnknownClass),
+      ignoredClasses: options.ignoreClass ?? []
+    }
+  }
+}
+
 function lintInputs(
   inputs: SourceInput[],
   css: CSSWithNativeDeclarations,
-  rules: Record<StetCSSLintRuleId, boolean>
+  rules: Record<StetCSSLintRuleId, boolean>,
+  ruleOptions: StetCSSLintContentRuleOptions
 ) {
   return inputs.map((input) => lintStetCSSContent({
     content: input.content,
     filePath: input.filePath,
     css,
-    rules
+    rules,
+    ruleOptions
   })).filter((result) => result.diagnostics.length)
 }
 
@@ -185,6 +201,7 @@ function applyFileFixes(
   inputs: SourceInput[],
   css: CSSWithNativeDeclarations,
   rules: Record<StetCSSLintRuleId, boolean>,
+  ruleOptions: StetCSSLintContentRuleOptions,
   includeDirectiveFixes: boolean
 ) {
   for (const input of inputs) {
@@ -194,6 +211,7 @@ function applyFileFixes(
       filePath: input.filePath,
       css,
       rules,
+      ruleOptions,
       includeDirectiveFixes
     })
     if (fixed !== input.content) {
@@ -208,6 +226,7 @@ export default async function runLint(specifiedSourcePaths: string[] = [], optio
   const format = options.format || 'json'
   const exitCode = options.exitCode || 'diagnostics'
   const rules = resolveStetCSSLintRules(options.rules)
+  const ruleOptions = resolveRuleOptions(options)
   const inputs = resolveSourceInputs(cwd, specifiedSourcePaths, options)
   let manifest: CLILintReport['manifest']
   let files: StetCSSLintFileResult[]
@@ -220,10 +239,10 @@ export default async function runLint(specifiedSourcePaths: string[] = [], optio
       entries: manifestResult.entries,
       diagnostics: []
     }
-    files = lintInputs(inputs, css, rules)
+    files = lintInputs(inputs, css, rules, ruleOptions)
     if (options.fix && !options.fixDryRun) {
-      applyFileFixes(inputs, css, rules, Boolean(options.fixDirectives))
-      files = lintInputs(inputs, css, rules)
+      applyFileFixes(inputs, css, rules, ruleOptions, Boolean(options.fixDirectives))
+      files = lintInputs(inputs, css, rules, ruleOptions)
     }
   } catch (error) {
     const diagnostic = createManifestDiagnostic(cwd, error)
