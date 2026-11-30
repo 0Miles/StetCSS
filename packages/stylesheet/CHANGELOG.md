@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/0Miles/StetCSS/compare/stylesheet-v0.3.0...stylesheet-v0.4.0) (2026-11-30)
+
+
+### Bug Fixes
+
+* **stylesheet:** keep an extra project directory that is a nested git checkout ([#276](https://github.com/0Miles/StetCSS/issues/276)) ([b651181](https://github.com/0Miles/StetCSS/commit/b6511818b906af8e76a30add51aec6ddfdde309b))
+
 ## [0.3.0](https://github.com/0Miles/StetCSS/compare/stylesheet-v0.2.0...stylesheet-v0.3.0) (2026-11-26)
 
 

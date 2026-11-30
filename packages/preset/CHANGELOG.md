@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/0Miles/StetCSS/compare/preset-v0.3.0...preset-v0.4.0) (2026-11-30)
+
+
+### Miscellaneous Chores
+
+* **preset:** Synchronize stet-css versions
+
 ## [0.3.0](https://github.com/0Miles/StetCSS/compare/preset-v0.2.0...preset-v0.3.0) (2026-11-26)
 
 

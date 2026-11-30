@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.4.0](https://github.com/0Miles/StetCSS/compare/eslint-plugin-v0.3.0...eslint-plugin-v0.4.0) (2026-11-30)
+
+
+### Features
+
+* **eslint-plugin:** accept ignoredClasses in no-invalid-classes ([#277](https://github.com/0Miles/StetCSS/issues/277)) ([809f95c](https://github.com/0Miles/StetCSS/commit/809f95cb02062ad00621c8b25fe0b5bb212bd49f))
+* **lint,eslint-plugin:** report bound classes that conflict with the static class ([#278](https://github.com/0Miles/StetCSS/issues/278)) ([b6ce676](https://github.com/0Miles/StetCSS/commit/b6ce676f71333bb52693c0e8d706b278ad6c2d1e))
+
+
+### Bug Fixes
+
+* **lint,language:** read only class-adding strings of a Vue binding as bound classes ([#278](https://github.com/0Miles/StetCSS/issues/278)) ([03fbdd8](https://github.com/0Miles/StetCSS/commit/03fbdd83fa040c5a7e12b11111874a8d8e90cc59))
+
 ## [0.3.0](https://github.com/0Miles/StetCSS/compare/eslint-plugin-v0.2.0...eslint-plugin-v0.3.0) (2026-11-26)
 
 

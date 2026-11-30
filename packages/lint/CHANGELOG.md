@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.4.0](https://github.com/0Miles/StetCSS/compare/lint-v0.3.0...lint-v0.4.0) (2026-11-30)
+
+
+### Features
+
+* **lint,eslint-plugin:** report bound classes that conflict with the static class ([#278](https://github.com/0Miles/StetCSS/issues/278)) ([b6ce676](https://github.com/0Miles/StetCSS/commit/b6ce676f71333bb52693c0e8d706b278ad6c2d1e))
+* **lint:** exclude classes from unknown-class reports with ignoredClasses ([#277](https://github.com/0Miles/StetCSS/issues/277)) ([9a8060d](https://github.com/0Miles/StetCSS/commit/9a8060d25c3a0263a9d8da9d91405a75f1cb7dc1))
+
+
+### Bug Fixes
+
+* **language:** decode a Vue class binding before parsing it for bound classes ([#278](https://github.com/0Miles/StetCSS/issues/278)) ([e1ae380](https://github.com/0Miles/StetCSS/commit/e1ae380f9c2596949aa9aea196859020318299ce))
+* **lint,language:** read only class-adding strings of a Vue binding as bound classes ([#278](https://github.com/0Miles/StetCSS/issues/278)) ([03fbdd8](https://github.com/0Miles/StetCSS/commit/03fbdd83fa040c5a7e12b11111874a8d8e90cc59))
+
 ## [0.3.0](https://github.com/0Miles/StetCSS/compare/lint-v0.2.0...lint-v0.3.0) (2026-11-26)
 
 

@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.4.0](https://github.com/0Miles/StetCSS/compare/language-v0.3.0...language-v0.4.0) (2026-11-30)
+
+
+### Features
+
+* **language:** list the class attributes of each Vue and Svelte element ([#278](https://github.com/0Miles/StetCSS/issues/278)) ([059be75](https://github.com/0Miles/StetCSS/commit/059be75debb64ffd4b0e10e17ddde6be96f45d4e))
+
+
+### Bug Fixes
+
+* **language:** decode a Vue class binding before parsing it for bound classes ([#278](https://github.com/0Miles/StetCSS/issues/278)) ([e1ae380](https://github.com/0Miles/StetCSS/commit/e1ae380f9c2596949aa9aea196859020318299ce))
+* **lint,language:** read only class-adding strings of a Vue binding as bound classes ([#278](https://github.com/0Miles/StetCSS/issues/278)) ([03fbdd8](https://github.com/0Miles/StetCSS/commit/03fbdd83fa040c5a7e12b11111874a8d8e90cc59))
+
 ## [0.3.0](https://github.com/0Miles/StetCSS/compare/language-v0.2.0...language-v0.3.0) (2026-11-26)
 
 
