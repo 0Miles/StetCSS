@@ -365,20 +365,28 @@ export interface ElementClassAttributes {
 const SVELTE_SOURCE_EXT = /\.svelte$/
 
 /**
- * The bodies of the strings in a Vue class binding's expression (`expression`, at `offset` in the
- * source) whose classes the binding adds; see `ElementClassAttribute.classStringRanges`. Keep in
- * step with the ESLint plugin's `with-visit-class-node.ts`.
+ * The bodies of the strings in a Vue class binding's value (`value`, the text between its quotes
+ * as written, at `offset` in the source) whose classes the binding adds; see
+ * `ElementClassAttribute.classStringRanges`. Vue decodes the value's character references before
+ * it parses the expression (`n &gt; 0`), so the decoded value is parsed and each string mapped
+ * back to where it is spelled. Keep in step with the ESLint plugin's `with-visit-class-node.ts`.
  */
-function collectBindingClassStringRanges(expression: string, offset: number): SourceRange[] {
+function collectBindingClassStringRanges(value: string, offset: number): SourceRange[] {
+  const decoded = decodeStetCSSHTMLAttributeValue(value)
   // Wrapped in parentheses so an object literal parses as an expression, not a block.
-  const program = parseOxcOnSourceStack('binding.ts', `(${expression}\n)`, { range: true, sourceType: 'module', lang: 'ts' })
+  const program = parseOxcOnSourceStack('binding.ts', `(${decoded.value}\n)`, { range: true, sourceType: 'module', lang: 'ts' })
   const statement = (program as { body?: OxcNode[] } | undefined)?.body
   if (!statement || statement.length !== 1 || statement[0].type !== 'ExpressionStatement') return []
   const ranges: SourceRange[] = []
   const addString = (node: OxcNode) => {
     const range = getNodeRange(node)
-    // Back to source offsets past the opening parenthesis, then inside the quotes.
-    if (range) ranges.push({ start: offset + range[0] - 1 + 1, end: offset + range[1] - 1 - 1 })
+    if (!range) return
+    // Decoded units of the string, past the opening parenthesis: its quotes are the first and last.
+    const first = range[0] - 1
+    const last = range[1] - 2
+    if (last <= first) return
+    // The body runs from where the opening quote's spelling ends to where the closing one's begins.
+    ranges.push({ start: offset + decoded.ends[first], end: offset + decoded.starts[last] })
   }
   const visit = (node: unknown) => {
     if (!isOxcNode(node)) return

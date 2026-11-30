@@ -54,6 +54,13 @@ describe('element class attributes', () => {
     expect(getElementClassAttributes(createDoc('vue', `<template><div :class="{ 'a': "></div></template>`))[0].attributes[0].classStringRanges).toEqual([])
   })
 
+  /** Review round 2, F2: Vue decodes the binding's character references before parsing it. */
+  it('reads a binding spelled with character references at the strings as written', () => {
+    const content = `<template><div :class="[n &gt; 0 &amp;&amp; 'a', { &quot;b&quot;: c &lt; d }, &#39;e&#39;]"></div></template>`
+    const [binding] = getElementClassAttributes(createDoc('vue', content))[0].attributes
+    expect(binding.classStringRanges?.map(({ start, end }) => content.slice(start, end))).toEqual(['a', 'b', 'e'])
+  })
+
   it('returns nothing for other files', () => {
     expect(read('html', `<div class="a" :class="b"></div>`)).toEqual([])
   })
