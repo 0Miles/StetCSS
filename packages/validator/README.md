@@ -32,6 +32,37 @@ Signature:
 isClassValid(syntax: string, css?: StetCSS): boolean
 ```
 
+### Validating against a project's manifest
+
+Without `css`, every function here judges a class by the preset's default manifest. It does not read the project's CSS entry, so a class built from the entry's `@theme` tokens or `@utilities` is reported as invalid even though the build emits it. Given this entry:
+
+```css
+@import '@stet-css/core';
+@theme { --color-brand: #22ac38; }
+@utilities { shadow-card { box-shadow: 0 2px 4px rgb(0 0 0 / .2); } }
+```
+
+load the project's manifest with `loadProjectManifest()` from `@stet-css/project`, which compiles the project's CSS entries as the build does, and pass it through `createCSSWithNativeDeclarations()`:
+
+```ts
+import { createCSSWithNativeDeclarations, isClassValid } from '@stet-css/validator'
+import { loadProjectManifest } from '@stet-css/project/manifest'
+
+const { manifest } = await loadProjectManifest('/path/to/project')
+const css = createCSSWithNativeDeclarations(manifest)
+
+isClassValid('fg:brand')
+// => false: the default manifest has no `brand` color
+isClassValid('fg:brand', css)
+// => true
+isClassValid('shadow-card', css)
+// => true
+isClassValid('hover:bg:red', css)
+// => false: a variant goes after the value, as in `bg:red:hover`
+```
+
+Create `css` once and reuse it for every class; `generateValidRules()` and `validate()` take it the same way. From the command line, `stet-css inspect --classes` checks classes against the project's manifest without code (see the [CLI](../cli)).
+
 ### `generateValidRules()`
 
 Validates a class and returns generated rules.
