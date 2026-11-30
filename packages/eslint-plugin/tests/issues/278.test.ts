@@ -50,6 +50,12 @@ jsxTester.run('#278 no-conflicting-classes checks a static class against bound c
       ...vue
     },
     {
+      // Review round 1, F1: the CLI read these as bound classes; both tools must leave them out.
+      name: 'a comparison operand and a call argument in the binding',
+      code: `<template><div class="flex cursor:pointer" :class="[{ 'opacity:.5': status === 'hidden' }, fn('cursor:wait')]"></div></template>`,
+      ...vue
+    },
+    {
       name: 'a custom directive with the argument class',
       code: `<template><div class="cursor:pointer" v-tooltip:class="'cursor:not-allowed'"></div></template>`,
       ...vue

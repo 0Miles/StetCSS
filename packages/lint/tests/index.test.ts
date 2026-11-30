@@ -807,7 +807,8 @@ describe('element class conflicts', () => {
   test.each([
     ['an array item', `<template><div class="cursor:pointer" :class="['cursor:not-allowed']"></div></template>`, ':class'],
     ['a ternary branch', `<template><div :class="on ? 'p:0' : 'cursor:not-allowed'" class="cursor:pointer"></div></template>`, ':class'],
-    ['a v-bind:class binding', `<template><div class="cursor:pointer" v-bind:class="{ 'cursor:not-allowed': disabled }"></div></template>`, 'v-bind:class']
+    ['a v-bind:class binding', `<template><div class="cursor:pointer" v-bind:class="{ 'cursor:not-allowed': disabled }"></div></template>`, 'v-bind:class'],
+    ['the right side of && beside a comparison', `<template><div class="cursor:pointer" :class="[state === 'hidden' && 'cursor:not-allowed']"></div></template>`, ':class']
   ])('reports %s that conflicts with the static class', (_, content, origin) => {
     expect(lint('/project/App.vue', content).map(({ code, data }) => [code, data?.className, data?.origin, data?.conflicts])).toEqual([
       ['conflicting-element-class', 'cursor:not-allowed', origin, ['cursor:pointer']]
@@ -832,6 +833,10 @@ describe('element class conflicts', () => {
     ['a binding on another element', '/project/App.vue', `<template><div class="cursor:pointer"><i :class="{ 'cursor:not-allowed': x }"></i></div></template>`],
     ['two bound classes without a static one', '/project/App.vue', `<template><div :class="{ 'cursor:pointer': a, 'cursor:not-allowed': b }"></div></template>`],
     ['an ignored key', '/project/App.vue', `<template><div class="cursor:pointer" :class="{ defaultVariants: 'cursor:not-allowed' }"></div></template>`],
+    // Review round 1, F1: strings the binding compares or passes to a call add no class.
+    ['a comparison operand in the binding', '/project/App.vue', `<template><div class="flex" :class="{ 'opacity:.5': status === 'hidden' }"></div></template>`],
+    ['a comparison operand in a ternary test', '/project/App.vue', `<template><div class="block" :class="display === 'inline' ? 'p:0' : 'm:0'"></div></template>`],
+    ['a call argument in the binding', '/project/App.vue', `<template><div class="cursor:pointer" :class="[fn('cursor:wait')]"></div></template>`],
     ['a Svelte expression inside the static class', '/project/App.svelte', `<div class="cursor:pointer {on ? 'cursor:not-allowed' : ''}"></div>`],
     ['a Svelte directive with other properties', '/project/App.svelte', '<div class="p:8px" class:m:4px={x}></div>'],
     ['Alpine bindings in HTML', '/project/index.html', `<div class="cursor:pointer" :class="{ 'cursor:not-allowed': x }"></div>`]
