@@ -50,6 +50,11 @@
       "types": "./dist/character-reference.d.ts",
       "import": "./dist/character-reference.js",
       "default": "./dist/character-reference.js"
+    },
+    "./defined-classes": {
+      "types": "./dist/defined-classes.d.ts",
+      "import": "./dist/defined-classes.js",
+      "default": "./dist/defined-classes.js"
     }
   },
   "typesVersions": {
@@ -62,6 +67,9 @@
       ],
       "./character-reference": [
         "./dist/character-reference.d.ts"
+      ],
+      "./defined-classes": [
+        "./dist/defined-classes.d.ts"
       ]
     }
   },
