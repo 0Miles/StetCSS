@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { Command } from 'commander'
+import { Command, InvalidArgumentError } from 'commander'
 import { CLI_COMMAND, DEFAULT_SCAN_OUTPUT } from './constants'
 import type { ScanOptions } from './scan'
 import type { LintOptions } from './lint'
@@ -14,6 +14,16 @@ const removedCommands = new Set(['extract', 'render', 'scan'])
 
 function errorRemovedCommand(program: Command, command: string) {
   program.error(`The "${command}" command was removed. Use "${CLI_COMMAND}" directly, for example "${CLI_COMMAND} -w".`)
+}
+
+/** Collects each `--ignore-class` value, rejecting one that is not a valid regex. */
+function collectIgnoredClass(value: string, previous: string[] = []) {
+  try {
+    new RegExp(value)
+  } catch (error) {
+    throw new InvalidArgumentError(`Not a valid regex: ${error instanceof Error ? error.message : String(error)}`)
+  }
+  return [...previous, value]
 }
 
 export default async function runProgram(argv: string[] = process.argv) {
@@ -51,6 +61,8 @@ export default async function runProgram(argv: string[] = process.argv) {
     .option('--fix-directives', 'Allow structural directive fixes when --fix writes files.')
     .option('--format <format>', 'Diagnostic output format: json or stylish.', 'json')
     .option('--rules <rules>', 'Comma-separated lint rules, "recommended", or "all".')
+    .option('--disallow-unknown-class', 'Report classes the active manifest does not generate (no-invalid-classes).')
+    .option('--ignore-class <regex>', 'Regex matched against the whole class name; a matching class is never reported as unknown. Repeatable.', collectIgnoredClass)
     .option('--exit-code <mode>', 'Exit code behavior: diagnostics or never.', 'diagnostics')
     .option('--max-warnings <number>', 'Exit with a non-zero status if warnings exceed this count.')
     .action(async (sourcePaths: string[], options: LintOptions) => {
