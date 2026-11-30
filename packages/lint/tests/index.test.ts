@@ -254,21 +254,23 @@ describe('lint diagnostics', () => {
     expect(createConflictingClassesReport('m:10px m:20px m:30px', css).diagnostics[0]?.message)
       .toBe('Remove classes "m:10px m:20px"; they are overridden by later class "m:30px".')
 
-    const report = createConflictingClassesReport('mx:md ml:lg', css)
+    // `.bt-dashed` (a semantic class) is emitted before `.border-style\:solid`, so the shorthand
+    // still sets the top side to solid: the later class does not win, and the split is reported.
+    const report = createConflictingClassesReport('border-style:solid bt-dashed', css)
     expect(report.diagnostics).toEqual([expect.objectContaining({
       ruleId: 'no-conflicting-classes',
       code: 'partially-conflicting-class',
-      message: 'Replace "mx:md" with "mr:md"; later class "ml:lg" overrides part of "mx:md".',
+      message: 'Replace "border-style:solid" with "br-solid bb-solid bl-solid"; later class "bt-dashed" overrides part of "border-style:solid".',
       severity: 'warning',
-      range: { start: 0, end: 5 },
+      range: { start: 0, end: 18 },
       data: {
-        actual: 'mx:md',
-        replacement: 'mr:md',
-        conflict: 'ml:lg'
+        actual: 'border-style:solid',
+        replacement: 'br-solid bb-solid bl-solid',
+        conflict: 'bt-dashed'
       },
       fix: {
-        range: { start: 0, end: 11 },
-        text: 'mr:md ml:lg',
+        range: { start: 0, end: 28 },
+        text: 'br-solid bb-solid bl-solid bt-dashed',
         scope: 'class-list'
       }
     })])
@@ -357,6 +359,26 @@ describe('source content linting', () => {
       'no-unapproved-raw-values': false
     })
     expect(() => resolveStetCSSLintRules('unknown-rule')).toThrow('Unknown StetCSS lint rule')
+  })
+
+  /**
+   * A shorthand zeroed and then one side overridden is intentional (#297): the generated CSS emits
+   * `.m\:0{margin:0}` before `.mb\:8px{margin-bottom:8px}`, so the later class always wins. A later
+   * class that sets the same property as an earlier one is still a conflict.
+   */
+  test('reports full conflicts but not a shorthand the generated CSS lets a later side override, under the default rules', () => {
+    const conflictDiagnostics = (content: string) => lintStetCSSContent({ content, filePath: '/project/index.html', css })
+      .diagnostics
+      .filter((diagnostic) => diagnostic.ruleId === 'no-conflicting-classes')
+
+    expect(conflictDiagnostics('<div class="m:0 mb:8px"></div>')).toEqual([])
+    expect(conflictDiagnostics('<div class="m:0 mx:-8px"></div>')).toEqual([])
+    expect(conflictDiagnostics('<div class="cursor:pointer cursor:not-allowed"></div>')).toEqual([
+      expect.objectContaining({
+        code: 'conflicting-class',
+        message: 'Remove class "cursor:pointer"; it is overridden by later class "cursor:not-allowed".'
+      })
+    ])
   })
 
   test('maps class diagnostics and safe fixes onto source ranges', () => {
@@ -896,91 +918,54 @@ describe('class conflicts', () => {
 })
 
 describe('partial class conflicts', () => {
-  test('splits margin axis classes when a later side overrides part of them', () => {
-    expect(findPartialClassConflicts(['mx:md', 'ml:lg'], css)).toEqual([
-      { className: 'mx:md', replacement: 'mr:md', conflict: 'ml:lg' }
-    ])
-    expect(findPartialClassConflicts(['mx:md', 'mr:lg'], css)).toEqual([
-      { className: 'mx:md', replacement: 'ml:md', conflict: 'mr:lg' }
-    ])
+  /**
+   * Each shorthand's rule sorts before the side's rule in the generated CSS (shorthand before
+   * longhand, semantic `b-solid` before `bt-dashed` by name), so the later class always wins.
+   */
+  test('ignores a later side the generated CSS orders after the shorthand', () => {
+    for (const classNames of [
+      ['m:0', 'mb:8px'],
+      ['m:0', 'mx:-8px'],
+      ['m:0:hover', 'mb:8px:hover'],
+      ['margin:0', 'margin-bottom:8px'],
+      ['mx:md', 'ml:lg'],
+      ['p:md', 'px:lg'],
+      ['m:md', 'mt:lg'],
+      ['p:md', 'pl:lg'],
+      ['inset:md', 'top:lg'],
+      ['inset:md@sm', 'top:lg@sm'],
+      ['r:md', 'rtl:lg'],
+      ['border-radius:.375rem', 'border-top-left-radius:.5rem'],
+      ['b:1px', 'bt:2px'],
+      ['border-width:1px', 'border-top-width:2px'],
+      ['b:red-60', 'bt:blue-60'],
+      ['border-color:red-60', 'border-left-color:blue-60'],
+      ['b-solid', 'bt-dashed'],
+      ['border-style:solid', 'border-bottom-style:dotted']
+    ]) {
+      expect(findPartialClassConflicts(classNames, css), classNames.join(' ')).toEqual([])
+    }
   })
 
-  test('splits padding shorthand classes when a later axis overrides part of them', () => {
-    expect(findPartialClassConflicts(['p:md', 'px:lg'], css)).toEqual([
-      { className: 'p:md', replacement: 'py:md', conflict: 'px:lg' }
+  /**
+   * `bt-dashed` is a semantic class and `border-style:solid` a shorthand, so `.bt-dashed` is emitted
+   * first and the shorthand still sets the top side: the order is read from each class's own rule,
+   * not from its canonical spelling `b-solid`, which would sort first.
+   */
+  test('splits a shorthand whose rule the generated CSS orders after the later side', () => {
+    expect(findPartialClassConflicts(['border-style:solid', 'bt-dashed'], css)).toEqual([
+      { className: 'border-style:solid', replacement: 'br-solid bb-solid bl-solid', conflict: 'bt-dashed' }
     ])
-    expect(findPartialClassConflicts(['p:md', 'py:lg'], css)).toEqual([
-      { className: 'p:md', replacement: 'px:md', conflict: 'py:lg' }
+    expect(findPartialClassConflicts(['border-style:solid', 'bl-dashed'], css)).toEqual([
+      { className: 'border-style:solid', replacement: 'bt-solid br-solid bb-solid', conflict: 'bl-dashed' }
     ])
-  })
-
-  test('splits shorthand classes when a later side overrides part of them', () => {
-    expect(findPartialClassConflicts(['m:md', 'mt:lg'], css)).toEqual([
-      { className: 'm:md', replacement: 'mx:md mb:md', conflict: 'mt:lg' }
-    ])
-    expect(findPartialClassConflicts(['p:md', 'pl:lg'], css)).toEqual([
-      { className: 'p:md', replacement: 'py:md pr:md', conflict: 'pl:lg' }
-    ])
+    expect(findPartialClassConflicts(['border-style:solid', 'bt-dashed@sm'], css)).toEqual([])
   })
 
   test('ignores different variants and fully overridden classes', () => {
     expect(findPartialClassConflicts(['mx:md', 'ml:lg@sm'], css)).toEqual([])
     expect(findPartialClassConflicts(['mx:md', 'mx:lg'], css)).toEqual([])
     expect(findPartialClassConflicts(['mx:md', 'm:lg'], css)).toEqual([])
-  })
-
-  test('splits physical inset shorthands when a later side overrides part of them', () => {
-    expect(findPartialClassConflicts(['inset:md', 'top:lg'], css)).toEqual([
-      { className: 'inset:md', replacement: 'right:md bottom:md left:md', conflict: 'top:lg' }
-    ])
-    expect(findPartialClassConflicts(['inset:md', 'left:lg'], css)).toEqual([
-      { className: 'inset:md', replacement: 'top:md right:md bottom:md', conflict: 'left:lg' }
-    ])
-    expect(findPartialClassConflicts(['inset:md@sm', 'top:lg@sm'], css)).toEqual([
-      { className: 'inset:md@sm', replacement: 'right:md@sm bottom:md@sm left:md@sm', conflict: 'top:lg@sm' }
-    ])
-  })
-
-  test('splits radius shorthands when a later corner overrides part of them', () => {
-    expect(findPartialClassConflicts(['r:md', 'rtl:lg'], css)).toEqual([
-      { className: 'r:md', replacement: 'rtr:md rbr:md rbl:md', conflict: 'rtl:lg' }
-    ])
-    expect(findPartialClassConflicts(['r:md', 'rbr:lg'], css)).toEqual([
-      { className: 'r:md', replacement: 'rtl:md rtr:md rbl:md', conflict: 'rbr:lg' }
-    ])
-    expect(findPartialClassConflicts(['border-radius:.375rem', 'border-top-left-radius:.5rem'], css)).toEqual([
-      { className: 'border-radius:.375rem', replacement: 'rtr:md rbr:md rbl:md', conflict: 'border-top-left-radius:.5rem' }
-    ])
-  })
-
-  test('splits border width shorthands when a later side overrides part of them', () => {
-    expect(findPartialClassConflicts(['b:1px', 'bt:2px'], css)).toEqual([
-      { className: 'b:1px', replacement: 'br:1px bb:1px bl:1px', conflict: 'bt:2px' }
-    ])
-    expect(findPartialClassConflicts(['b:0', 'bl:1px'], css)).toEqual([
-      { className: 'b:0', replacement: 'bt:0 br:0 bb:0', conflict: 'bl:1px' }
-    ])
-    expect(findPartialClassConflicts(['border-width:1px', 'border-top-width:2px'], css)).toEqual([
-      { className: 'border-width:1px', replacement: 'br:1px bb:1px bl:1px', conflict: 'border-top-width:2px' }
-    ])
-  })
-
-  test('splits border color shorthands when a later side overrides part of them', () => {
-    expect(findPartialClassConflicts(['b:red-60', 'bt:blue-60'], css)).toEqual([
-      { className: 'b:red-60', replacement: 'br:red-60 bb:red-60 bl:red-60', conflict: 'bt:blue-60' }
-    ])
-    expect(findPartialClassConflicts(['border-color:red-60', 'border-left-color:blue-60'], css)).toEqual([
-      { className: 'border-color:red-60', replacement: 'bt:red-60 br:red-60 bb:red-60', conflict: 'border-left-color:blue-60' }
-    ])
-  })
-
-  test('splits border style shorthands when a later side overrides part of them', () => {
-    expect(findPartialClassConflicts(['b-solid', 'bt-dashed'], css)).toEqual([
-      { className: 'b-solid', replacement: 'br-solid bb-solid bl-solid', conflict: 'bt-dashed' }
-    ])
-    expect(findPartialClassConflicts(['border-style:solid', 'border-bottom-style:dotted'], css)).toEqual([
-      { className: 'border-style:solid', replacement: 'bt-solid br-solid bl-solid', conflict: 'border-bottom-style:dotted' }
-    ])
   })
 
   test('ignores unsupported partial conflict families', () => {
