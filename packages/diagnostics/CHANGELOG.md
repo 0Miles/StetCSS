@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/0Miles/StetCSS/compare/diagnostics-v0.3.0...diagnostics-v0.4.0) (2026-11-30)
+
+
+### Miscellaneous Chores
+
+* **diagnostics:** Synchronize stet-css versions
+
 ## [0.3.0](https://github.com/0Miles/StetCSS/compare/diagnostics-v0.2.0...diagnostics-v0.3.0) (2026-11-26)
 
 

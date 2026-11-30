@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.0](https://github.com/0Miles/StetCSS/compare/project-v0.3.0...project-v0.4.0) (2026-11-30)
+
+
+### Bug Fixes
+
+* **project:** keep a nested git checkout's StetCSS package as its own workspace ([#276](https://github.com/0Miles/StetCSS/issues/276)) ([7ef1e76](https://github.com/0Miles/StetCSS/commit/7ef1e76e4f728e87f3206b0d1bb4dbdf8b3c9c73))
+* **project:** stop entry, workspace and source discovery at nested git checkouts ([#276](https://github.com/0Miles/StetCSS/issues/276)) ([dfec88e](https://github.com/0Miles/StetCSS/commit/dfec88ed6c069dd5a6603497c857190ed0e60746))
+
 ## [0.3.0](https://github.com/0Miles/StetCSS/compare/project-v0.2.0...project-v0.3.0) (2026-11-26)
 
 

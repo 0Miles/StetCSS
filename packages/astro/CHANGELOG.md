@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/0Miles/StetCSS/compare/astro-v0.3.0...astro-v0.4.0) (2026-11-30)
+
+
+### Miscellaneous Chores
+
+* **astro:** Synchronize stet-css versions
+
 ## [0.3.0](https://github.com/0Miles/StetCSS/compare/astro-v0.2.0...astro-v0.3.0) (2026-11-26)
 
 

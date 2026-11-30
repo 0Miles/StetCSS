@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.4.0](https://github.com/0Miles/StetCSS/compare/cli-v0.3.0...cli-v0.4.0) (2026-11-30)
+
+
+### Features
+
+* **cli:** add --disallow-unknown-class and --ignore-class to lint ([#277](https://github.com/0Miles/StetCSS/issues/277)) ([eb250f1](https://github.com/0Miles/StetCSS/commit/eb250f104bc4febc461b8a5688ca7d01d12e728a))
+* **lint,eslint-plugin:** report bound classes that conflict with the static class ([#278](https://github.com/0Miles/StetCSS/issues/278)) ([b6ce676](https://github.com/0Miles/StetCSS/commit/b6ce676f71333bb52693c0e8d706b278ad6c2d1e))
+
+
+### Bug Fixes
+
+* **cli:** skip nested git checkouts in the lint default source set ([#276](https://github.com/0Miles/StetCSS/issues/276)) ([a809d44](https://github.com/0Miles/StetCSS/commit/a809d447d81142811974c5740846b4872ed61cb5))
+
 ## [0.3.0](https://github.com/0Miles/StetCSS/compare/cli-v0.2.0...cli-v0.3.0) (2026-11-26)
 
 
