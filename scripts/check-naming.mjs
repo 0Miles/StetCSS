@@ -115,6 +115,17 @@ const ALLOWED = [
     pattern: /@master\/styled\.react/,
   },
   {
+    reason: 'the upstream rc.88 engine the parity corpus is compared with (#304): `@master/css-engine`, `-lexer` and `-schema` pinned at 2.0.0-rc.88 as engine devDependencies, and the engine class they export',
+    paths: [
+      /^bun\.lock$/,
+      /^packages\/engine\/package\.json$/,
+      /^packages\/engine\/AI\.md$/,
+      /^packages\/engine\/tests\/engine-parity-rc88\.test\.ts$/,
+      /^packages\/engine\/tests\/helpers\/parity\/rc88\//,
+    ],
+    pattern: /@master\/css-(?:engine|lexer|schema)\b|\bMasterCSS as Rc88\b/,
+  },
+  {
     reason: 'Composer metadata of third-party PHP packages (`dev-master` branch aliases, maintainer e-mail addresses)',
     paths: [/^examples\/laravel\/composer\.lock$/],
     pattern: /\bdev-master\b|\bwebmaster@[\w.-]+/,
