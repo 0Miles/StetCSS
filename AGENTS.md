@@ -19,6 +19,7 @@ Merging a PR into `main` is not a stop point.
 
 - **Direction**: pinned issue #4 (`gh issue view 4`). Read it before adding or changing class syntax, dependencies, config files, or companion tools (editor extension, MCP, skills), and before porting an upstream Master CSS change.
 - **Package notes**: `packages/<name>/AI.md` and `benchmarks/AI.md` hold each package's boundaries, risks, and any validation beyond `lint`, `test`, and `type-check`.
+- **Rust crates**: `crates/stet-css-*`, one Cargo workspace (root `Cargo.toml`, toolchain pinned in `rust-toolchain.toml`). Each crate's `AI.md` holds its notes; `bun run check:rust` validates them all. The Rust engine work is tracked in #19.
 - **Research**: GitHub issues labelled `research`. Publish findings there, never as committed files; see `docs/agents/issue-tracker.md`.
 - **`docs/`**: version-controlled project documents only. `docs/agents/` is the contract agent roles read (issue tracker, triage labels, dev workflow, testing, domain docs); `docs/adr/` holds ADRs.
 
@@ -56,7 +57,7 @@ shared / external data
   -> framework integrations / VS Code / examples
 ```
 
-Dependencies point down this chain only; engine depends on `schema` and `lexer` alone. `@stet-css/core` re-exports engine and preset, so keep behaviour in the owning lower package. Under cycle pressure, extract the shared piece downward: contracts into `schema`, lexical scanners into `lexer`, class candidate extraction into `source`, adapter-neutral protocol into `integration`.
+Dependencies point down this chain only; engine depends on `schema` and `lexer` alone. Each `crates/stet-css-<name>` sits at the same level as `packages/<name>` and follows the same rule: it depends only on crates at its own level or lower. `@stet-css/core` re-exports engine and preset, so keep behaviour in the owning lower package. Under cycle pressure, extract the shared piece downward: contracts into `schema`, lexical scanners into `lexer`, class candidate extraction into `source`, adapter-neutral protocol into `integration`.
 
 ## Runtime surface
 

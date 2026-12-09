@@ -4,7 +4,7 @@
 
 ## Full checks
 
-CI 的 `checks` job 依序執行（`.github/workflows/ci.yml`）；在新的 worktree 先跑 `bun install --frozen-lockfile`，第一次先裝 Playwright 瀏覽器（`bun x --no-install playwright install --only-shell chromium firefox`）。
+CI 的 `checks` job 依序執行（`.github/workflows/ci.yml`）；在新的 worktree 先跑 `bun install --frozen-lockfile`，第一次先裝 Playwright 瀏覽器（`bun x --no-install playwright install --only-shell chromium firefox`）。`bun run check` 也會跑 Rust 的 `check:rust`，需要先裝 rustup（見 `dev-workflow.md`〈環境〉）。
 
 ```sh
 bun run check -- --continue
@@ -27,6 +27,8 @@ bun run --filter <套件名> test -- --run <相對套件目錄的測試檔>
 bun run --filter <套件名> lint
 bun run --filter <套件名> type-check
 ```
+
+改到 `crates/` 的檔案就跑 `bun run check:rust`（單一 crate：`cargo test -p <crate>`），再跑該 crate `AI.md`「Validation」節要求的檢查。
 
 改到 `packages/<name>/` 的檔案就跑該套件的三項，再跑 `packages/<name>/AI.md`「Validation」節要求的檢查。`--filter` 單跑不會先建置；結果和 `bun run check` 不一致時先跑 `bun run build`。
 

@@ -5,6 +5,7 @@
 **環境**
 
 - Node 24（`.nvmrc`）與 Bun 1.4.4（`package.json` 的 `packageManager`）。shell 先找到別的 Node 版本時，先切到 v24 再跑。
+- Rust 1.100.1，只寫在 `rust-toolchain.toml`（含 clippy、rustfmt）。先裝 rustup（例如 `brew install rustup`，再把 `$(brew --prefix rustup)/bin` 加進 `PATH`；或用 rustup.rs 的官方安裝程式），在 repo 裡第一次跑 `cargo` 時 rustup 會照這個檔裝好指定版本與元件。升級 Rust 只改這個檔和 `Cargo.toml` 的 `rust-version`。
 - `bun.lock` 有變動時，或在新的 worktree 裡，先跑 `bun install --frozen-lockfile`。worktree 不共用 `node_modules`。
 - 第一次跑全套之前先裝 Playwright 的瀏覽器：`bun x --no-install playwright install --only-shell chromium firefox`。runtime 的 e2e 用 Firefox；`check` 裡 vite、webpack 的測試與 next 的 e2e 用 Chromium。
 
@@ -13,13 +14,14 @@
 - **單跑一支測試**：`bun run --filter <套件名> test -- --run <相對套件目錄的測試檔>`，例如 `bun run --filter @stet-css/lexer test -- --run tests/class.test.ts`。
 - **單一套件的 lint**：`bun run --filter <套件名> lint`。
 - **單一套件的型別檢查**：`bun run --filter <套件名> type-check`。
+- **Rust**：`bun run check:rust` 跑整個 Cargo workspace（`crates/`）的 `cargo fmt --check`、`cargo clippy -D warnings` 與 `cargo test`；單一 crate 用 `cargo test -p <crate>`。
 - **建置**：`--filter` 單跑不會先建置。turbo 的 `test` 和 `lint` 依賴 `build`（見 `turbo.json`），所以單跑結果和 `bun run check` 不一致時，先跑 `bun run build` 再試一次。
 
 **結束前的全套**
 
 以下五條都要在本機跑：開 PR 前跑一次；PR 開了之後又有新的 commit，合併前在最後的 HEAD 上再跑一次。CI 會再跑第 1 到 4 條。
 
-1. `bun run check -- --continue`：根目錄腳本的 `node:test` 測試（`scripts/*.test.mjs`），以及所有套件的 `test`、`lint`，和有 `type-check` script 的套件的型別檢查。兩部分都會跑完，任一失敗就以非零結束；參數只傳給 turbo，`--continue` 讓所有 task 跑完再回報。
+1. `bun run check -- --continue`：根目錄腳本的 `node:test` 測試（`scripts/*.test.mjs`），所有套件的 `test`、`lint`，和有 `type-check` script 的套件的型別檢查，以及 Rust crate 的檢查（`check:rust`）。三部分都會跑完，任一失敗就以非零結束；參數只傳給 turbo，`--continue` 讓所有 task 跑完再回報。
    - 另跑 `bun run check:release`：release-please 的 config 與 manifest 要剛好列出每個要發佈的 `@stet-css/*` 套件，版號和各自的 `package.json` 相同。新增、改名或刪除套件時要一起改這兩個檔。
    - 另跑 `bun run check:naming`：檔名與檔案內容不能再出現上游的舊產品名（不分大小寫）。保留的只有 `scripts/check-naming.mjs` 的 `ALLOWED` 列出的項目，每項都寫了原因：指向上游的引用、已移除的 `@master` at-rule、證明舊名稱已不再使用的測試、第三方名稱。新的命中要改成 Stet；真的要保留時，在 `ALLOWED` 加一項並寫明原因。
    - 另跑 `bun run check:packages`：先建置，再用 `bun pm pack` 打包每個要發佈的 `@stet-css/*`（不連 registry），檢查 tarball：`exports`、`main`、`types`、`browser`、`bin`、`typesVersions` 指到的檔都在，有 `LICENSE`；`.js`／`.d.ts` 的相對 import 都解析得到、沒有 repo 內部的 `~/` 路徑，import 的套件都列在 `dependencies`、`peerDependencies` 或 `optionalDependencies`（宿主專案提供的套件列成 optional peer）；依賴沒有留下 `workspace:` 之類的本地協定，`package.json` 有 `files`，`repository`／`bugs`／`homepage` 指向 `0Miles/StetCSS`。
@@ -36,7 +38,7 @@
 
 `.github/workflows/ci.yml` 在 PR 開啟、重新開啟、有新的 push 時，以及推到 main 時執行，每次全跑，不依改動範圍挑選。下面的 job 名稱就是 `gh pr checks` 列出的名稱：
 
-- `checks`：在 Linux 上跑全套的第 1 到 4 條。
+- `checks`：在 Linux 上跑全套的第 1 到 4 條；先用 runner 內建的 rustup 裝 `rust-toolchain.toml` 指定的版本。
 - `all-platforms`：裝齊 VS Code 擴充每個 target 的原生套件，跑 `stet-css-vscode` 的測試，再確認每個 target 的原生套件都解析得到；也跑第 4 條。本機的安裝只有本機平台的原生套件，所以這個 job 只在 CI 跑。
 - `commit-text`：PR 上檢查標題與 base..head 每個 commit 的 subject 和 BREAKING CHANGE 文字，推到 main 時檢查推上來的 commit，規則見〈分支、commit 與合併〉的 commit。標題從 API 讀，改完標題後重跑這個 job 就會檢查新的標題。
 - `required`：等其他 job 跑完，全部是 success 才是 success。合併只看它，見〈分支、commit 與合併〉。
