@@ -122,6 +122,7 @@ const ALLOWED = [
       /^packages\/engine\/AI\.md$/,
       /^packages\/engine\/tests\/engine-parity-rc88\.test\.ts$/,
       /^packages\/engine\/tests\/helpers\/parity\/rc88\//,
+      /^scripts\/parity-corpus\.mjs$/,
     ],
     pattern: /@master\/css-(?:engine|lexer|schema)\b|\bMasterCSS as Rc88\b/,
   },
