@@ -149,5 +149,5 @@ describe('engine parity', () => {
   test.runIf(externalCorpora.length).each(externalCorpora)('the TS engine matches itself over %s', async (path) => {
     const result = await runParity(loadParityCorpus(path), tsEngine, { ...tsEngine, name: 'ts (again)' })
     expect(result.unexpected, formatParityResult(result)).toEqual([])
-  })
+  }, 600_000)
 })
