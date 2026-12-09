@@ -79,6 +79,9 @@
     "@stet-css/schema": "workspace:^"
   },
   "devDependencies": {
+    "@master/css-engine": "2.0.0-rc.88",
+    "@master/css-lexer": "2.0.0-rc.88",
+    "@master/css-schema": "2.0.0-rc.88",
     "@stet-css/preset": "workspace:^",
     "mdn-data": "^2.28.1"
   }

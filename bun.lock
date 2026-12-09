@@ -471,6 +471,9 @@
         "csstype": "^3.2.3",
       },
       "devDependencies": {
+        "@master/css-engine": "2.0.0-rc.88",
+        "@master/css-lexer": "2.0.0-rc.88",
+        "@master/css-schema": "2.0.0-rc.88",
         "@stet-css/preset": "workspace:^",
         "mdn-data": "^2.28.1",
       },
@@ -1591,6 +1594,12 @@
     "@lmdb/lmdb-win32-x64": ["@lmdb/lmdb-win32-x64@3.5.4", "", { "os": "win32", "cpu": "x64" }, "sha512-JF1BmLCm9kGEVZgYmJq43zeQVdHVgAJnTi/NURWEsy6L1ZrrlSmdltS+D17QN4LODwf+1LMXAA9auIZVXtWwzw=="],
 
     "@mapbox/node-pre-gyp": ["@mapbox/node-pre-gyp@2.0.3", "", { "dependencies": { "consola": "3.4.2", "detect-libc": "2.1.2", "https-proxy-agent": "7.0.6", "node-fetch": "2.7.0", "nopt": "8.1.0", "semver": "7.8.5", "tar": "7.5.16" }, "bin": { "node-pre-gyp": "bin/node-pre-gyp" } }, "sha512-uwPAhccfFJlsfCxMYTwOdVfOz3xqyj8xYL3zJj8f0pb30tLohnnFPhLuqp4/qoEz8sNxe4SESZedcBojRefIzg=="],
+
+    "@master/css-engine": ["@master/css-engine@2.0.0-rc.88", "", { "dependencies": { "@master/css-lexer": "^2.0.0-rc.88", "@master/css-schema": "^2.0.0-rc.88", "csstype": "^3.2.3" } }, "sha512-a3BtWeEfVSWcdT9Yiyx55Sw/qPqIjGT/QOMgDUwHVhKncg604sZC6qkBDivNP1aSMxNmMTBag1WJiLX71zAs9A=="],
+
+    "@master/css-lexer": ["@master/css-lexer@2.0.0-rc.88", "", {}, "sha512-VmKDTkfSz53Inhki6C27O8BeQdYU1L2r1krSTVCPK7NyMaK7ArBaX16UtaHzhfFUQETDbkS+LHacQoEaF+l6jw=="],
+
+    "@master/css-schema": ["@master/css-schema@2.0.0-rc.88", "", { "dependencies": { "csstype": "^3.2.3" } }, "sha512-wIFyqUZvfnI73euQSWxF7CNg69xJ5KNYwakFuqj2LWlCCme5mRowNXyf1pgMiac7JkInyMopaAKXOCSugi1f5A=="],
 
     "@master/styled.react": ["@master/styled.react@2.0.6", "", { "dependencies": { "class-variant": "2.0.6", "clsx": "2.1.1" }, "peerDependencies": { "@types/react": ">=16", "react": ">=16", "react-dom": ">=16" } }, "sha512-b0MSyz6UZgk2G1FReS72f2Fyn+rHCifadT+hA+4sCU2f4xer5dwF6YwlTM2FmTw7cLA4HHA8RAqkRooUFCUMbg=="],
 
