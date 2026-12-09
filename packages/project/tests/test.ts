@@ -228,6 +228,29 @@ test('loads project-level CSS manifest entries', async () => {
 })
 
 /**
+ * Prevents: the runtime manifest shipping every preset utility twice. `loadProjectManifest` starts
+ * from `default-manifest.json` and the entry's `@import "@stet-css/core"` compiles the preset again;
+ * each recompiled utility has to replace its default, not join it, or the Vite manifest module
+ * sends the browser the defaults twice and a project's redefinition of one loses to the default.
+ * Reverse check: keying utilities by `utility.layer || ''` in the compiler's `mergeManifest` (then
+ * `bun run --filter @stet-css/compiler build`) reds this test.
+ */
+test('loads each preset utility once for an entry importing @stet-css/core', async () => {
+  const cwd = createFixture()
+  try {
+    writeFileSync(join(cwd, 'index.css'), '@import "@stet-css/core";')
+
+    const ids = (await loadProjectManifest(cwd)).manifest.utilities?.map((utility) => utility.id) ?? []
+
+    expect(ids.length).toBeGreaterThan(1)
+    expect(ids.length).toBe(new Set(ids).size)
+    expect(loadProjectManifestSync(cwd).manifest.utilities).toHaveLength(ids.length)
+  } finally {
+    rmSync(cwd, { recursive: true, force: true })
+  }
+})
+
+/**
  * Prevents: a project still marked with the removed `@master entry;` (or holding a `@master { }`
  * block) being silently skipped by discovery, so `stet-css scan`, `inspect` and the language
  * server find no entries and show no error. Such files are listed so compiling them raises the

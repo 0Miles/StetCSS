@@ -749,7 +749,8 @@ function mergeManifest(baseManifest: StetCSSManifest | undefined, fragment: Stet
     breakpointConditions: mergeRecords(baseManifest.breakpointConditions, fragment.breakpointConditions),
     containerConditions: mergeRecords(baseManifest.containerConditions, fragment.containerConditions),
     selectors: mergeRecords(baseManifest.selectors, fragment.selectors),
-    utilities: mergeBy(baseManifest.utilities, fragment.utilities, (utility) => `${utility.id}\0${utility.layer || ''}`),
+    // A manifest read back from JSON omits the default layer, so compare layers with it filled in.
+    utilities: mergeBy(baseManifest.utilities, fragment.utilities, (utility) => `${utility.id}\0${utility.layer || 'utilities'}`),
     debug: mergeRecords(baseManifest.debug, fragment.debug)
   }
   return Object.fromEntries(Object.entries(manifest).filter(([, value]) =>

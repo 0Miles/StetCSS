@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createStetCSSManifest } from '../src/stet-css-manifest'
 import UtilityType from '@stet-css/schema/utility-type'
+import { normalizeStetCSSManifestForJSON } from '@stet-css/schema/manifest-json'
 import { flattenStetCSSManifestVariables, type StetCSSManifest } from '@stet-css/schema/manifest'
 import { StetCSS } from '@stet-css/engine'
 
@@ -229,5 +230,27 @@ describe.concurrent('createStetCSSManifest', () => {
     })
     expect(utility?.matchers).toContainEqual({ type: 'static', name: 'card' })
     expect(StetCSS.create({ manifest }).createRule('card')?.text).toBe('.card{display:grid;color:var(--color-primary)}')
+  })
+})
+
+describe('createStetCSSManifest with a base manifest read from JSON', () => {
+  /**
+   * Prevents: a project redefining a preset utility keeping the preset's rule. The base manifest
+   * `@stet-css/project` passes is `default-manifest.json`, whose utilities omit the default
+   * `utilities` layer; the entry's `@import '@stet-css/core'` compiles them again with the layer set.
+   * Matching them by a differing layer appended every one a second time, so the runtime manifest
+   * shipped each default utility twice and the engine matched the stale copy first.
+   * Reverse check: keying utilities by `utility.layer || ''` in `mergeManifest` reds this test.
+   */
+  it('replaces a utility it redefines in the default layer, keeping one definition', () => {
+    const base = normalizeStetCSSManifestForJSON(createStetCSSManifest({
+      utilities: [{ name: 'abs', declarations: { position: 'absolute' } }]
+    }))
+    const manifest = createStetCSSManifest({
+      utilities: [{ name: 'abs', declarations: { position: 'fixed' } }]
+    }, { baseManifest: base })
+
+    expect(manifest.utilities).toHaveLength(1)
+    expect(StetCSS.create({ manifest }).createRule('abs')?.text).toBe('.abs{position:fixed}')
   })
 })
