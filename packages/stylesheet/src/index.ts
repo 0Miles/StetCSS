@@ -181,6 +181,12 @@ export interface CreateExtractedCSSOptions extends CompileStyleCSSOptions, Style
 export interface CreateExtractedCSSResult {
   css: string
   emittedGlobals: Required<StetCSSEmittedGlobals>
+  /** What `css` was rendered from, for tooling that replays a static build. */
+  manifest: StetCSSManifest
+  /** The static class set `css` was rendered from, including candidates that generate no rule. */
+  classNames: string[]
+  /** The native CSS `css` leads with; its keyframes are registered as emitted animations. */
+  nativeCSS: string
 }
 
 export type StylesheetCSS = ReturnType<typeof createCSSWithNativeDeclarations>
@@ -1164,7 +1170,10 @@ export async function createExtractedCSSResult(options: CreateExtractedCSSOption
   })
   return {
     css: renderedCSS.css,
-    emittedGlobals: renderedCSS.emittedGlobals
+    emittedGlobals: renderedCSS.emittedGlobals,
+    manifest: mergedPlan,
+    classNames: classes,
+    nativeCSS: renderedCSS.nativeCSS
   }
 }
 

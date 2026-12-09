@@ -1116,6 +1116,43 @@ describe('style CSS extraction helpers', () => {
     })
   })
 
+  /**
+   * Guards replaying a static build: the parity corpus script (`scripts/parity-corpus.mjs`)
+   * compares engines over the manifest, class set and native CSS the result reports, so they
+   * must be what `css` was rendered from. Returning the scanner's manifest instead of the one the
+   * entry's `@theme` merged into turns only this test red.
+   */
+  it('reports the manifest, classes and native CSS its CSS was rendered from', async () => {
+    const root = createFixture()
+    const scanner = new CSSScanner({}, root)
+    await scanner.init()
+
+    const styleCSSSources = new Map()
+    await registerStyleCSSSource(scanner, styleCSSSources, join(root, 'app/globals.css'), `
+      @theme {
+        --color-brand: #22ac38;
+      }
+
+      @keyframes wiggle {
+        to {
+          rotate: 3deg;
+        }
+      }
+    `)
+    writeFileSync(join(root, 'app/page.tsx'), '<main class="fg:brand animation:wiggle|1s nothing-here"></main>')
+
+    const result = await createExtractedCSSResult({ scanner, styleCSSSources, projectDir: root })
+
+    expect(result.classNames).toEqual(expect.arrayContaining(['fg:brand', 'animation:wiggle|1s', 'nothing-here']))
+    expect(result.nativeCSS).toContain('@keyframes wiggle')
+    expect(result.css).toContain('color:var(--color-brand)')
+    expect(renderCompiledManifestCSS({
+      manifest: result.manifest,
+      nativeCSS: result.nativeCSS,
+      classNames: result.classNames
+    }).css).toBe(result.css)
+  })
+
   it('keeps native CSS from local CSS imports in StetCSS import roots', async () => {
     const root = createFixture()
     mkdirSync(join(root, 'app/styles'), { recursive: true })
