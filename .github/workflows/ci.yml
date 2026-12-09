@@ -48,6 +48,14 @@ jobs:
         if: ${{ !cancelled() }}
         run: bun x --no-install playwright install --with-deps --only-shell chromium firefox
 
+      # The runner's rustup installs the toolchain rust-toolchain.toml pins,
+      # with its components; `bun run check` then runs check:rust.
+      - name: Install Rust toolchain
+        if: ${{ !cancelled() }}
+        run: |
+          rustup toolchain install
+          cargo --version
+
       - name: Check
         if: ${{ !cancelled() }}
         run: bun run check -- --continue
