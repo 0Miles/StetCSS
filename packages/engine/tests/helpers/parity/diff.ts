@@ -22,11 +22,28 @@ export interface ParityDifference {
   actual: string
 }
 
-/** A difference both implementations are known to make on purpose. */
+/** Both renderings of the class, or of the whole case, a difference was found in. */
+export interface ParityRenderings {
+  expected: EngineParityStylesheet
+  actual: EngineParityStylesheet
+}
+
+/**
+ * A difference between two implementations known to be made on purpose. It covers a difference
+ * when every condition given holds; give `className`, `match`, or (for a stylesheet) `manifest`.
+ */
 export interface ExpectedParityDifference {
   /** Limits it to one manifest name; any manifest when absent. */
   manifest?: string
-  className: string
+  /**
+   * `class` (the default) covers one class rendered alone. `stylesheet` covers all classes of a
+   * case rendered together, for an order that only shows between classes; a stylesheet that
+   * differs because its classes do needs no entry.
+   */
+  scope?: 'class' | 'stylesheet'
+  className?: string
+  /** Decides from the difference and both renderings it was found in. */
+  match?: (difference: ParityDifference, renderings: ParityRenderings) => boolean
   reason: string
 }
 
@@ -37,7 +54,8 @@ export interface ParityResult {
   classes: number
   /** Differences no `ExpectedParityDifference` covers; parity holds when this is empty. */
   unexpected: ParityDifference[]
-  expected: (ParityDifference & { reason: string })[]
+  /** Covered differences; `declared` is the entry that covers one, absent when it follows from its classes. */
+  expected: (ParityDifference & { reason: string, declared?: ExpectedParityDifference })[]
 }
 
 function firstDifferentCharacter(a: string, b: string) {
@@ -87,9 +105,14 @@ export function compareStylesheets(expected: EngineParityStylesheet, actual: Eng
   }
 }
 
-function findExpected(difference: ParityDifference, expectedDifferences: readonly ExpectedParityDifference[]) {
-  return expectedDifferences.find(({ manifest, className }) =>
-    className === difference.className && (manifest === undefined || manifest === difference.manifest))
+function findExpected(difference: ParityDifference, renderings: ParityRenderings, expectedDifferences: readonly ExpectedParityDifference[]) {
+  const scope = difference.className === undefined ? 'stylesheet' : 'class'
+  return expectedDifferences.find(({ manifest, scope: entryScope = 'class', className, match }) =>
+    entryScope === scope &&
+    (className !== undefined || match !== undefined || (scope === 'stylesheet' && manifest !== undefined)) &&
+    (className === undefined || className === difference.className) &&
+    (manifest === undefined || manifest === difference.manifest) &&
+    (match === undefined || match(difference, renderings)))
 }
 
 export async function runParity(
@@ -123,9 +146,9 @@ export async function runParity(
       if (!found) return
       const difference: ParityDifference = { ...location, className, ...found }
       classDifferences++
-      const known = findExpected(difference, expectedDifferences)
+      const known = findExpected(difference, { expected: expectedClass, actual: actualClass ?? { rules: [], css: '' } }, expectedDifferences)
       if (known) {
-        result.expected.push({ ...difference, reason: known.reason })
+        result.expected.push({ ...difference, reason: known.reason, declared: known })
       } else {
         unexpectedClassDifferences++
         result.unexpected.push(difference)
@@ -135,8 +158,11 @@ export async function runParity(
     const stylesheetDifference = compareStylesheets(expectedOutput.stylesheet, actualOutput.stylesheet)
     if (stylesheetDifference) {
       const difference: ParityDifference = { ...location, ...stylesheetDifference }
+      const known = findExpected(difference, { expected: expectedOutput.stylesheet, actual: actualOutput.stylesheet }, expectedDifferences)
       // The whole stylesheet differs whenever a class does; that much is the classes' difference.
-      if (classDifferences && !unexpectedClassDifferences) {
+      if (known) {
+        result.expected.push({ ...difference, reason: known.reason, declared: known })
+      } else if (classDifferences && !unexpectedClassDifferences) {
         result.expected.push({ ...difference, reason: 'follows from the expected class differences above' })
       } else {
         result.unexpected.push(difference)
