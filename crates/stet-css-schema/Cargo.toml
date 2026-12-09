@@ -1,0 +1,11 @@
+[package]
+name = "stet-css-schema"
+description = "Manifest contracts the StetCSS Rust engine reads."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]

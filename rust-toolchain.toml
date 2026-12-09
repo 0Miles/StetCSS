@@ -1,0 +1,6 @@
+# The one place the Rust version is pinned. rustup reads this file in the repo,
+# so `cargo` here uses this toolchain whatever the machine's default is.
+[toolchain]
+channel = "1.100.1"
+profile = "minimal"
+components = ["clippy", "rustfmt"]
