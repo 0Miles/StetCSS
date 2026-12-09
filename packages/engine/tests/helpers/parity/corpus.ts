@@ -384,8 +384,30 @@ export function createPresetCorpus(): ParityCorpus {
 
   const all = unique([...utilityClasses, ...nativeClasses, ...variantClasses, ...combinationClasses, ...variableAndAnimationClasses, ...groupClasses])
 
+  // Static variables are written with every stylesheet, so each class renders on top of them,
+  // as in a project whose theme declares `@theme static`.
+  const staticVariablesManifest: StetCSSManifest = {
+    ...manifest,
+    variables: {
+      ...manifest.variables,
+      '': [
+        ...manifest.variables?.[''] ?? [],
+        { key: 'brand', value: '#22ac38', static: true },
+        { key: 'brand-dark', value: '#17962c', static: true }
+      ]
+    }
+  }
+  const staticVariablesClasses = unique([
+    ...variantSuffixes.map((suffix) => 'block' + suffix),
+    ...groupClasses,
+    'block>',
+    'block>>li',
+    'fg:brand',
+    'bg:brand-dark:hover'
+  ])
+
   return {
-    manifests: {},
+    manifests: { 'preset-static-variables': encodeManifest(staticVariablesManifest) },
     cases: [
       { name: 'preset/utilities', manifest: 'preset-default', classNames: utilityClasses },
       { name: 'preset/native', manifest: 'preset-default', native: 'all', classNames: nativeClasses },
@@ -402,7 +424,8 @@ export function createPresetCorpus(): ParityCorpus {
           animations: { fade: 1, ping: 1 }
         },
         classNames: variableAndAnimationClasses
-      }
+      },
+      { name: 'preset/static-variables', manifest: 'preset-static-variables', classNames: staticVariablesClasses }
     ]
   }
 }
