@@ -22,7 +22,11 @@ export interface ParityDifference {
   actual: string
 }
 
-/** Both renderings of the class, or of the whole case, a difference was found in. */
+/**
+ * Both renderings of the class, or of the whole case, a difference was found in. For a class,
+ * `rules` leaves out what its engine writes for the case with no class at all, such as a
+ * manifest's static variables, so an entry sees only what the class adds; `css` stays whole.
+ */
 export interface ParityRenderings {
   expected: EngineParityStylesheet
   actual: EngineParityStylesheet
@@ -105,6 +109,19 @@ export function compareStylesheets(expected: EngineParityStylesheet, actual: Eng
   }
 }
 
+/** The stylesheet without the rules of `baseline`, each taken out once. */
+function withoutBaseline(stylesheet: EngineParityStylesheet, baseline: EngineParityStylesheet): EngineParityStylesheet {
+  const left = new Map<string, number>()
+  for (const { layer, text } of baseline.rules) left.set(`${layer}\0${text}`, (left.get(`${layer}\0${text}`) ?? 0) + 1)
+  const rules = stylesheet.rules.filter(({ layer, text }) => {
+    const count = left.get(`${layer}\0${text}`)
+    if (!count) return true
+    left.set(`${layer}\0${text}`, count - 1)
+    return false
+  })
+  return rules.length === stylesheet.rules.length ? stylesheet : { ...stylesheet, rules }
+}
+
 function findExpected(difference: ParityDifference, renderings: ParityRenderings, expectedDifferences: readonly ExpectedParityDifference[]) {
   const scope = difference.className === undefined ? 'stylesheet' : 'class'
   return expectedDifferences.find(({ manifest, scope: entryScope = 'class', className, match }) =>
@@ -131,7 +148,12 @@ export async function runParity(
       emittedGlobals: parityCase.emittedGlobals,
       classNames: parityCase.classNames
     }
-    const [expectedOutput, actualOutput] = await Promise.all([reference.render(request), candidate.render(request)])
+    const [expectedOutput, actualOutput, expectedBaseline, actualBaseline] = await Promise.all([
+      reference.render(request),
+      candidate.render(request),
+      reference.render({ ...request, classNames: [] }),
+      candidate.render({ ...request, classNames: [] })
+    ])
     const location = { case: parityCase.name, manifest: parityCase.manifestName }
     result.classes += parityCase.classNames.length
 
@@ -146,7 +168,10 @@ export async function runParity(
       if (!found) return
       const difference: ParityDifference = { ...location, className, ...found }
       classDifferences++
-      const known = findExpected(difference, { expected: expectedClass, actual: actualClass ?? { rules: [], css: '' } }, expectedDifferences)
+      const known = findExpected(difference, {
+        expected: withoutBaseline(expectedClass, expectedBaseline.stylesheet),
+        actual: withoutBaseline(actualClass ?? { rules: [], css: '' }, actualBaseline.stylesheet)
+      }, expectedDifferences)
       if (known) {
         result.expected.push({ ...difference, reason: known.reason, declared: known })
       } else {
