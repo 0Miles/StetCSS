@@ -57,7 +57,15 @@ export {
   resolveStetCSSPackageEntryFile
 }
 
+/**
+ * Whether `source` may hold an `@import` at-rule: its name is ASCII case-insensitive and may be
+ * escaped, so every `@import` starts with `@` and then `i`, `I` or `\`. Most CSS a project holds,
+ * the CLI's own output included, has no such pair and skips the full parse (#318).
+ */
+const POSSIBLE_IMPORT_AT_RULE = /@[iI\\]/
+
 export function hasStetCSSManifestEntrypoint(source: string) {
+  if (!POSSIBLE_IMPORT_AT_RULE.test(source)) return false
   try {
     return inspectCSS(source).hasStetEntry
   } catch {
