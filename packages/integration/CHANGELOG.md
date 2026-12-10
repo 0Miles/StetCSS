@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/0Miles/StetCSS/compare/integration-v0.4.0...integration-v0.5.0) (2026-12-10)
+
+
+### Miscellaneous Chores
+
+* **integration:** Synchronize stet-css versions
+
 ## [0.4.0](https://github.com/0Miles/StetCSS/compare/integration-v0.3.0...integration-v0.4.0) (2026-11-30)
 
 

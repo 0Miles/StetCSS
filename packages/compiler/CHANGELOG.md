@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/0Miles/StetCSS/compare/compiler-v0.4.0...compiler-v0.5.0) (2026-12-10)
+
+
+### Bug Fixes
+
+* **compiler:** replace default utilities a base manifest from JSON already holds ([5a8c688](https://github.com/0Miles/StetCSS/commit/5a8c6880a8eafba9e295fc48978097f241530807))
+
 ## [0.4.0](https://github.com/0Miles/StetCSS/compare/compiler-v0.3.0...compiler-v0.4.0) (2026-11-30)
 
 

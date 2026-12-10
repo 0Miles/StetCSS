@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/0Miles/StetCSS/compare/language-service-v0.4.0...language-service-v0.5.0) (2026-12-10)
+
+
+### Miscellaneous Chores
+
+* **language-service:** Synchronize stet-css versions
+
 ## [0.4.0](https://github.com/0Miles/StetCSS/compare/language-service-v0.3.0...language-service-v0.4.0) (2026-11-30)
 
 

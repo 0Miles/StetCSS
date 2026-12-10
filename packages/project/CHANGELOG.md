@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.5.0](https://github.com/0Miles/StetCSS/compare/project-v0.4.0...project-v0.5.0) (2026-12-10)
+
+
+### ⚠ BREAKING CHANGES
+
+* **project,astro:** `.md` files are no longer read for classes by default. Add Markdown that holds classes with `@source` in the CSS entry, e.g. `@source "../docs/**/*.md";`. Astro pages under `src/pages` are read by `@stet-css/astro` without changes.
+
+### Features
+
+* **project,astro:** stop reading .md files as default sources ([#295](https://github.com/0Miles/StetCSS/issues/295)) ([db1a3fe](https://github.com/0Miles/StetCSS/commit/db1a3fe058ed40a768cf6317a871cf5a72306ab9))
+* **project:** collect the classes a project defines in its own CSS ([#293](https://github.com/0Miles/StetCSS/issues/293)) ([7527c30](https://github.com/0Miles/StetCSS/commit/7527c301242760a82d2a65391f97d2be9fa1e34d))
+
+
+### Bug Fixes
+
+* **compiler:** replace default utilities a base manifest from JSON already holds ([5a8c688](https://github.com/0Miles/StetCSS/commit/5a8c6880a8eafba9e295fc48978097f241530807))
+
+
+### Performance Improvements
+
+* **project:** skip the full parse for CSS that cannot hold an [@import](https://github.com/import) ([#318](https://github.com/0Miles/StetCSS/issues/318)) ([2f9de95](https://github.com/0Miles/StetCSS/commit/2f9de953095854d0714fb0ccedf82a00e81226b2))
+
 ## [0.4.0](https://github.com/0Miles/StetCSS/compare/project-v0.3.0...project-v0.4.0) (2026-11-30)
 
 
