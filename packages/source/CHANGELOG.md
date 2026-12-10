@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.5.0](https://github.com/0Miles/StetCSS/compare/source-v0.4.0...source-v0.5.0) (2026-12-10)
+
+
+### Bug Fixes
+
+* **lexer,source,language:** keep the strings an operation in a class binding passes on ([#294](https://github.com/0Miles/StetCSS/issues/294)) ([798f40c](https://github.com/0Miles/StetCSS/commit/798f40caac1f62c097e6152941b8102264e679f5))
+* **lexer,source:** extract only the strings a class binding adds ([#294](https://github.com/0Miles/StetCSS/issues/294)) ([ee7492a](https://github.com/0Miles/StetCSS/commit/ee7492af4391c7b3e16a757881b58f201aaac089))
+* **lexer:** read a parenthesised or cast object lookup by its values ([#294](https://github.com/0Miles/StetCSS/issues/294)) ([541bf3b](https://github.com/0Miles/StetCSS/commit/541bf3b911a04d1d418391f3a5475e165a74ce86))
+
 ## [0.4.0](https://github.com/0Miles/StetCSS/compare/source-v0.3.0...source-v0.4.0) (2026-11-30)
 
 

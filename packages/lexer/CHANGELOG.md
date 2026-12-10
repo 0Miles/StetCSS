@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.5.0](https://github.com/0Miles/StetCSS/compare/lexer-v0.4.0...lexer-v0.5.0) (2026-12-10)
+
+
+### Features
+
+* **lexer:** scan the classes a stylesheet defines and the CSS a script imports ([#293](https://github.com/0Miles/StetCSS/issues/293)) ([058a225](https://github.com/0Miles/StetCSS/commit/058a2254bd9b0efa90a5bf27ab90b668d0a86e97))
+
+
+### Bug Fixes
+
+* **lexer,source,language:** keep the strings an operation in a class binding passes on ([#294](https://github.com/0Miles/StetCSS/issues/294)) ([798f40c](https://github.com/0Miles/StetCSS/commit/798f40caac1f62c097e6152941b8102264e679f5))
+* **lexer,source:** extract only the strings a class binding adds ([#294](https://github.com/0Miles/StetCSS/issues/294)) ([ee7492a](https://github.com/0Miles/StetCSS/commit/ee7492af4391c7b3e16a757881b58f201aaac089))
+* **lexer:** keep import examples out of defined-classes doc comments ([#293](https://github.com/0Miles/StetCSS/issues/293)) ([d2b3fd9](https://github.com/0Miles/StetCSS/commit/d2b3fd949604239206409e576ca2b138fd81bb03))
+* **lexer:** read a parenthesised or cast object lookup by its values ([#294](https://github.com/0Miles/StetCSS/issues/294)) ([541bf3b](https://github.com/0Miles/StetCSS/commit/541bf3b911a04d1d418391f3a5475e165a74ce86))
+* **lexer:** read no class from a Less parametric mixin definition ([#293](https://github.com/0Miles/StetCSS/issues/293)) ([a3040c1](https://github.com/0Miles/StetCSS/commit/a3040c16e4931bdeb06bdbfca26bfb55578e2d3c))
+
 ## [0.4.0](https://github.com/0Miles/StetCSS/compare/lexer-v0.3.0...lexer-v0.4.0) (2026-11-30)
 
 

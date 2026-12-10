@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/0Miles/StetCSS/compare/eslint-config-v0.4.0...eslint-config-v0.5.0) (2026-12-10)
+
+
+### Bug Fixes
+
+* **lint:** accept a shorthand the generated CSS lets a later side override ([#297](https://github.com/0Miles/StetCSS/issues/297)) ([ff77a00](https://github.com/0Miles/StetCSS/commit/ff77a00851f152be29da2cff70c8e8be43ec728a))
+
 ## [0.4.0](https://github.com/0Miles/StetCSS/compare/eslint-config-v0.3.0...eslint-config-v0.4.0) (2026-11-30)
 
 

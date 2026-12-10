@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/0Miles/StetCSS/compare/schema-v0.4.0...schema-v0.5.0) (2026-12-10)
+
+
+### Miscellaneous Chores
+
+* **schema:** Synchronize stet-css versions
+
 ## [0.4.0](https://github.com/0Miles/StetCSS/compare/schema-v0.3.0...schema-v0.4.0) (2026-11-30)
 
 
