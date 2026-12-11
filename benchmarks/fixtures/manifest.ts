@@ -48,6 +48,22 @@ export const benchmarkFixtures = [
     stress: 'DOM, style, and layout scaling isolated from CSS output size.',
     suites: ['browser-css-cost', 'interaction-cost', 'runtime-mutation-diagnostics', 'runtime-style-invalidation-diagnostics', 'browser-lifecycle'],
     limits: ['Intentionally artificial DOM volume.']
+  },
+  {
+    id: 'large-200',
+    name: 'Large 200',
+    purpose: '200 generated HTML pages, about 6k unique classes.',
+    stress: 'Source extraction and engine cost once a project outgrows startup cost.',
+    suites: ['build-performance'],
+    limits: ['Synthetic classes from a seeded generator; real projects distribute classes differently.', 'StetCSS only: no Tailwind CSS equivalent.']
+  },
+  {
+    id: 'large-2000',
+    name: 'Large 2000',
+    purpose: '2,000 generated HTML pages, about 13k unique classes.',
+    stress: 'Source extraction and file reading at scale.',
+    suites: ['build-performance'],
+    limits: ['Synthetic classes from a seeded generator; real projects distribute classes differently.', 'StetCSS only: no Tailwind CSS equivalent.']
   }
 ] satisfies BenchmarkFixture[]
 
