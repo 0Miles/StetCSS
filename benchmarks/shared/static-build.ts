@@ -1,5 +1,13 @@
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import {
+  generateLargeFixture,
+  isLargeFixtureId,
+  largeFixtureExpectedCSSMarkers,
+  largeFixtureIds,
+  type LargeFixtureId,
+  type LargeFixtureWorkspace
+} from '../fixtures/large'
 import { getStaticFixtureSource, staticFixtureIds } from '../fixtures/static'
 import { summarizeBytes } from './bytes'
 import {
@@ -75,6 +83,9 @@ export const staticBuildTools = [
   }
 ] satisfies StaticBuildTool[]
 
+/** The large fixtures have StetCSS classes only, so they build with the StetCSS tools only. */
+export const largeBuildTools = staticBuildTools.filter((tool) => tool.family === 'stet')
+
 export const staticBenchmarkAdapters = [
   {
     id: 'stet-static',
@@ -95,6 +106,15 @@ export const staticBenchmarkAdapters = [
 
 export function createStaticBuildVariants(): BenchmarkVariant[] {
   return staticFixtureIds.flatMap((fixtureId) => staticBuildTools.map((tool) => ({
+    id: createStaticBuildVariantId(fixtureId, tool.id),
+    fixtureId,
+    adapterId: tool.adapterId,
+    label: `${fixtureId} / ${tool.label}`
+  })))
+}
+
+export function createLargeBuildVariants(): BenchmarkVariant[] {
+  return largeFixtureIds.flatMap((fixtureId) => largeBuildTools.map((tool) => ({
     id: createStaticBuildVariantId(fixtureId, tool.id),
     fixtureId,
     adapterId: tool.adapterId,
@@ -135,10 +155,15 @@ export async function runStaticBuild(options: {
   return runPreparedStaticBuild(workspace, options.fixtureId, options.tool)
 }
 
-export async function runPreparedStaticBuild(workspace: string, fixtureId: BenchmarkFixtureId, tool: StaticBuildTool): Promise<StaticBuildResult> {
+export async function runPreparedStaticBuild(
+  workspace: string,
+  fixtureId: BenchmarkFixtureId,
+  tool: StaticBuildTool,
+  options: { nodeArgs?: string[] } = {}
+): Promise<StaticBuildResult> {
   const result = await runCommand(
     resolveBuildCommand(tool),
-    resolveBuildArgs(tool),
+    [...options.nodeArgs ?? [], ...resolveBuildArgs(tool, resolveSourcePattern(fixtureId))],
     workspace
   )
   const cssRoot = resolve(workspace, 'dist')
@@ -149,8 +174,10 @@ export async function runPreparedStaticBuild(workspace: string, fixtureId: Bench
   }
 
   const cssBuffer = await readFiles(cssFiles)
-  const fixture = getStaticFixtureSource(fixtureId)
-  for (const marker of fixture.expectedCSSMarkers) {
+  const expectedCSSMarkers = isLargeFixtureId(fixtureId)
+    ? largeFixtureExpectedCSSMarkers
+    : getStaticFixtureSource(fixtureId).expectedCSSMarkers
+  for (const marker of expectedCSSMarkers) {
     if (!cssBuffer.includes(marker)) {
       throw new Error(`Generated CSS for ${fixtureId} / ${tool.id} is missing marker "${marker}".`)
     }
@@ -200,6 +227,8 @@ export function createByteSamples(variantId: string, result: StaticBuildResult):
 }
 
 export async function writeStaticWorkspace(workspace: string, fixtureId: BenchmarkFixtureId, tool: StaticBuildTool) {
+  if (isLargeFixtureId(fixtureId)) return writeLargeWorkspace(workspace, fixtureId, tool)
+
   const fixture = getStaticFixtureSource(fixtureId)
   const sourceHtml = tool.family === 'stet' ? fixture.stetHtml : fixture.tailwindHtml
   const html = isViteTool(tool) ? addViteEntryScript(sourceHtml) : sourceHtml
@@ -226,6 +255,50 @@ export async function writeStaticWorkspace(workspace: string, fixtureId: Benchma
   }
 }
 
+const largeFixtureCache = new Map<LargeFixtureId, LargeFixtureWorkspace>()
+
+/** Generates a large fixture once per process; generation is pure, so the cache changes nothing. */
+export function getLargeFixture(id: LargeFixtureId) {
+  let fixture = largeFixtureCache.get(id)
+  if (!fixture) {
+    fixture = generateLargeFixture(id)
+    largeFixtureCache.set(id, fixture)
+  }
+  return fixture
+}
+
+/**
+ * Pages under `src/` and nothing else in the root, so entry discovery meets no stray CSS. The CLI
+ * reads the pages through its source pattern; Vite builds a one-page app whose CSS entry names them
+ * with `@source`. Output goes to `dist/` either way.
+ */
+async function writeLargeWorkspace(workspace: string, fixtureId: LargeFixtureId, tool: StaticBuildTool) {
+  if (tool.family !== 'stet') throw new Error(`Large fixture ${fixtureId} has no ${tool.label} workspace.`)
+
+  await writeWorkspaceFiles(workspace, {
+    'package.json': JSON.stringify({
+      private: true,
+      type: 'module'
+    }, null, 2) + '\n',
+    ...getLargeFixture(fixtureId).files
+  })
+
+  if (isViteTool(tool)) {
+    await writeWorkspaceFiles(workspace, {
+      'index.html': addViteEntryScript('<!doctype html><html><body>\n</body></html>\n'),
+      'input.css': '@import "@stet-css/core";\n@source "./src/**/*.html";\n',
+      'src/main.js': 'import "../input.css"\n',
+      'vite.config.mjs': renderViteConfig(tool)
+    })
+  } else {
+    await mkdir(resolve(workspace, 'dist'), { recursive: true })
+  }
+}
+
+function resolveSourcePattern(fixtureId: BenchmarkFixtureId) {
+  return isLargeFixtureId(fixtureId) ? 'src/**/*.html' : 'index.html'
+}
+
 function isViteTool(tool: StaticBuildTool) {
   return tool.command === 'stet-vite' || tool.command === 'tailwind-vite'
 }
@@ -238,11 +311,11 @@ function resolveBuildCommand(tool: StaticBuildTool) {
   return process.execPath
 }
 
-export function resolveBuildArgs(tool: StaticBuildTool) {
+export function resolveBuildArgs(tool: StaticBuildTool, sourcePattern = 'index.html') {
   if (tool.command === 'stet-cli') {
     return [
       resolveBenchmarkPackageFile('@stet-css/cli', 'dist/bin/index.js'),
-      'index.html',
+      sourcePattern,
       '-o',
       'dist/output.css',
       '-v',

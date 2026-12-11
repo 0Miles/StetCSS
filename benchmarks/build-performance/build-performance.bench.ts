@@ -1,14 +1,23 @@
 import { resolve } from 'node:path'
 import { bench, describe } from 'vitest'
+import { generateLargeFixture, largeFixtureIds } from '../fixtures/large'
 import { benchmarkFixtures } from '../fixtures/manifest'
+import {
+  buildStageIds,
+  createCPUProfileArgs,
+  summarizeCPUProfileDirectory,
+  type BuildStageId
+} from '../shared/build-stage-profile'
 import { collectEnvironment, collectPackageVersions } from '../shared/environment'
 import { validateFixtures } from '../shared/fixtures'
-import { benchmarkRoot } from '../shared/runner'
+import { benchmarkRoot, resetDirectory } from '../shared/runner'
 import { writeBenchmarkReport } from '../shared/report'
 import { summarizeReportSamples } from '../shared/stats'
 import {
+  createLargeBuildVariants,
   createStaticBuildVariantId,
   createStaticBuildVariants,
+  getLargeFixture,
   getStaticBenchmarkFixtures,
   prepareStaticWorkspace,
   runPreparedStaticBuild,
@@ -27,6 +36,14 @@ const benchOptions = {
   warmupTime: 0
 }
 
+const stageLabels: Record<BuildStageId, string> = {
+  startup: 'Startup and module loading',
+  'file-io': 'File system',
+  engine: 'Engine',
+  'source-extraction': 'Source extraction',
+  other: 'Other'
+}
+
 const metrics: BenchmarkMetric[] = [
   {
     id: 'cold-build-ms',
@@ -39,7 +56,19 @@ const metrics: BenchmarkMetric[] = [
     label: 'Repeat production build',
     unit: 'ms',
     description: 'Elapsed wall time for a second production build in the same temp workspace.'
-  }
+  },
+  {
+    id: 'profiled-build-ms',
+    label: 'Profiled build, sampled',
+    unit: 'ms',
+    description: 'CPU profile time of a third StetCSS build in the same workspace; the stage metrics split it.'
+  },
+  ...buildStageIds.map((stage): BenchmarkMetric => ({
+    id: createStageMetricId(stage),
+    label: `Stage: ${stageLabels[stage]}`,
+    unit: 'ms',
+    description: `Profiled build time with ${stageLabels[stage].toLowerCase()} on the call stack.`
+  }))
 ]
 
 let reportPromise: Promise<number> | undefined
@@ -63,7 +92,8 @@ async function writeBuildPerformanceReportOnce() {
 
 async function createBuildPerformanceReport(): Promise<BenchmarkReport> {
   validateFixtures(benchmarkFixtures)
-  const variants = createStaticBuildVariants()
+  const largeFixtureNotes = describeLargeFixtures()
+  const variants = [...createStaticBuildVariants(), ...createLargeBuildVariants()]
   const samples: BenchmarkSample[] = []
   const artifacts = []
   const rounds = getBuildRounds()
@@ -102,6 +132,18 @@ async function createBuildPerformanceReport(): Promise<BenchmarkReport> {
         }
       )
 
+      if (tool.family === 'stet') {
+        const profileDirectory = resolve(benchmarkRoot, '.results', 'build-performance', 'profiles', variant.id, `round-${round}`)
+        await resetDirectory(profileDirectory)
+        await runPreparedStaticBuild(workspace, variant.fixtureId, tool, { nodeArgs: createCPUProfileArgs(profileDirectory) })
+        const stages = await summarizeCPUProfileDirectory(profileDirectory)
+
+        samples.push(
+          { metricId: 'profiled-build-ms', variantId: variant.id, round, value: stages.total },
+          ...buildStageIds.map((stage) => ({ metricId: createStageMetricId(stage), variantId: variant.id, round, value: stages[stage] }))
+        )
+      }
+
       if (round === rounds - 1) {
         artifacts.push(...repeat.artifacts)
       }
@@ -133,10 +175,31 @@ async function createBuildPerformanceReport(): Promise<BenchmarkReport> {
     limits: [
       'This suite measures production command elapsed time, not watch mode, HMR, browser parse, style recalculation, or interaction cost.',
       'Repeat production build means a second command execution in the same temp workspace; it is not a long-running watch rebuild.',
-      'Build timings are advisory and should be compared with package versions, machine details, and raw samples.'
+      'Build timings are advisory and should be compared with package versions, machine details, and raw samples.',
+      'Stage metrics come from a third, CPU-profiled StetCSS build in the same workspace (`--cpu-prof`, 100 µs interval). Each sample counts once, in the first stage whose code is on its call stack: startup (Node module loader, lazy imports included), file system (`node:fs` on the main thread), engine (`@stet-css/engine`), source extraction (`@stet-css/source`), then other. The profiler adds overhead, so compare stages with each other and across runs, not with the unprofiled wall times. Asynchronous file reads finish on the libuv thread pool and count only for their main-thread part.',
+      'Large fixtures are StetCSS only: the Tailwind CSS tools have no equivalent source for them.',
+      ...largeFixtureNotes
     ],
     artifacts
   }
+}
+
+function createStageMetricId(stage: BuildStageId) {
+  return `stage-${stage}-ms`
+}
+
+/** Checks that each large fixture regenerates byte for byte, and describes what was measured. */
+function describeLargeFixtures() {
+  return largeFixtureIds.map((id) => {
+    const fixture = getLargeFixture(id)
+    const again = generateLargeFixture(id, fixture.seed)
+    if (again.sha256 !== fixture.sha256) {
+      throw new Error(`Large fixture ${id} is not reproducible: seed ${fixture.seed} gave ${fixture.sha256} and then ${again.sha256}.`)
+    }
+    const files = Object.values(fixture.files)
+    const bytes = files.reduce((total, content) => total + Buffer.byteLength(content), 0)
+    return `Large fixture ${id}: seed ${fixture.seed}, ${files.length} HTML files, ${bytes.toLocaleString('en-US')} B, ${fixture.uniqueClassCount.toLocaleString('en-US')} unique classes, sha256 ${fixture.sha256}.`
+  })
 }
 
 function getBuildRounds() {
