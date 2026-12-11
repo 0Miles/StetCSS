@@ -5,6 +5,8 @@ export type BenchmarkFixtureId =
   | 'dynamic'
   | 'stress-css'
   | 'stress-dom'
+  | 'large-200'
+  | 'large-2000'
 
 export type BenchmarkAdapterId =
   | 'stet-runtime'
