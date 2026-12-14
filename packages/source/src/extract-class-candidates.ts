@@ -208,6 +208,15 @@ const PRE_EXCLUDE_STEPS: ((content: string) => string)[] = [
   removeDecorators
 ]
 
+/**
+ * Text without a match passes `preExclude` and `removeTemplatePlaceholders` unchanged, so it skips
+ * them (#319): comments need `/*`, `//` or `<!--`; a style element needs `<style`; the import and
+ * require removals need `import` or `require`; a decorator needs a line starting with `export`,
+ * `function` or `class`; a placeholder needs `${`. A quote is on the list too: protecting and
+ * restoring strings moves a string to sentinel-like text written before it.
+ */
+const MAY_PRE_EXCLUDE = /["'`]|\/[*/]|<!--|<style|\$\{|import|require|\n(?:export|function|class)/
+
 function preExclude(content: string): string {
   return keepCompleteStringAndProcessContent(
     content,
@@ -257,29 +266,48 @@ function hasUnclosedBrackets(content: string): boolean {
   return stack.length > 0
 }
 
+/**
+ * Most text repeats blocks: the same classes on many elements and in many files. Each block's
+ * candidates depend on the block alone, so they are cached across calls. The cache clears when it
+ * fills, which bounds memory in long-running hosts such as the language server and dev servers.
+ */
+const BLOCK_CACHE_LIMIT = 50_000
+const blockCandidates = new Map<string, readonly string[]>()
+
+/**
+ * The candidates one whitespace-free block yields, in order, after exclusion. Excluding a
+ * candidate depends on the candidate alone, so filtering each block before merging keeps the
+ * order a merge-then-filter gives.
+ */
+function extractBlockCandidates(block: string): readonly string[] {
+  const cached = blockCandidates.get(block)
+  if (cached) return cached
+  const candidates = new Set<string>()
+  for (const splitResult of splitStringByQuotation(block)) {
+    candidates.add(trimString(splitResult))
+  }
+  for (const peelResult of peelCompleteString(block)) {
+    for (const splitResult of splitStringByQuotation(peelResult)) {
+      candidates.add(trimString(splitResult))
+    }
+  }
+  const kept: string[] = []
+  for (const candidate of candidates) {
+    if (candidate && !checkToExclude(candidate)) kept.push(candidate)
+  }
+  if (blockCandidates.size >= BLOCK_CACHE_LIMIT) blockCandidates.clear()
+  blockCandidates.set(block, kept)
+  return kept
+}
+
 // ─── Public API ──────────────────────────────────────────────────────────────
 
 export function extractClassCandidates(content: string): string[] {
-  content = removeTemplatePlaceholders(preExclude(content))
+  if (MAY_PRE_EXCLUDE.test(content)) content = removeTemplatePlaceholders(preExclude(content))
   // Split on ASCII whitespace only, as the DOM splits a class list: a no-break space joins classes.
-  const blocks = splitASCIIWhitespace(content)
   const classCandidates = new Set<string>()
-  for (const block of blocks) {
-    for (const splitResult of splitStringByQuotation(block)) {
-      classCandidates.add(trimString(splitResult))
-    }
-    const peeled = peelCompleteString(block)
-    if (peeled.size) {
-      for (const peelResult of peeled) {
-        for (const splitResult of splitStringByQuotation(peelResult)) {
-          classCandidates.add(trimString(splitResult))
-        }
-      }
-    }
+  for (const block of splitASCIIWhitespace(content)) {
+    for (const candidate of extractBlockCandidates(block)) classCandidates.add(candidate)
   }
-  const out: string[] = []
-  for (const classCandidate of classCandidates) {
-    if (classCandidate && !checkToExclude(classCandidate)) out.push(classCandidate)
-  }
-  return out
+  return [...classCandidates]
 }

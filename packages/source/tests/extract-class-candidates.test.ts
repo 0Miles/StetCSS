@@ -31,6 +31,26 @@ test.concurrent('extracts class candidates from mixed source strings', () => {
   ])
 })
 
+/**
+ * Text with no quote, comment, style element, import, require, decorator or placeholder skips the
+ * pre-exclude passes (#319). Each case holds exactly one of those, so the pass it needs still runs.
+ */
+test.concurrent.each([
+  ['a block comment', 'a /* b */ c', ['a', 'c']],
+  ['a line comment', 'a // b\nc', ['a', 'c']],
+  ['an HTML comment', 'a <!-- b --> c', ['a', 'c']],
+  ['a style element', 'a <style> b </style> c', ['a', 'c']],
+  // Restoring protected strings puts the first string where sentinel-like text stood.
+  ['a quote', "a COMPLETE-STRING--0-- b 'x'", ['a', 'x', 'b']],
+  ['a placeholder', 'a ${b} grid-${c} d', ['a', 'd']],
+  ['an import call', 'a import(b) c', ['a', 'c']],
+  ['a require call', 'a require(b) c', ['a', 'c']],
+  ['a decorator', 'a @b\nclass c', ['a', 'c']],
+  ['a slash alone, which needs no pass', 'a/b c', ['a/b', 'c']]
+])('runs the pre-exclude pass for text with %s', (_, content, candidates) => {
+  expect(extractClassCandidates(content)).toEqual(candidates)
+})
+
 test.concurrent('keeps grouped class candidates before downstream validation', () => {
   expect(extractClassCandidates('<div class="{fg:red;bg:blue}" data-id="${id}"></div>')).toEqual([
     '{fg:red;bg:blue}'
