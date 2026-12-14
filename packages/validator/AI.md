@@ -12,6 +12,7 @@ It also owns `createCSSWithNativeDeclarations`, which plugs that matcher into `S
 
 ## Risks
 
+- **css-tree entry** (`src/css-tree.ts`): css-tree values come from its single-file build, the same one `@stet-css/compiler` uses, so a process loads one copy (#320); see `packages/compiler/AI.md`. ESLint rejects value imports from `css-tree` elsewhere.
 - **`css-tree` gaps** (newer CSS functions, at-rule preludes, property values): add a narrow exception for the specific construct, with a test, and keep `css-tree` as the parser. Property-value exceptions go in `packages/compiler/src/native-declaration.ts` with rows in its `tests/native-declaration.test.ts`; at-rule exceptions go here.
 - **Strict results**: keep `SyntaxError`, `SyntaxMatchError` and `SyntaxReferenceError` reported outside a deliberate exception, and keep classes that generate no rules invalid.
 - **`generateValidRules`** returns rules only after every rule's CSS passes `validateCSS`; the scanner and `@stet-css/lint` use its output as already-checked CSS. A group (`{a:b;c:d}`) drops only its invalid declarations, as native CSS and the runtime do; any other failing rule drops the whole class. `validate()` and `isClassValid()` still report the group's invalid declaration.

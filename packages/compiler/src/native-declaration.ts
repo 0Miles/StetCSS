@@ -1,5 +1,5 @@
 import type { NativeCSSDeclarationMatcher } from '@stet-css/engine'
-import { clone, generate, lexer, List, parse, property as propertyName, walk } from 'css-tree'
+import { clone, generate, lexer, List, parse, property as propertyName, walk } from './css-tree'
 import type { CssNode, Dimension, EnterOrLeaveFn, FunctionNode, SyntaxMatchError, SyntaxReferenceError } from 'css-tree'
 
 /*
