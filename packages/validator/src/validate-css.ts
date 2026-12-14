@@ -1,4 +1,4 @@
-import { lexer, parse, walk, property as propertyName } from 'css-tree'
+import { lexer, parse, walk, property as propertyName } from './css-tree'
 import { checkNativePropertyName, cssTreeSyntaxError, matchNativeDeclarationValue } from '@stet-css/compiler/native-declaration'
 import { type SyntaxError } from './types/syntax-error'
 
