@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.5.0](https://github.com/0Miles/StetCSS/compare/validator-v0.4.0...validator-v0.5.0) (2026-12-14)
+
+
+### Features
+
+* **cli:** list only the checked classes in stylish `inspect --classes` output ([#296](https://github.com/0Miles/StetCSS/issues/296)) ([3e32dfc](https://github.com/0Miles/StetCSS/commit/3e32dfca1cbeea4573516a85f821e27b453d8e69))
+
+
+### Performance Improvements
+
+* **compiler,validator:** load css-tree's single-file build ([9b1f520](https://github.com/0Miles/StetCSS/commit/9b1f52074269bd8159e1670572783efeb077a4cd)), closes [#320](https://github.com/0Miles/StetCSS/issues/320)
+
 ## [0.4.0](https://github.com/0Miles/StetCSS/compare/validator-v0.3.0...validator-v0.4.0) (2026-11-30)
 
 
