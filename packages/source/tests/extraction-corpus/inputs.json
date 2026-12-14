@@ -1,0 +1,1007 @@
+[
+  {
+    "fn": "html",
+    "source": "benchmarks/minimal.html",
+    "content": "<!doctype html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <title>Benchmark fixture</title>\n</head>\n<body class=\"benchmark-root\">\n<main class=\"min-h:100vh bg:white fg:slate-90 flex items-center justify-center p:1.5rem\">\n  <section class=\"w:full max-w:720px text-center grid gap:1rem\">\n    <p class=\"m:0 font:14px font:semibold fg:blue-60 uppercase letter-spacing:.08em\">Benchmark fixture</p>\n    <h1 class=\"m:0 font:48px font:heavy leading:1.05 tracking:-.02em\">Small useful landing page</h1>\n    <p class=\"m:0 font:18px leading:1.65 fg:slate-60\">A compact page with typography, spacing, rounded controls, and one responsive content block.</p>\n    <div class=\"inline-flex justify-center gap:0.75rem flex-wrap\">\n      <a class=\"inline-flex items-center justify-center h:44px px:1.25rem r:8px bg:blue-60 fg:white font:14px font:semibold text-decoration:none\" href=\"#start\">Start</a>\n      <a class=\"inline-flex items-center justify-center h:44px px:1.25rem r:8px border:1px|solid|gray-20 fg:slate-80 font:14px font:semibold text-decoration:none\" href=\"#docs\">Docs</a>\n    </div>\n    <div class=\"grid grid-cols:3 gap:0.75rem mt:1.25rem\">\n      <div class=\"p:1rem r:10px bg:gray-5 text-center\"><strong class=\"block font:22px\">24</strong><span class=\"font:12px fg:slate-50\">rules</span></div>\n      <div class=\"p:1rem r:10px bg:gray-5 text-center\"><strong class=\"block font:22px\">3</strong><span class=\"font:12px fg:slate-50\">states</span></div>\n      <div class=\"p:1rem r:10px bg:gray-5 text-center\"><strong class=\"block font:22px\">1</strong><span class=\"font:12px fg:slate-50\">page</span></div>\n    </div>\n  </section>\n</main>\n</body>\n</html>"
+  },
+  {
+    "fn": "html",
+    "source": "benchmarks/minimal.tailwind.html",
+    "content": "<!doctype html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <title>Benchmark fixture</title>\n</head>\n<body class=\"benchmark-root\">\n<main class=\"min-h-screen bg-white text-slate-900 flex items-center justify-center p-6\">\n  <section class=\"w-full max-w-3xl text-center grid gap-4\">\n    <p class=\"m-0 text-sm font-semibold text-blue-600 uppercase tracking-wider\">Benchmark fixture</p>\n    <h1 class=\"m-0 text-5xl font-black leading-none tracking-tight\">Small useful landing page</h1>\n    <p class=\"m-0 text-lg leading-relaxed text-slate-600\">A compact page with typography, spacing, rounded controls, and one responsive content block.</p>\n    <div class=\"inline-flex justify-center gap-3 flex-wrap\">\n      <a class=\"inline-flex items-center justify-center h-11 px-5 rounded-lg bg-blue-600 text-white text-sm font-semibold no-underline\" href=\"#start\">Start</a>\n      <a class=\"inline-flex items-center justify-center h-11 px-5 rounded-lg border border-slate-200 text-slate-800 text-sm font-semibold no-underline\" href=\"#docs\">Docs</a>\n    </div>\n    <div class=\"grid grid-cols-3 gap-3 mt-5\">\n      <div class=\"p-4 rounded-xl bg-slate-50 text-center\"><strong class=\"block text-2xl\">24</strong><span class=\"text-xs text-slate-500\">rules</span></div>\n      <div class=\"p-4 rounded-xl bg-slate-50 text-center\"><strong class=\"block text-2xl\">3</strong><span class=\"text-xs text-slate-500\">states</span></div>\n      <div class=\"p-4 rounded-xl bg-slate-50 text-center\"><strong class=\"block text-2xl\">1</strong><span class=\"text-xs text-slate-500\">page</span></div>\n    </div>\n  </section>\n</main>\n</body>\n</html>"
+  },
+  {
+    "fn": "html",
+    "source": "benchmarks/docs.html",
+    "content": "<!doctype html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <title>Benchmark fixture</title>\n</head>\n<body class=\"benchmark-root\">\n      <div class=\"min-h:100vh bg:white fg:slate-90\">\n        <header class=\"sticky top:0 z:1 bg:white/.9 backdrop-filter:blur(12px) bb:1px|solid|gray-20\">\n          <nav class=\"max-w:1120px mx:auto px:1.5rem py:0.75rem flex items-center justify-between\">\n            <a class=\"font:18px font:heavy fg:slate-90 text-decoration:none\" href=\"#\">Docs</a>\n            <div class=\"flex items-center gap:1rem font:14px\">\n              <a class=\"fg:slate-60 text-decoration:none\" href=\"#guide\">Guide</a>\n              <a class=\"fg:slate-60 text-decoration:none\" href=\"#api\">API</a>\n              <a class=\"fg:slate-60 text-decoration:none\" href=\"#bench\">Benchmarks</a>\n            </div>\n          </nav>\n        </header>\n        <main class=\"max-w:1120px mx:auto px:1.5rem py:2rem grid grid-cols:220px|1fr gap:2rem\">\n          <aside class=\"display:none display:block@lg\">\n            <div class=\"sticky top:72px grid gap:0.5rem font:14px\">\n              <a class=\"fg:blue-60 font:semibold text-decoration:none\" href=\"#intro\">Introduction</a>\n              <a class=\"fg:slate-60 text-decoration:none\" href=\"#install\">Installation</a>\n              <a class=\"fg:slate-60 text-decoration:none\" href=\"#config\">Configuration</a>\n              <a class=\"fg:slate-60 text-decoration:none\" href=\"#limits\">Limits</a>\n            </div>\n          </aside>\n          <article class=\"min-w:0 grid gap:1.75rem\">\n            <section class=\"grid gap:1rem\">\n              <p class=\"m:0 font:14px font:semibold fg:blue-60 uppercase letter-spacing:.08em\">Guide</p>\n              <h1 class=\"m:0 font:44px font:heavy leading:1.1 tracking:-.02em\">Building a dense documentation page</h1>\n              <p class=\"m:0 font:18px leading:1.7 fg:slate-60\">This fixture models article typography, side navigation, code samples, tables, callouts, and repeated inline states.</p>\n            </section>\n            <section id=\"install\" class=\"grid gap:1rem\">\n              <h2 class=\"m:0 font:28px font:bold\">Installation</h2>\n              <p class=\"m:0 leading:1.7 fg:slate-70\">Install the package, import the stylesheet, and keep source detection explicit so generated CSS remains reproducible.</p>\n              <pre class=\"m:0 p:1.25rem r:10px bg:slate-95 fg:white overflow:auto font:14px leading:1.6\"><code>npm install @stet-css/core\nimport '@stet-css/core'</code></pre>\n            </section>\n            <section id=\"api\" class=\"grid gap:1rem\">\n              <h2 class=\"m:0 font:28px font:bold\">API surface</h2>\n              <table class=\"w:full border-collapse:collapse font:14px\">\n                <thead class=\"bg:gray-5 text:left\"><tr><th class=\"p:0.75rem bb:1px|solid|gray-20\">Name</th><th class=\"p:0.75rem bb:1px|solid|gray-20\">Purpose</th><th class=\"p:0.75rem bb:1px|solid|gray-20 text-center\">Stable</th></tr></thead>\n                <tbody>\n                  <tr><td class=\"p:0.75rem bb:1px|solid|gray-20 font:semibold\">runtime</td><td class=\"p:0.75rem bb:1px|solid|gray-20\">DOM class discovery</td><td class=\"p:0.75rem bb:1px|solid|gray-20 text-center\">Yes</td></tr>\n                  <tr><td class=\"p:0.75rem bb:1px|solid|gray-20 font:semibold\">static</td><td class=\"p:0.75rem bb:1px|solid|gray-20\">Generated stylesheet output</td><td class=\"p:0.75rem bb:1px|solid|gray-20 text-center\">Yes</td></tr>\n                  <tr><td class=\"p:0.75rem bb:1px|solid|gray-20 font:semibold\">progressive</td><td class=\"p:0.75rem bb:1px|solid|gray-20\">Inline first page CSS and adopt runtime</td><td class=\"p:0.75rem bb:1px|solid|gray-20 text-center\">Planned</td></tr>\n                </tbody>\n              </table>\n            </section>\n            <section class=\"p:1.25rem r:10px bg:blue-5 border:1px|solid|blue-20\">\n              <h2 class=\"m:0|0|0.5rem font:22px font:bold\">Benchmark note</h2>\n              <p class=\"m:0 leading:1.7 fg:slate-70\">Numbers are advisory and must pass correctness checks before being compared.</p>\n            </section>\n          </article>\n        </main>\n      </div>\n</body>\n</html>"
+  },
+  {
+    "fn": "html",
+    "source": "benchmarks/docs.tailwind.html",
+    "content": "<!doctype html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <title>Benchmark fixture</title>\n</head>\n<body class=\"benchmark-root\">\n      <div class=\"min-h-screen bg-white text-slate-900\">\n        <header class=\"sticky top-0 z-10 bg-white/90 backdrop-blur-xl border-b border-slate-200\">\n          <nav class=\"max-w-6xl mx-auto px-6 py-3 flex items-center justify-between\">\n            <a class=\"text-lg font-black text-slate-900 no-underline\" href=\"#\">Docs</a>\n            <div class=\"flex items-center gap-4 text-sm\">\n              <a class=\"text-slate-600 no-underline\" href=\"#guide\">Guide</a>\n              <a class=\"text-slate-600 no-underline\" href=\"#api\">API</a>\n              <a class=\"text-slate-600 no-underline\" href=\"#bench\">Benchmarks</a>\n            </div>\n          </nav>\n        </header>\n        <main class=\"max-w-6xl mx-auto px-6 py-8 grid lg:grid-cols-[220px_1fr] gap-8\">\n          <aside class=\"hidden lg:block\">\n            <div class=\"sticky top-[72px] grid gap-2 text-sm\">\n              <a class=\"text-blue-600 font-semibold no-underline\" href=\"#intro\">Introduction</a>\n              <a class=\"text-slate-600 no-underline\" href=\"#install\">Installation</a>\n              <a class=\"text-slate-600 no-underline\" href=\"#config\">Configuration</a>\n              <a class=\"text-slate-600 no-underline\" href=\"#limits\">Limits</a>\n            </div>\n          </aside>\n          <article class=\"min-w-0 grid gap-7\">\n            <section class=\"grid gap-4\">\n              <p class=\"m-0 text-sm font-semibold text-blue-600 uppercase tracking-wider\">Guide</p>\n              <h1 class=\"m-0 text-5xl font-black leading-tight tracking-tight\">Building a dense documentation page</h1>\n              <p class=\"m-0 text-lg leading-relaxed text-slate-600\">This fixture models article typography, side navigation, code samples, tables, callouts, and repeated inline states.</p>\n            </section>\n            <section id=\"install\" class=\"grid gap-4\">\n              <h2 class=\"m-0 text-3xl font-bold\">Installation</h2>\n              <p class=\"m-0 leading-relaxed text-slate-700\">Install the package, import the stylesheet, and keep source detection explicit so generated CSS remains reproducible.</p>\n              <pre class=\"m-0 p-5 rounded-xl bg-slate-950 text-white overflow-auto text-sm leading-relaxed\"><code>npm install @stet-css/core\nimport '@stet-css/core'</code></pre>\n            </section>\n            <section id=\"api\" class=\"grid gap-4\">\n              <h2 class=\"m-0 text-3xl font-bold\">API surface</h2>\n              <table class=\"w-full border-collapse text-sm\">\n                <thead class=\"bg-slate-50 text-left\"><tr><th class=\"p-3 border-b border-slate-200\">Name</th><th class=\"p-3 border-b border-slate-200\">Purpose</th><th class=\"p-3 border-b border-slate-200 text-center\">Stable</th></tr></thead>\n                <tbody>\n                  <tr><td class=\"p-3 border-b border-slate-200 font-semibold\">runtime</td><td class=\"p-3 border-b border-slate-200\">DOM class discovery</td><td class=\"p-3 border-b border-slate-200 text-center\">Yes</td></tr>\n                  <tr><td class=\"p-3 border-b border-slate-200 font-semibold\">static</td><td class=\"p-3 border-b border-slate-200\">Generated stylesheet output</td><td class=\"p-3 border-b border-slate-200 text-center\">Yes</td></tr>\n                  <tr><td class=\"p-3 border-b border-slate-200 font-semibold\">progressive</td><td class=\"p-3 border-b border-slate-200\">Inline first page CSS and adopt runtime</td><td class=\"p-3 border-b border-slate-200 text-center\">Planned</td></tr>\n                </tbody>\n              </table>\n            </section>\n            <section class=\"p-5 rounded-xl bg-blue-50 border border-blue-200\">\n              <h2 class=\"m-0 mb-2 text-2xl font-bold\">Benchmark note</h2>\n              <p class=\"m-0 leading-relaxed text-slate-700\">Numbers are advisory and must pass correctness checks before being compared.</p>\n            </section>\n          </article>\n        </main>\n      </div>\n</body>\n</html>"
+  },
+  {
+    "fn": "html",
+    "source": "benchmarks/dashboard.html",
+    "content": "<!doctype html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <title>Benchmark fixture</title>\n</head>\n<body class=\"benchmark-root\">\n    <main class=\"min-h:100vh bg:gray-5 fg:slate-90 p:1.5rem\">\n      <section class=\"max-w:1180px mx:auto grid gap:1.5rem\">\n        <header class=\"flex items-center justify-between gap:1rem\">\n          <div>\n            <p class=\"m:0 font:13px font:semibold fg:blue-60 uppercase letter-spacing:.08em\">Operations</p>\n            <h1 class=\"m:0.25rem|0|0 font:34px font:heavy tracking:-.02em\">Revenue dashboard</h1>\n          </div>\n          <button class=\"h:40px px:1rem r:8px bg:slate-90 fg:white border:0 font:14px font:semibold\">Export</button>\n        </header>\n        <section class=\"grid grid-cols:4 gap:1rem\">\n          \n  <article class=\"p:1.25rem r:12px bg:white border:1px|solid|gray-20\">\n    <p class=\"m:0 font:13px fg:slate-50\">Revenue</p>\n    <strong class=\"block mt:0.5rem font:28px font:heavy\">$128.4k</strong>\n    <span class=\"inline-flex mt:0.75rem px:0.5rem py:0.25rem r:999px bg:green-10 fg:green-70 font:12px font:semibold\">+4.2%</span>\n  </article>\n\n\n  <article class=\"p:1.25rem r:12px bg:white border:1px|solid|gray-20\">\n    <p class=\"m:0 font:13px fg:slate-50\">Activation</p>\n    <strong class=\"block mt:0.5rem font:28px font:heavy\">71%</strong>\n    <span class=\"inline-flex mt:0.75rem px:0.5rem py:0.25rem r:999px bg:green-10 fg:green-70 font:12px font:semibold\">+5.2%</span>\n  </article>\n\n\n  <article class=\"p:1.25rem r:12px bg:white border:1px|solid|gray-20\">\n    <p class=\"m:0 font:13px fg:slate-50\">Retention</p>\n    <strong class=\"block mt:0.5rem font:28px font:heavy\">78%</strong>\n    <span class=\"inline-flex mt:0.75rem px:0.5rem py:0.25rem r:999px bg:green-10 fg:green-70 font:12px font:semibold\">+6.2%</span>\n  </article>\n\n\n  <article class=\"p:1.25rem r:12px bg:white border:1px|solid|gray-20\">\n    <p class=\"m:0 font:13px fg:slate-50\">Expansion</p>\n    <strong class=\"block mt:0.5rem font:28px font:heavy\">85%</strong>\n    <span class=\"inline-flex mt:0.75rem px:0.5rem py:0.25rem r:999px bg:green-10 fg:green-70 font:12px font:semibold\">+7.2%</span>\n  </article>\n\n        </section>\n        <section class=\"grid grid-cols:280px|1fr gap:1rem\">\n          <aside class=\"p:1.25rem r:12px bg:white border:1px|solid|gray-20 grid gap:1rem\">\n            <h2 class=\"m:0 font:20px font:bold\">Filters</h2>\n            <label class=\"grid gap:0.5rem font:13px fg:slate-60\">Region<input class=\"h:38px px:0.75rem r:8px border:1px|solid|gray-20 fg:slate-90\" value=\"North America\" /></label>\n            <label class=\"grid gap:0.5rem font:13px fg:slate-60\">Status<select class=\"h:38px px:0.75rem r:8px border:1px|solid|gray-20 fg:slate-90\"><option>Active</option></select></label>\n            <button class=\"h:38px r:8px bg:blue-60 fg:white border:0 font:14px font:semibold text-center\">Apply</button>\n          </aside>\n          <div class=\"r:12px bg:white border:1px|solid|gray-20 overflow:hidden\">\n            <div class=\"p:1rem bb:1px|solid|gray-20 flex items-center justify-between\"><h2 class=\"m:0 font:20px font:bold\">Accounts</h2><span class=\"font:13px fg:slate-50\">12 rows</span></div>\n            <table class=\"w:full border-collapse:collapse font:14px\">\n              <thead class=\"bg:gray-5 text:left\"><tr><th class=\"p:0.75rem\">Account</th><th class=\"p:0.75rem\">Plan</th><th class=\"p:0.75rem text-center\">Health</th><th class=\"p:0.75rem text:right\">MRR</th></tr></thead>\n              <tbody>\n  <tr class=\"bg:white bg:gray-5:hover\">\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 font:semibold\">Account 1</td>\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 fg:slate-60\">Enterprise</td>\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 text-center\"><span class=\"inline-flex px:0.5rem py:0.25rem r:999px bg:blue-5 fg:blue-70 font:12px font:semibold\">88%</span></td>\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 text:right\">$1840</td>\n  </tr>\n\n\n  <tr class=\"bg:white bg:gray-5:hover\">\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 font:semibold\">Account 2</td>\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 fg:slate-60\">Growth</td>\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 text-center\"><span class=\"inline-flex px:0.5rem py:0.25rem r:999px bg:blue-5 fg:blue-70 font:12px font:semibold\">87%</span></td>\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 text:right\">$2760</td>\n  </tr>\n\n\n  <tr class=\"bg:white bg:gray-5:hover\">\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 font:semibold\">Account 3</td>\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 fg:slate-60\">Growth</td>\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 text-center\"><span class=\"inline-flex px:0.5rem py:0.25rem r:999px bg:blue-5 fg:blue-70 font:12px font:semibold\">86%</span></td>\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 text:right\">$3680</td>\n  </tr>\n\n\n  <tr class=\"bg:white bg:gray-5:hover\">\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 font:semibold\">Account 4</td>\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 fg:slate-60\">Enterprise</td>\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 text-center\"><span class=\"inline-flex px:0.5rem py:0.25rem r:999px bg:blue-5 fg:blue-70 font:12px font:semibold\">85%</span></td>\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 text:right\">$4600</td>\n  </tr>\n\n\n  <tr class=\"bg:white bg:gray-5:hover\">\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 font:semibold\">Account 5</td>\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 fg:slate-60\">Growth</td>\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 text-center\"><span class=\"inline-flex px:0.5rem py:0.25rem r:999px bg:blue-5 fg:blue-70 font:12px font:semibold\">84%</span></td>\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 text:right\">$5520</td>\n  </tr>\n\n\n  <tr class=\"bg:white bg:gray-5:hover\">\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 font:semibold\">Account 6</td>\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 fg:slate-60\">Growth</td>\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 text-center\"><span class=\"inline-flex px:0.5rem py:0.25rem r:999px bg:blue-5 fg:blue-70 font:12px font:semibold\">83%</span></td>\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 text:right\">$6440</td>\n  </tr>\n\n\n  <tr class=\"bg:white bg:gray-5:hover\">\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 font:semibold\">Account 7</td>\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 fg:slate-60\">Enterprise</td>\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 text-center\"><span class=\"inline-flex px:0.5rem py:0.25rem r:999px bg:blue-5 fg:blue-70 font:12px font:semibold\">82%</span></td>\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 text:right\">$7360</td>\n  </tr>\n\n\n  <tr class=\"bg:white bg:gray-5:hover\">\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 font:semibold\">Account 8</td>\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 fg:slate-60\">Growth</td>\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 text-center\"><span class=\"inline-flex px:0.5rem py:0.25rem r:999px bg:blue-5 fg:blue-70 font:12px font:semibold\">81%</span></td>\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 text:right\">$8280</td>\n  </tr>\n\n\n  <tr class=\"bg:white bg:gray-5:hover\">\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 font:semibold\">Account 9</td>\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 fg:slate-60\">Growth</td>\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 text-center\"><span class=\"inline-flex px:0.5rem py:0.25rem r:999px bg:blue-5 fg:blue-70 font:12px font:semibold\">80%</span></td>\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 text:right\">$9200</td>\n  </tr>\n\n\n  <tr class=\"bg:white bg:gray-5:hover\">\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 font:semibold\">Account 10</td>\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 fg:slate-60\">Enterprise</td>\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 text-center\"><span class=\"inline-flex px:0.5rem py:0.25rem r:999px bg:blue-5 fg:blue-70 font:12px font:semibold\">79%</span></td>\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 text:right\">$10120</td>\n  </tr>\n\n\n  <tr class=\"bg:white bg:gray-5:hover\">\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 font:semibold\">Account 11</td>\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 fg:slate-60\">Growth</td>\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 text-center\"><span class=\"inline-flex px:0.5rem py:0.25rem r:999px bg:blue-5 fg:blue-70 font:12px font:semibold\">78%</span></td>\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 text:right\">$11040</td>\n  </tr>\n\n\n  <tr class=\"bg:white bg:gray-5:hover\">\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 font:semibold\">Account 12</td>\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 fg:slate-60\">Growth</td>\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 text-center\"><span class=\"inline-flex px:0.5rem py:0.25rem r:999px bg:blue-5 fg:blue-70 font:12px font:semibold\">77%</span></td>\n    <td class=\"p:0.75rem bt:1px|solid|gray-20 text:right\">$11960</td>\n  </tr>\n</tbody>\n            </table>\n          </div>\n        </section>\n      </section>\n    </main>\n</body>\n</html>"
+  },
+  {
+    "fn": "html",
+    "source": "benchmarks/dashboard.tailwind.html",
+    "content": "<!doctype html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <title>Benchmark fixture</title>\n</head>\n<body class=\"benchmark-root\">\n    <main class=\"min-h-screen bg-slate-50 text-slate-900 p-6\">\n      <section class=\"max-w-7xl mx-auto grid gap-6\">\n        <header class=\"flex items-center justify-between gap-4\">\n          <div>\n            <p class=\"m-0 text-xs font-semibold text-blue-600 uppercase tracking-wider\">Operations</p>\n            <h1 class=\"m-0 mt-1 text-4xl font-black tracking-tight\">Revenue dashboard</h1>\n          </div>\n          <button class=\"h-10 px-4 rounded-lg bg-slate-900 text-white border-0 text-sm font-semibold\">Export</button>\n        </header>\n        <section class=\"grid grid-cols-4 gap-4\">\n          \n  <article class=\"p-5 rounded-xl bg-white border border-slate-200\">\n    <p class=\"m-0 text-xs text-slate-500\">Revenue</p>\n    <strong class=\"block mt-2 text-3xl font-black\">$128.4k</strong>\n    <span class=\"inline-flex mt-3 px-2 py-1 rounded-full bg-green-100 text-green-700 text-xs font-semibold\">+4.2%</span>\n  </article>\n\n\n  <article class=\"p-5 rounded-xl bg-white border border-slate-200\">\n    <p class=\"m-0 text-xs text-slate-500\">Activation</p>\n    <strong class=\"block mt-2 text-3xl font-black\">71%</strong>\n    <span class=\"inline-flex mt-3 px-2 py-1 rounded-full bg-green-100 text-green-700 text-xs font-semibold\">+5.2%</span>\n  </article>\n\n\n  <article class=\"p-5 rounded-xl bg-white border border-slate-200\">\n    <p class=\"m-0 text-xs text-slate-500\">Retention</p>\n    <strong class=\"block mt-2 text-3xl font-black\">78%</strong>\n    <span class=\"inline-flex mt-3 px-2 py-1 rounded-full bg-green-100 text-green-700 text-xs font-semibold\">+6.2%</span>\n  </article>\n\n\n  <article class=\"p-5 rounded-xl bg-white border border-slate-200\">\n    <p class=\"m-0 text-xs text-slate-500\">Expansion</p>\n    <strong class=\"block mt-2 text-3xl font-black\">85%</strong>\n    <span class=\"inline-flex mt-3 px-2 py-1 rounded-full bg-green-100 text-green-700 text-xs font-semibold\">+7.2%</span>\n  </article>\n\n        </section>\n        <section class=\"grid grid-cols-[280px_1fr] gap-4\">\n          <aside class=\"p-5 rounded-xl bg-white border border-slate-200 grid gap-4\">\n            <h2 class=\"m-0 text-xl font-bold\">Filters</h2>\n            <label class=\"grid gap-2 text-xs text-slate-600\">Region<input class=\"h-10 px-3 rounded-lg border border-slate-200 text-slate-900\" value=\"North America\" /></label>\n            <label class=\"grid gap-2 text-xs text-slate-600\">Status<select class=\"h-10 px-3 rounded-lg border border-slate-200 text-slate-900\"><option>Active</option></select></label>\n            <button class=\"h-10 rounded-lg bg-blue-600 text-white border-0 text-sm font-semibold text-center\">Apply</button>\n          </aside>\n          <div class=\"rounded-xl bg-white border border-slate-200 overflow-hidden\">\n            <div class=\"p-4 border-b border-slate-200 flex items-center justify-between\"><h2 class=\"m-0 text-xl font-bold\">Accounts</h2><span class=\"text-xs text-slate-500\">12 rows</span></div>\n            <table class=\"w-full border-collapse text-sm\">\n              <thead class=\"bg-slate-50 text-left\"><tr><th class=\"p-3\">Account</th><th class=\"p-3\">Plan</th><th class=\"p-3 text-center\">Health</th><th class=\"p-3 text-right\">MRR</th></tr></thead>\n              <tbody>\n  <tr class=\"bg-white hover:bg-slate-50\">\n    <td class=\"p-3 border-t border-slate-200 font-semibold\">Account 1</td>\n    <td class=\"p-3 border-t border-slate-200 text-slate-600\">Enterprise</td>\n    <td class=\"p-3 border-t border-slate-200 text-center\"><span class=\"inline-flex px-2 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold\">88%</span></td>\n    <td class=\"p-3 border-t border-slate-200 text-right\">$1840</td>\n  </tr>\n\n\n  <tr class=\"bg-white hover:bg-slate-50\">\n    <td class=\"p-3 border-t border-slate-200 font-semibold\">Account 2</td>\n    <td class=\"p-3 border-t border-slate-200 text-slate-600\">Growth</td>\n    <td class=\"p-3 border-t border-slate-200 text-center\"><span class=\"inline-flex px-2 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold\">87%</span></td>\n    <td class=\"p-3 border-t border-slate-200 text-right\">$2760</td>\n  </tr>\n\n\n  <tr class=\"bg-white hover:bg-slate-50\">\n    <td class=\"p-3 border-t border-slate-200 font-semibold\">Account 3</td>\n    <td class=\"p-3 border-t border-slate-200 text-slate-600\">Growth</td>\n    <td class=\"p-3 border-t border-slate-200 text-center\"><span class=\"inline-flex px-2 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold\">86%</span></td>\n    <td class=\"p-3 border-t border-slate-200 text-right\">$3680</td>\n  </tr>\n\n\n  <tr class=\"bg-white hover:bg-slate-50\">\n    <td class=\"p-3 border-t border-slate-200 font-semibold\">Account 4</td>\n    <td class=\"p-3 border-t border-slate-200 text-slate-600\">Enterprise</td>\n    <td class=\"p-3 border-t border-slate-200 text-center\"><span class=\"inline-flex px-2 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold\">85%</span></td>\n    <td class=\"p-3 border-t border-slate-200 text-right\">$4600</td>\n  </tr>\n\n\n  <tr class=\"bg-white hover:bg-slate-50\">\n    <td class=\"p-3 border-t border-slate-200 font-semibold\">Account 5</td>\n    <td class=\"p-3 border-t border-slate-200 text-slate-600\">Growth</td>\n    <td class=\"p-3 border-t border-slate-200 text-center\"><span class=\"inline-flex px-2 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold\">84%</span></td>\n    <td class=\"p-3 border-t border-slate-200 text-right\">$5520</td>\n  </tr>\n\n\n  <tr class=\"bg-white hover:bg-slate-50\">\n    <td class=\"p-3 border-t border-slate-200 font-semibold\">Account 6</td>\n    <td class=\"p-3 border-t border-slate-200 text-slate-600\">Growth</td>\n    <td class=\"p-3 border-t border-slate-200 text-center\"><span class=\"inline-flex px-2 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold\">83%</span></td>\n    <td class=\"p-3 border-t border-slate-200 text-right\">$6440</td>\n  </tr>\n\n\n  <tr class=\"bg-white hover:bg-slate-50\">\n    <td class=\"p-3 border-t border-slate-200 font-semibold\">Account 7</td>\n    <td class=\"p-3 border-t border-slate-200 text-slate-600\">Enterprise</td>\n    <td class=\"p-3 border-t border-slate-200 text-center\"><span class=\"inline-flex px-2 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold\">82%</span></td>\n    <td class=\"p-3 border-t border-slate-200 text-right\">$7360</td>\n  </tr>\n\n\n  <tr class=\"bg-white hover:bg-slate-50\">\n    <td class=\"p-3 border-t border-slate-200 font-semibold\">Account 8</td>\n    <td class=\"p-3 border-t border-slate-200 text-slate-600\">Growth</td>\n    <td class=\"p-3 border-t border-slate-200 text-center\"><span class=\"inline-flex px-2 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold\">81%</span></td>\n    <td class=\"p-3 border-t border-slate-200 text-right\">$8280</td>\n  </tr>\n\n\n  <tr class=\"bg-white hover:bg-slate-50\">\n    <td class=\"p-3 border-t border-slate-200 font-semibold\">Account 9</td>\n    <td class=\"p-3 border-t border-slate-200 text-slate-600\">Growth</td>\n    <td class=\"p-3 border-t border-slate-200 text-center\"><span class=\"inline-flex px-2 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold\">80%</span></td>\n    <td class=\"p-3 border-t border-slate-200 text-right\">$9200</td>\n  </tr>\n\n\n  <tr class=\"bg-white hover:bg-slate-50\">\n    <td class=\"p-3 border-t border-slate-200 font-semibold\">Account 10</td>\n    <td class=\"p-3 border-t border-slate-200 text-slate-600\">Enterprise</td>\n    <td class=\"p-3 border-t border-slate-200 text-center\"><span class=\"inline-flex px-2 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold\">79%</span></td>\n    <td class=\"p-3 border-t border-slate-200 text-right\">$10120</td>\n  </tr>\n\n\n  <tr class=\"bg-white hover:bg-slate-50\">\n    <td class=\"p-3 border-t border-slate-200 font-semibold\">Account 11</td>\n    <td class=\"p-3 border-t border-slate-200 text-slate-600\">Growth</td>\n    <td class=\"p-3 border-t border-slate-200 text-center\"><span class=\"inline-flex px-2 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold\">78%</span></td>\n    <td class=\"p-3 border-t border-slate-200 text-right\">$11040</td>\n  </tr>\n\n\n  <tr class=\"bg-white hover:bg-slate-50\">\n    <td class=\"p-3 border-t border-slate-200 font-semibold\">Account 12</td>\n    <td class=\"p-3 border-t border-slate-200 text-slate-600\">Growth</td>\n    <td class=\"p-3 border-t border-slate-200 text-center\"><span class=\"inline-flex px-2 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold\">77%</span></td>\n    <td class=\"p-3 border-t border-slate-200 text-right\">$11960</td>\n  </tr>\n</tbody>\n            </table>\n          </div>\n        </section>\n      </section>\n    </main>\n</body>\n</html>"
+  },
+  {
+    "fn": "html",
+    "source": "benchmarks/stress-css.html",
+    "content": "<!doctype html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <title>Benchmark fixture</title>\n</head>\n<body class=\"benchmark-root\">\n      <main class=\"p:1.5rem bg:white fg:slate-90\">\n        <h1 class=\"m:0|0|1rem font:32px font:heavy text-center\">Stress CSS fixture</h1>\n        <section class=\"grid grid-cols:6 gap:0.5rem\"><div class=\"w:32px h:18px p:0px m:0px r:0px bg:blue-5 fg:gray-50 border:1px|solid|gray-5 font:12px opacity:.5 text-center\">0</div>\n<div class=\"w:33px h:19px p:1px m:1px r:1px bg:blue-20 fg:gray-60 border:2px|solid|gray-10 font:13px opacity:.6 text-center\">1</div>\n<div class=\"w:34px h:20px p:2px m:2px r:2px bg:blue-40 fg:gray-70 border:3px|solid|gray-20 font:14px opacity:.7 text-center\">2</div>\n<div class=\"w:35px h:21px p:3px m:3px r:3px bg:blue-60 fg:gray-80 border:1px|solid|gray-30 font:15px opacity:.8 text-center\">3</div>\n<div class=\"w:36px h:22px p:4px m:4px r:4px bg:blue-80 fg:gray-90 border:2px|solid|gray-40 font:16px opacity:.9 text-center\">4</div>\n<div class=\"w:37px h:23px p:5px m:5px r:5px bg:blue-95 fg:gray-5 border:3px|solid|gray-50 font:17px opacity:.5 text-center\">5</div>\n<div class=\"w:38px h:24px p:6px m:6px r:6px bg:blue-5 fg:gray-10 border:1px|solid|gray-60 font:18px opacity:.6 text-center\">6</div>\n<div class=\"w:39px h:25px p:7px m:7px r:7px bg:blue-20 fg:gray-20 border:2px|solid|gray-70 font:19px opacity:.7 text-center\">7</div>\n<div class=\"w:40px h:26px p:8px m:8px r:8px bg:blue-40 fg:gray-30 border:3px|solid|gray-80 font:20px opacity:.8 text-center\">8</div>\n<div class=\"w:41px h:27px p:9px m:0px r:9px bg:blue-60 fg:gray-40 border:1px|solid|gray-90 font:21px opacity:.9 text-center\">9</div>\n<div class=\"w:42px h:28px p:10px m:1px r:10px bg:blue-80 fg:gray-50 border:2px|solid|gray-5 font:12px opacity:.5 text-center\">10</div>\n<div class=\"w:43px h:29px p:11px m:2px r:11px bg:blue-95 fg:gray-60 border:3px|solid|gray-10 font:13px opacity:.6 text-center\">11</div>\n<div class=\"w:44px h:30px p:12px m:3px r:12px bg:blue-5 fg:gray-70 border:1px|solid|gray-20 font:14px opacity:.7 text-center\">12</div>\n<div class=\"w:45px h:31px p:13px m:4px r:13px bg:blue-20 fg:gray-80 border:2px|solid|gray-30 font:15px opacity:.8 text-center\">13</div>\n<div class=\"w:46px h:32px p:0px m:5px r:14px bg:blue-40 fg:gray-90 border:3px|solid|gray-40 font:16px opacity:.9 text-center\">14</div>\n<div class=\"w:47px h:33px p:1px m:6px r:15px bg:blue-60 fg:gray-5 border:1px|solid|gray-50 font:17px opacity:.5 text-center\">15</div>\n<div class=\"w:48px h:34px p:2px m:7px r:0px bg:blue-80 fg:gray-10 border:2px|solid|gray-60 font:18px opacity:.6 text-center\">16</div>\n<div class=\"w:49px h:35px p:3px m:8px r:1px bg:blue-95 fg:gray-20 border:3px|solid|gray-70 font:19px opacity:.7 text-center\">17</div>\n<div class=\"w:50px h:36px p:4px m:0px r:2px bg:blue-5 fg:gray-30 border:1px|solid|gray-80 font:20px opacity:.8 text-center\">18</div>\n<div class=\"w:51px h:37px p:5px m:1px r:3px bg:blue-20 fg:gray-40 border:2px|solid|gray-90 font:21px opacity:.9 text-center\">19</div>\n<div class=\"w:52px h:38px p:6px m:2px r:4px bg:blue-40 fg:gray-50 border:3px|solid|gray-5 font:12px opacity:.5 text-center\">20</div>\n<div class=\"w:53px h:39px p:7px m:3px r:5px bg:blue-60 fg:gray-60 border:1px|solid|gray-10 font:13px opacity:.6 text-center\">21</div>\n<div class=\"w:54px h:40px p:8px m:4px r:6px bg:blue-80 fg:gray-70 border:2px|solid|gray-20 font:14px opacity:.7 text-center\">22</div>\n<div class=\"w:55px h:41px p:9px m:5px r:7px bg:blue-95 fg:gray-80 border:3px|solid|gray-30 font:15px opacity:.8 text-center\">23</div>\n<div class=\"w:56px h:42px p:10px m:6px r:8px bg:blue-5 fg:gray-90 border:1px|solid|gray-40 font:16px opacity:.9 text-center\">24</div>\n<div class=\"w:57px h:43px p:11px m:7px r:9px bg:blue-20 fg:gray-5 border:2px|solid|gray-50 font:17px opacity:.5 text-center\">25</div>\n<div class=\"w:58px h:44px p:12px m:8px r:10px bg:blue-40 fg:gray-10 border:3px|solid|gray-60 font:18px opacity:.6 text-center\">26</div>\n<div class=\"w:59px h:45px p:13px m:0px r:11px bg:blue-60 fg:gray-20 border:1px|solid|gray-70 font:19px opacity:.7 text-center\">27</div>\n<div class=\"w:60px h:46px p:0px m:1px r:12px bg:blue-80 fg:gray-30 border:2px|solid|gray-80 font:20px opacity:.8 text-center\">28</div>\n<div class=\"w:61px h:47px p:1px m:2px r:13px bg:blue-95 fg:gray-40 border:3px|solid|gray-90 font:21px opacity:.9 text-center\">29</div>\n<div class=\"w:62px h:48px p:2px m:3px r:14px bg:blue-5 fg:gray-50 border:1px|solid|gray-5 font:12px opacity:.5 text-center\">30</div>\n<div class=\"w:63px h:49px p:3px m:4px r:15px bg:blue-20 fg:gray-60 border:2px|solid|gray-10 font:13px opacity:.6 text-center\">31</div>\n<div class=\"w:64px h:50px p:4px m:5px r:0px bg:blue-40 fg:gray-70 border:3px|solid|gray-20 font:14px opacity:.7 text-center\">32</div>\n<div class=\"w:65px h:51px p:5px m:6px r:1px bg:blue-60 fg:gray-80 border:1px|solid|gray-30 font:15px opacity:.8 text-center\">33</div>\n<div class=\"w:66px h:52px p:6px m:7px r:2px bg:blue-80 fg:gray-90 border:2px|solid|gray-40 font:16px opacity:.9 text-center\">34</div>\n<div class=\"w:67px h:53px p:7px m:8px r:3px bg:blue-95 fg:gray-5 border:3px|solid|gray-50 font:17px opacity:.5 text-center\">35</div>\n<div class=\"w:68px h:54px p:8px m:0px r:4px bg:blue-5 fg:gray-10 border:1px|solid|gray-60 font:18px opacity:.6 text-center\">36</div>\n<div class=\"w:69px h:55px p:9px m:1px r:5px bg:blue-20 fg:gray-20 border:2px|solid|gray-70 font:19px opacity:.7 text-center\">37</div>\n<div class=\"w:70px h:56px p:10px m:2px r:6px bg:blue-40 fg:gray-30 border:3px|solid|gray-80 font:20px opacity:.8 text-center\">38</div>\n<div class=\"w:71px h:57px p:11px m:3px r:7px bg:blue-60 fg:gray-40 border:1px|solid|gray-90 font:21px opacity:.9 text-center\">39</div>\n<div class=\"w:72px h:58px p:12px m:4px r:8px bg:blue-80 fg:gray-50 border:2px|solid|gray-5 font:12px opacity:.5 text-center\">40</div>\n<div class=\"w:73px h:59px p:13px m:5px r:9px bg:blue-95 fg:gray-60 border:3px|solid|gray-10 font:13px opacity:.6 text-center\">41</div>\n<div class=\"w:74px h:60px p:0px m:6px r:10px bg:blue-5 fg:gray-70 border:1px|solid|gray-20 font:14px opacity:.7 text-center\">42</div>\n<div class=\"w:75px h:61px p:1px m:7px r:11px bg:blue-20 fg:gray-80 border:2px|solid|gray-30 font:15px opacity:.8 text-center\">43</div>\n<div class=\"w:76px h:62px p:2px m:8px r:12px bg:blue-40 fg:gray-90 border:3px|solid|gray-40 font:16px opacity:.9 text-center\">44</div>\n<div class=\"w:77px h:63px p:3px m:0px r:13px bg:blue-60 fg:gray-5 border:1px|solid|gray-50 font:17px opacity:.5 text-center\">45</div>\n<div class=\"w:78px h:64px p:4px m:1px r:14px bg:blue-80 fg:gray-10 border:2px|solid|gray-60 font:18px opacity:.6 text-center\">46</div>\n<div class=\"w:79px h:65px p:5px m:2px r:15px bg:blue-95 fg:gray-20 border:3px|solid|gray-70 font:19px opacity:.7 text-center\">47</div>\n<div class=\"w:80px h:18px p:6px m:3px r:0px bg:blue-5 fg:gray-30 border:1px|solid|gray-80 font:20px opacity:.8 text-center\">48</div>\n<div class=\"w:81px h:19px p:7px m:4px r:1px bg:blue-20 fg:gray-40 border:2px|solid|gray-90 font:21px opacity:.9 text-center\">49</div>\n<div class=\"w:82px h:20px p:8px m:5px r:2px bg:blue-40 fg:gray-50 border:3px|solid|gray-5 font:12px opacity:.5 text-center\">50</div>\n<div class=\"w:83px h:21px p:9px m:6px r:3px bg:blue-60 fg:gray-60 border:1px|solid|gray-10 font:13px opacity:.6 text-center\">51</div>\n<div class=\"w:84px h:22px p:10px m:7px r:4px bg:blue-80 fg:gray-70 border:2px|solid|gray-20 font:14px opacity:.7 text-center\">52</div>\n<div class=\"w:85px h:23px p:11px m:8px r:5px bg:blue-95 fg:gray-80 border:3px|solid|gray-30 font:15px opacity:.8 text-center\">53</div>\n<div class=\"w:86px h:24px p:12px m:0px r:6px bg:blue-5 fg:gray-90 border:1px|solid|gray-40 font:16px opacity:.9 text-center\">54</div>\n<div class=\"w:87px h:25px p:13px m:1px r:7px bg:blue-20 fg:gray-5 border:2px|solid|gray-50 font:17px opacity:.5 text-center\">55</div>\n<div class=\"w:88px h:26px p:0px m:2px r:8px bg:blue-40 fg:gray-10 border:3px|solid|gray-60 font:18px opacity:.6 text-center\">56</div>\n<div class=\"w:89px h:27px p:1px m:3px r:9px bg:blue-60 fg:gray-20 border:1px|solid|gray-70 font:19px opacity:.7 text-center\">57</div>\n<div class=\"w:90px h:28px p:2px m:4px r:10px bg:blue-80 fg:gray-30 border:2px|solid|gray-80 font:20px opacity:.8 text-center\">58</div>\n<div class=\"w:91px h:29px p:3px m:5px r:11px bg:blue-95 fg:gray-40 border:3px|solid|gray-90 font:21px opacity:.9 text-center\">59</div>\n<div class=\"w:92px h:30px p:4px m:6px r:12px bg:blue-5 fg:gray-50 border:1px|solid|gray-5 font:12px opacity:.5 text-center\">60</div>\n<div class=\"w:93px h:31px p:5px m:7px r:13px bg:blue-20 fg:gray-60 border:2px|solid|gray-10 font:13px opacity:.6 text-center\">61</div>\n<div class=\"w:94px h:32px p:6px m:8px r:14px bg:blue-40 fg:gray-70 border:3px|solid|gray-20 font:14px opacity:.7 text-center\">62</div>\n<div class=\"w:95px h:33px p:7px m:0px r:15px bg:blue-60 fg:gray-80 border:1px|solid|gray-30 font:15px opacity:.8 text-center\">63</div>\n<div class=\"w:96px h:34px p:8px m:1px r:0px bg:blue-80 fg:gray-90 border:2px|solid|gray-40 font:16px opacity:.9 text-center\">64</div>\n<div class=\"w:97px h:35px p:9px m:2px r:1px bg:blue-95 fg:gray-5 border:3px|solid|gray-50 font:17px opacity:.5 text-center\">65</div>\n<div class=\"w:98px h:36px p:10px m:3px r:2px bg:blue-5 fg:gray-10 border:1px|solid|gray-60 font:18px opacity:.6 text-center\">66</div>\n<div class=\"w:99px h:37px p:11px m:4px r:3px bg:blue-20 fg:gray-20 border:2px|solid|gray-70 font:19px opacity:.7 text-center\">67</div>\n<div class=\"w:100px h:38px p:12px m:5px r:4px bg:blue-40 fg:gray-30 border:3px|solid|gray-80 font:20px opacity:.8 text-center\">68</div>\n<div class=\"w:101px h:39px p:13px m:6px r:5px bg:blue-60 fg:gray-40 border:1px|solid|gray-90 font:21px opacity:.9 text-center\">69</div>\n<div class=\"w:102px h:40px p:0px m:7px r:6px bg:blue-80 fg:gray-50 border:2px|solid|gray-5 font:12px opacity:.5 text-center\">70</div>\n<div class=\"w:103px h:41px p:1px m:8px r:7px bg:blue-95 fg:gray-60 border:3px|solid|gray-10 font:13px opacity:.6 text-center\">71</div>\n<div class=\"w:104px h:42px p:2px m:0px r:8px bg:blue-5 fg:gray-70 border:1px|solid|gray-20 font:14px opacity:.7 text-center\">72</div>\n<div class=\"w:105px h:43px p:3px m:1px r:9px bg:blue-20 fg:gray-80 border:2px|solid|gray-30 font:15px opacity:.8 text-center\">73</div>\n<div class=\"w:106px h:44px p:4px m:2px r:10px bg:blue-40 fg:gray-90 border:3px|solid|gray-40 font:16px opacity:.9 text-center\">74</div>\n<div class=\"w:107px h:45px p:5px m:3px r:11px bg:blue-60 fg:gray-5 border:1px|solid|gray-50 font:17px opacity:.5 text-center\">75</div>\n<div class=\"w:108px h:46px p:6px m:4px r:12px bg:blue-80 fg:gray-10 border:2px|solid|gray-60 font:18px opacity:.6 text-center\">76</div>\n<div class=\"w:109px h:47px p:7px m:5px r:13px bg:blue-95 fg:gray-20 border:3px|solid|gray-70 font:19px opacity:.7 text-center\">77</div>\n<div class=\"w:110px h:48px p:8px m:6px r:14px bg:blue-5 fg:gray-30 border:1px|solid|gray-80 font:20px opacity:.8 text-center\">78</div>\n<div class=\"w:111px h:49px p:9px m:7px r:15px bg:blue-20 fg:gray-40 border:2px|solid|gray-90 font:21px opacity:.9 text-center\">79</div>\n<div class=\"w:112px h:50px p:10px m:8px r:0px bg:blue-40 fg:gray-50 border:3px|solid|gray-5 font:12px opacity:.5 text-center\">80</div>\n<div class=\"w:113px h:51px p:11px m:0px r:1px bg:blue-60 fg:gray-60 border:1px|solid|gray-10 font:13px opacity:.6 text-center\">81</div>\n<div class=\"w:114px h:52px p:12px m:1px r:2px bg:blue-80 fg:gray-70 border:2px|solid|gray-20 font:14px opacity:.7 text-center\">82</div>\n<div class=\"w:115px h:53px p:13px m:2px r:3px bg:blue-95 fg:gray-80 border:3px|solid|gray-30 font:15px opacity:.8 text-center\">83</div>\n<div class=\"w:116px h:54px p:0px m:3px r:4px bg:blue-5 fg:gray-90 border:1px|solid|gray-40 font:16px opacity:.9 text-center\">84</div>\n<div class=\"w:117px h:55px p:1px m:4px r:5px bg:blue-20 fg:gray-5 border:2px|solid|gray-50 font:17px opacity:.5 text-center\">85</div>\n<div class=\"w:118px h:56px p:2px m:5px r:6px bg:blue-40 fg:gray-10 border:3px|solid|gray-60 font:18px opacity:.6 text-center\">86</div>\n<div class=\"w:119px h:57px p:3px m:6px r:7px bg:blue-60 fg:gray-20 border:1px|solid|gray-70 font:19px opacity:.7 text-center\">87</div>\n<div class=\"w:120px h:58px p:4px m:7px r:8px bg:blue-80 fg:gray-30 border:2px|solid|gray-80 font:20px opacity:.8 text-center\">88</div>\n<div class=\"w:121px h:59px p:5px m:8px r:9px bg:blue-95 fg:gray-40 border:3px|solid|gray-90 font:21px opacity:.9 text-center\">89</div>\n<div class=\"w:122px h:60px p:6px m:0px r:10px bg:blue-5 fg:gray-50 border:1px|solid|gray-5 font:12px opacity:.5 text-center\">90</div>\n<div class=\"w:123px h:61px p:7px m:1px r:11px bg:blue-20 fg:gray-60 border:2px|solid|gray-10 font:13px opacity:.6 text-center\">91</div>\n<div class=\"w:124px h:62px p:8px m:2px r:12px bg:blue-40 fg:gray-70 border:3px|solid|gray-20 font:14px opacity:.7 text-center\">92</div>\n<div class=\"w:125px h:63px p:9px m:3px r:13px bg:blue-60 fg:gray-80 border:1px|solid|gray-30 font:15px opacity:.8 text-center\">93</div>\n<div class=\"w:126px h:64px p:10px m:4px r:14px bg:blue-80 fg:gray-90 border:2px|solid|gray-40 font:16px opacity:.9 text-center\">94</div>\n<div class=\"w:127px h:65px p:11px m:5px r:15px bg:blue-95 fg:gray-5 border:3px|solid|gray-50 font:17px opacity:.5 text-center\">95</div>\n<div class=\"w:128px h:18px p:12px m:6px r:0px bg:blue-5 fg:gray-10 border:1px|solid|gray-60 font:18px opacity:.6 text-center\">96</div>\n<div class=\"w:129px h:19px p:13px m:7px r:1px bg:blue-20 fg:gray-20 border:2px|solid|gray-70 font:19px opacity:.7 text-center\">97</div>\n<div class=\"w:130px h:20px p:0px m:8px r:2px bg:blue-40 fg:gray-30 border:3px|solid|gray-80 font:20px opacity:.8 text-center\">98</div>\n<div class=\"w:131px h:21px p:1px m:0px r:3px bg:blue-60 fg:gray-40 border:1px|solid|gray-90 font:21px opacity:.9 text-center\">99</div>\n<div class=\"w:132px h:22px p:2px m:1px r:4px bg:blue-80 fg:gray-50 border:2px|solid|gray-5 font:12px opacity:.5 text-center\">100</div>\n<div class=\"w:133px h:23px p:3px m:2px r:5px bg:blue-95 fg:gray-60 border:3px|solid|gray-10 font:13px opacity:.6 text-center\">101</div>\n<div class=\"w:134px h:24px p:4px m:3px r:6px bg:blue-5 fg:gray-70 border:1px|solid|gray-20 font:14px opacity:.7 text-center\">102</div>\n<div class=\"w:135px h:25px p:5px m:4px r:7px bg:blue-20 fg:gray-80 border:2px|solid|gray-30 font:15px opacity:.8 text-center\">103</div>\n<div class=\"w:136px h:26px p:6px m:5px r:8px bg:blue-40 fg:gray-90 border:3px|solid|gray-40 font:16px opacity:.9 text-center\">104</div>\n<div class=\"w:137px h:27px p:7px m:6px r:9px bg:blue-60 fg:gray-5 border:1px|solid|gray-50 font:17px opacity:.5 text-center\">105</div>\n<div class=\"w:138px h:28px p:8px m:7px r:10px bg:blue-80 fg:gray-10 border:2px|solid|gray-60 font:18px opacity:.6 text-center\">106</div>\n<div class=\"w:139px h:29px p:9px m:8px r:11px bg:blue-95 fg:gray-20 border:3px|solid|gray-70 font:19px opacity:.7 text-center\">107</div>\n<div class=\"w:140px h:30px p:10px m:0px r:12px bg:blue-5 fg:gray-30 border:1px|solid|gray-80 font:20px opacity:.8 text-center\">108</div>\n<div class=\"w:141px h:31px p:11px m:1px r:13px bg:blue-20 fg:gray-40 border:2px|solid|gray-90 font:21px opacity:.9 text-center\">109</div>\n<div class=\"w:142px h:32px p:12px m:2px r:14px bg:blue-40 fg:gray-50 border:3px|solid|gray-5 font:12px opacity:.5 text-center\">110</div>\n<div class=\"w:143px h:33px p:13px m:3px r:15px bg:blue-60 fg:gray-60 border:1px|solid|gray-10 font:13px opacity:.6 text-center\">111</div>\n<div class=\"w:144px h:34px p:0px m:4px r:0px bg:blue-80 fg:gray-70 border:2px|solid|gray-20 font:14px opacity:.7 text-center\">112</div>\n<div class=\"w:145px h:35px p:1px m:5px r:1px bg:blue-95 fg:gray-80 border:3px|solid|gray-30 font:15px opacity:.8 text-center\">113</div>\n<div class=\"w:146px h:36px p:2px m:6px r:2px bg:blue-5 fg:gray-90 border:1px|solid|gray-40 font:16px opacity:.9 text-center\">114</div>\n<div class=\"w:147px h:37px p:3px m:7px r:3px bg:blue-20 fg:gray-5 border:2px|solid|gray-50 font:17px opacity:.5 text-center\">115</div>\n<div class=\"w:148px h:38px p:4px m:8px r:4px bg:blue-40 fg:gray-10 border:3px|solid|gray-60 font:18px opacity:.6 text-center\">116</div>\n<div class=\"w:149px h:39px p:5px m:0px r:5px bg:blue-60 fg:gray-20 border:1px|solid|gray-70 font:19px opacity:.7 text-center\">117</div>\n<div class=\"w:150px h:40px p:6px m:1px r:6px bg:blue-80 fg:gray-30 border:2px|solid|gray-80 font:20px opacity:.8 text-center\">118</div>\n<div class=\"w:151px h:41px p:7px m:2px r:7px bg:blue-95 fg:gray-40 border:3px|solid|gray-90 font:21px opacity:.9 text-center\">119</div></section>\n      </main>\n</body>\n</html>"
+  },
+  {
+    "fn": "html",
+    "source": "benchmarks/stress-css.tailwind.html",
+    "content": "<!doctype html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <title>Benchmark fixture</title>\n</head>\n<body class=\"benchmark-root\">\n      <main class=\"p-6 bg-white text-slate-900\">\n        <h1 class=\"m-0 mb-4 text-3xl font-black text-center\">Stress CSS fixture</h1>\n        <section class=\"grid grid-cols-6 gap-2\"><div class=\"w-[32px] h-[18px] p-[0px] m-[0px] rounded-[0px] bg-blue-50 text-slate-600 border-1 border-slate-100 text-[12px] opacity-50 text-center\">0</div>\n<div class=\"w-[33px] h-[19px] p-[1px] m-[1px] rounded-[1px] bg-blue-100 text-slate-700 border-2 border-slate-200 text-[13px] opacity-60 text-center\">1</div>\n<div class=\"w-[34px] h-[20px] p-[2px] m-[2px] rounded-[2px] bg-blue-200 text-slate-800 border-3 border-slate-300 text-[14px] opacity-70 text-center\">2</div>\n<div class=\"w-[35px] h-[21px] p-[3px] m-[3px] rounded-[3px] bg-blue-400 text-slate-900 border-1 border-slate-400 text-[15px] opacity-80 text-center\">3</div>\n<div class=\"w-[36px] h-[22px] p-[4px] m-[4px] rounded-[4px] bg-blue-600 text-slate-950 border-2 border-slate-500 text-[16px] opacity-90 text-center\">4</div>\n<div class=\"w-[37px] h-[23px] p-[5px] m-[5px] rounded-[5px] bg-blue-900 text-slate-100 border-3 border-slate-600 text-[17px] opacity-50 text-center\">5</div>\n<div class=\"w-[38px] h-[24px] p-[6px] m-[6px] rounded-[6px] bg-blue-50 text-slate-200 border-1 border-slate-700 text-[18px] opacity-60 text-center\">6</div>\n<div class=\"w-[39px] h-[25px] p-[7px] m-[7px] rounded-[7px] bg-blue-100 text-slate-300 border-2 border-slate-800 text-[19px] opacity-70 text-center\">7</div>\n<div class=\"w-[40px] h-[26px] p-[8px] m-[8px] rounded-[8px] bg-blue-200 text-slate-400 border-3 border-slate-900 text-[20px] opacity-80 text-center\">8</div>\n<div class=\"w-[41px] h-[27px] p-[9px] m-[0px] rounded-[9px] bg-blue-400 text-slate-500 border-1 border-slate-950 text-[21px] opacity-90 text-center\">9</div>\n<div class=\"w-[42px] h-[28px] p-[10px] m-[1px] rounded-[10px] bg-blue-600 text-slate-600 border-2 border-slate-100 text-[12px] opacity-50 text-center\">10</div>\n<div class=\"w-[43px] h-[29px] p-[11px] m-[2px] rounded-[11px] bg-blue-900 text-slate-700 border-3 border-slate-200 text-[13px] opacity-60 text-center\">11</div>\n<div class=\"w-[44px] h-[30px] p-[12px] m-[3px] rounded-[12px] bg-blue-50 text-slate-800 border-1 border-slate-300 text-[14px] opacity-70 text-center\">12</div>\n<div class=\"w-[45px] h-[31px] p-[13px] m-[4px] rounded-[13px] bg-blue-100 text-slate-900 border-2 border-slate-400 text-[15px] opacity-80 text-center\">13</div>\n<div class=\"w-[46px] h-[32px] p-[0px] m-[5px] rounded-[14px] bg-blue-200 text-slate-950 border-3 border-slate-500 text-[16px] opacity-90 text-center\">14</div>\n<div class=\"w-[47px] h-[33px] p-[1px] m-[6px] rounded-[15px] bg-blue-400 text-slate-100 border-1 border-slate-600 text-[17px] opacity-50 text-center\">15</div>\n<div class=\"w-[48px] h-[34px] p-[2px] m-[7px] rounded-[0px] bg-blue-600 text-slate-200 border-2 border-slate-700 text-[18px] opacity-60 text-center\">16</div>\n<div class=\"w-[49px] h-[35px] p-[3px] m-[8px] rounded-[1px] bg-blue-900 text-slate-300 border-3 border-slate-800 text-[19px] opacity-70 text-center\">17</div>\n<div class=\"w-[50px] h-[36px] p-[4px] m-[0px] rounded-[2px] bg-blue-50 text-slate-400 border-1 border-slate-900 text-[20px] opacity-80 text-center\">18</div>\n<div class=\"w-[51px] h-[37px] p-[5px] m-[1px] rounded-[3px] bg-blue-100 text-slate-500 border-2 border-slate-950 text-[21px] opacity-90 text-center\">19</div>\n<div class=\"w-[52px] h-[38px] p-[6px] m-[2px] rounded-[4px] bg-blue-200 text-slate-600 border-3 border-slate-100 text-[12px] opacity-50 text-center\">20</div>\n<div class=\"w-[53px] h-[39px] p-[7px] m-[3px] rounded-[5px] bg-blue-400 text-slate-700 border-1 border-slate-200 text-[13px] opacity-60 text-center\">21</div>\n<div class=\"w-[54px] h-[40px] p-[8px] m-[4px] rounded-[6px] bg-blue-600 text-slate-800 border-2 border-slate-300 text-[14px] opacity-70 text-center\">22</div>\n<div class=\"w-[55px] h-[41px] p-[9px] m-[5px] rounded-[7px] bg-blue-900 text-slate-900 border-3 border-slate-400 text-[15px] opacity-80 text-center\">23</div>\n<div class=\"w-[56px] h-[42px] p-[10px] m-[6px] rounded-[8px] bg-blue-50 text-slate-950 border-1 border-slate-500 text-[16px] opacity-90 text-center\">24</div>\n<div class=\"w-[57px] h-[43px] p-[11px] m-[7px] rounded-[9px] bg-blue-100 text-slate-100 border-2 border-slate-600 text-[17px] opacity-50 text-center\">25</div>\n<div class=\"w-[58px] h-[44px] p-[12px] m-[8px] rounded-[10px] bg-blue-200 text-slate-200 border-3 border-slate-700 text-[18px] opacity-60 text-center\">26</div>\n<div class=\"w-[59px] h-[45px] p-[13px] m-[0px] rounded-[11px] bg-blue-400 text-slate-300 border-1 border-slate-800 text-[19px] opacity-70 text-center\">27</div>\n<div class=\"w-[60px] h-[46px] p-[0px] m-[1px] rounded-[12px] bg-blue-600 text-slate-400 border-2 border-slate-900 text-[20px] opacity-80 text-center\">28</div>\n<div class=\"w-[61px] h-[47px] p-[1px] m-[2px] rounded-[13px] bg-blue-900 text-slate-500 border-3 border-slate-950 text-[21px] opacity-90 text-center\">29</div>\n<div class=\"w-[62px] h-[48px] p-[2px] m-[3px] rounded-[14px] bg-blue-50 text-slate-600 border-1 border-slate-100 text-[12px] opacity-50 text-center\">30</div>\n<div class=\"w-[63px] h-[49px] p-[3px] m-[4px] rounded-[15px] bg-blue-100 text-slate-700 border-2 border-slate-200 text-[13px] opacity-60 text-center\">31</div>\n<div class=\"w-[64px] h-[50px] p-[4px] m-[5px] rounded-[0px] bg-blue-200 text-slate-800 border-3 border-slate-300 text-[14px] opacity-70 text-center\">32</div>\n<div class=\"w-[65px] h-[51px] p-[5px] m-[6px] rounded-[1px] bg-blue-400 text-slate-900 border-1 border-slate-400 text-[15px] opacity-80 text-center\">33</div>\n<div class=\"w-[66px] h-[52px] p-[6px] m-[7px] rounded-[2px] bg-blue-600 text-slate-950 border-2 border-slate-500 text-[16px] opacity-90 text-center\">34</div>\n<div class=\"w-[67px] h-[53px] p-[7px] m-[8px] rounded-[3px] bg-blue-900 text-slate-100 border-3 border-slate-600 text-[17px] opacity-50 text-center\">35</div>\n<div class=\"w-[68px] h-[54px] p-[8px] m-[0px] rounded-[4px] bg-blue-50 text-slate-200 border-1 border-slate-700 text-[18px] opacity-60 text-center\">36</div>\n<div class=\"w-[69px] h-[55px] p-[9px] m-[1px] rounded-[5px] bg-blue-100 text-slate-300 border-2 border-slate-800 text-[19px] opacity-70 text-center\">37</div>\n<div class=\"w-[70px] h-[56px] p-[10px] m-[2px] rounded-[6px] bg-blue-200 text-slate-400 border-3 border-slate-900 text-[20px] opacity-80 text-center\">38</div>\n<div class=\"w-[71px] h-[57px] p-[11px] m-[3px] rounded-[7px] bg-blue-400 text-slate-500 border-1 border-slate-950 text-[21px] opacity-90 text-center\">39</div>\n<div class=\"w-[72px] h-[58px] p-[12px] m-[4px] rounded-[8px] bg-blue-600 text-slate-600 border-2 border-slate-100 text-[12px] opacity-50 text-center\">40</div>\n<div class=\"w-[73px] h-[59px] p-[13px] m-[5px] rounded-[9px] bg-blue-900 text-slate-700 border-3 border-slate-200 text-[13px] opacity-60 text-center\">41</div>\n<div class=\"w-[74px] h-[60px] p-[0px] m-[6px] rounded-[10px] bg-blue-50 text-slate-800 border-1 border-slate-300 text-[14px] opacity-70 text-center\">42</div>\n<div class=\"w-[75px] h-[61px] p-[1px] m-[7px] rounded-[11px] bg-blue-100 text-slate-900 border-2 border-slate-400 text-[15px] opacity-80 text-center\">43</div>\n<div class=\"w-[76px] h-[62px] p-[2px] m-[8px] rounded-[12px] bg-blue-200 text-slate-950 border-3 border-slate-500 text-[16px] opacity-90 text-center\">44</div>\n<div class=\"w-[77px] h-[63px] p-[3px] m-[0px] rounded-[13px] bg-blue-400 text-slate-100 border-1 border-slate-600 text-[17px] opacity-50 text-center\">45</div>\n<div class=\"w-[78px] h-[64px] p-[4px] m-[1px] rounded-[14px] bg-blue-600 text-slate-200 border-2 border-slate-700 text-[18px] opacity-60 text-center\">46</div>\n<div class=\"w-[79px] h-[65px] p-[5px] m-[2px] rounded-[15px] bg-blue-900 text-slate-300 border-3 border-slate-800 text-[19px] opacity-70 text-center\">47</div>\n<div class=\"w-[80px] h-[18px] p-[6px] m-[3px] rounded-[0px] bg-blue-50 text-slate-400 border-1 border-slate-900 text-[20px] opacity-80 text-center\">48</div>\n<div class=\"w-[81px] h-[19px] p-[7px] m-[4px] rounded-[1px] bg-blue-100 text-slate-500 border-2 border-slate-950 text-[21px] opacity-90 text-center\">49</div>\n<div class=\"w-[82px] h-[20px] p-[8px] m-[5px] rounded-[2px] bg-blue-200 text-slate-600 border-3 border-slate-100 text-[12px] opacity-50 text-center\">50</div>\n<div class=\"w-[83px] h-[21px] p-[9px] m-[6px] rounded-[3px] bg-blue-400 text-slate-700 border-1 border-slate-200 text-[13px] opacity-60 text-center\">51</div>\n<div class=\"w-[84px] h-[22px] p-[10px] m-[7px] rounded-[4px] bg-blue-600 text-slate-800 border-2 border-slate-300 text-[14px] opacity-70 text-center\">52</div>\n<div class=\"w-[85px] h-[23px] p-[11px] m-[8px] rounded-[5px] bg-blue-900 text-slate-900 border-3 border-slate-400 text-[15px] opacity-80 text-center\">53</div>\n<div class=\"w-[86px] h-[24px] p-[12px] m-[0px] rounded-[6px] bg-blue-50 text-slate-950 border-1 border-slate-500 text-[16px] opacity-90 text-center\">54</div>\n<div class=\"w-[87px] h-[25px] p-[13px] m-[1px] rounded-[7px] bg-blue-100 text-slate-100 border-2 border-slate-600 text-[17px] opacity-50 text-center\">55</div>\n<div class=\"w-[88px] h-[26px] p-[0px] m-[2px] rounded-[8px] bg-blue-200 text-slate-200 border-3 border-slate-700 text-[18px] opacity-60 text-center\">56</div>\n<div class=\"w-[89px] h-[27px] p-[1px] m-[3px] rounded-[9px] bg-blue-400 text-slate-300 border-1 border-slate-800 text-[19px] opacity-70 text-center\">57</div>\n<div class=\"w-[90px] h-[28px] p-[2px] m-[4px] rounded-[10px] bg-blue-600 text-slate-400 border-2 border-slate-900 text-[20px] opacity-80 text-center\">58</div>\n<div class=\"w-[91px] h-[29px] p-[3px] m-[5px] rounded-[11px] bg-blue-900 text-slate-500 border-3 border-slate-950 text-[21px] opacity-90 text-center\">59</div>\n<div class=\"w-[92px] h-[30px] p-[4px] m-[6px] rounded-[12px] bg-blue-50 text-slate-600 border-1 border-slate-100 text-[12px] opacity-50 text-center\">60</div>\n<div class=\"w-[93px] h-[31px] p-[5px] m-[7px] rounded-[13px] bg-blue-100 text-slate-700 border-2 border-slate-200 text-[13px] opacity-60 text-center\">61</div>\n<div class=\"w-[94px] h-[32px] p-[6px] m-[8px] rounded-[14px] bg-blue-200 text-slate-800 border-3 border-slate-300 text-[14px] opacity-70 text-center\">62</div>\n<div class=\"w-[95px] h-[33px] p-[7px] m-[0px] rounded-[15px] bg-blue-400 text-slate-900 border-1 border-slate-400 text-[15px] opacity-80 text-center\">63</div>\n<div class=\"w-[96px] h-[34px] p-[8px] m-[1px] rounded-[0px] bg-blue-600 text-slate-950 border-2 border-slate-500 text-[16px] opacity-90 text-center\">64</div>\n<div class=\"w-[97px] h-[35px] p-[9px] m-[2px] rounded-[1px] bg-blue-900 text-slate-100 border-3 border-slate-600 text-[17px] opacity-50 text-center\">65</div>\n<div class=\"w-[98px] h-[36px] p-[10px] m-[3px] rounded-[2px] bg-blue-50 text-slate-200 border-1 border-slate-700 text-[18px] opacity-60 text-center\">66</div>\n<div class=\"w-[99px] h-[37px] p-[11px] m-[4px] rounded-[3px] bg-blue-100 text-slate-300 border-2 border-slate-800 text-[19px] opacity-70 text-center\">67</div>\n<div class=\"w-[100px] h-[38px] p-[12px] m-[5px] rounded-[4px] bg-blue-200 text-slate-400 border-3 border-slate-900 text-[20px] opacity-80 text-center\">68</div>\n<div class=\"w-[101px] h-[39px] p-[13px] m-[6px] rounded-[5px] bg-blue-400 text-slate-500 border-1 border-slate-950 text-[21px] opacity-90 text-center\">69</div>\n<div class=\"w-[102px] h-[40px] p-[0px] m-[7px] rounded-[6px] bg-blue-600 text-slate-600 border-2 border-slate-100 text-[12px] opacity-50 text-center\">70</div>\n<div class=\"w-[103px] h-[41px] p-[1px] m-[8px] rounded-[7px] bg-blue-900 text-slate-700 border-3 border-slate-200 text-[13px] opacity-60 text-center\">71</div>\n<div class=\"w-[104px] h-[42px] p-[2px] m-[0px] rounded-[8px] bg-blue-50 text-slate-800 border-1 border-slate-300 text-[14px] opacity-70 text-center\">72</div>\n<div class=\"w-[105px] h-[43px] p-[3px] m-[1px] rounded-[9px] bg-blue-100 text-slate-900 border-2 border-slate-400 text-[15px] opacity-80 text-center\">73</div>\n<div class=\"w-[106px] h-[44px] p-[4px] m-[2px] rounded-[10px] bg-blue-200 text-slate-950 border-3 border-slate-500 text-[16px] opacity-90 text-center\">74</div>\n<div class=\"w-[107px] h-[45px] p-[5px] m-[3px] rounded-[11px] bg-blue-400 text-slate-100 border-1 border-slate-600 text-[17px] opacity-50 text-center\">75</div>\n<div class=\"w-[108px] h-[46px] p-[6px] m-[4px] rounded-[12px] bg-blue-600 text-slate-200 border-2 border-slate-700 text-[18px] opacity-60 text-center\">76</div>\n<div class=\"w-[109px] h-[47px] p-[7px] m-[5px] rounded-[13px] bg-blue-900 text-slate-300 border-3 border-slate-800 text-[19px] opacity-70 text-center\">77</div>\n<div class=\"w-[110px] h-[48px] p-[8px] m-[6px] rounded-[14px] bg-blue-50 text-slate-400 border-1 border-slate-900 text-[20px] opacity-80 text-center\">78</div>\n<div class=\"w-[111px] h-[49px] p-[9px] m-[7px] rounded-[15px] bg-blue-100 text-slate-500 border-2 border-slate-950 text-[21px] opacity-90 text-center\">79</div>\n<div class=\"w-[112px] h-[50px] p-[10px] m-[8px] rounded-[0px] bg-blue-200 text-slate-600 border-3 border-slate-100 text-[12px] opacity-50 text-center\">80</div>\n<div class=\"w-[113px] h-[51px] p-[11px] m-[0px] rounded-[1px] bg-blue-400 text-slate-700 border-1 border-slate-200 text-[13px] opacity-60 text-center\">81</div>\n<div class=\"w-[114px] h-[52px] p-[12px] m-[1px] rounded-[2px] bg-blue-600 text-slate-800 border-2 border-slate-300 text-[14px] opacity-70 text-center\">82</div>\n<div class=\"w-[115px] h-[53px] p-[13px] m-[2px] rounded-[3px] bg-blue-900 text-slate-900 border-3 border-slate-400 text-[15px] opacity-80 text-center\">83</div>\n<div class=\"w-[116px] h-[54px] p-[0px] m-[3px] rounded-[4px] bg-blue-50 text-slate-950 border-1 border-slate-500 text-[16px] opacity-90 text-center\">84</div>\n<div class=\"w-[117px] h-[55px] p-[1px] m-[4px] rounded-[5px] bg-blue-100 text-slate-100 border-2 border-slate-600 text-[17px] opacity-50 text-center\">85</div>\n<div class=\"w-[118px] h-[56px] p-[2px] m-[5px] rounded-[6px] bg-blue-200 text-slate-200 border-3 border-slate-700 text-[18px] opacity-60 text-center\">86</div>\n<div class=\"w-[119px] h-[57px] p-[3px] m-[6px] rounded-[7px] bg-blue-400 text-slate-300 border-1 border-slate-800 text-[19px] opacity-70 text-center\">87</div>\n<div class=\"w-[120px] h-[58px] p-[4px] m-[7px] rounded-[8px] bg-blue-600 text-slate-400 border-2 border-slate-900 text-[20px] opacity-80 text-center\">88</div>\n<div class=\"w-[121px] h-[59px] p-[5px] m-[8px] rounded-[9px] bg-blue-900 text-slate-500 border-3 border-slate-950 text-[21px] opacity-90 text-center\">89</div>\n<div class=\"w-[122px] h-[60px] p-[6px] m-[0px] rounded-[10px] bg-blue-50 text-slate-600 border-1 border-slate-100 text-[12px] opacity-50 text-center\">90</div>\n<div class=\"w-[123px] h-[61px] p-[7px] m-[1px] rounded-[11px] bg-blue-100 text-slate-700 border-2 border-slate-200 text-[13px] opacity-60 text-center\">91</div>\n<div class=\"w-[124px] h-[62px] p-[8px] m-[2px] rounded-[12px] bg-blue-200 text-slate-800 border-3 border-slate-300 text-[14px] opacity-70 text-center\">92</div>\n<div class=\"w-[125px] h-[63px] p-[9px] m-[3px] rounded-[13px] bg-blue-400 text-slate-900 border-1 border-slate-400 text-[15px] opacity-80 text-center\">93</div>\n<div class=\"w-[126px] h-[64px] p-[10px] m-[4px] rounded-[14px] bg-blue-600 text-slate-950 border-2 border-slate-500 text-[16px] opacity-90 text-center\">94</div>\n<div class=\"w-[127px] h-[65px] p-[11px] m-[5px] rounded-[15px] bg-blue-900 text-slate-100 border-3 border-slate-600 text-[17px] opacity-50 text-center\">95</div>\n<div class=\"w-[128px] h-[18px] p-[12px] m-[6px] rounded-[0px] bg-blue-50 text-slate-200 border-1 border-slate-700 text-[18px] opacity-60 text-center\">96</div>\n<div class=\"w-[129px] h-[19px] p-[13px] m-[7px] rounded-[1px] bg-blue-100 text-slate-300 border-2 border-slate-800 text-[19px] opacity-70 text-center\">97</div>\n<div class=\"w-[130px] h-[20px] p-[0px] m-[8px] rounded-[2px] bg-blue-200 text-slate-400 border-3 border-slate-900 text-[20px] opacity-80 text-center\">98</div>\n<div class=\"w-[131px] h-[21px] p-[1px] m-[0px] rounded-[3px] bg-blue-400 text-slate-500 border-1 border-slate-950 text-[21px] opacity-90 text-center\">99</div>\n<div class=\"w-[132px] h-[22px] p-[2px] m-[1px] rounded-[4px] bg-blue-600 text-slate-600 border-2 border-slate-100 text-[12px] opacity-50 text-center\">100</div>\n<div class=\"w-[133px] h-[23px] p-[3px] m-[2px] rounded-[5px] bg-blue-900 text-slate-700 border-3 border-slate-200 text-[13px] opacity-60 text-center\">101</div>\n<div class=\"w-[134px] h-[24px] p-[4px] m-[3px] rounded-[6px] bg-blue-50 text-slate-800 border-1 border-slate-300 text-[14px] opacity-70 text-center\">102</div>\n<div class=\"w-[135px] h-[25px] p-[5px] m-[4px] rounded-[7px] bg-blue-100 text-slate-900 border-2 border-slate-400 text-[15px] opacity-80 text-center\">103</div>\n<div class=\"w-[136px] h-[26px] p-[6px] m-[5px] rounded-[8px] bg-blue-200 text-slate-950 border-3 border-slate-500 text-[16px] opacity-90 text-center\">104</div>\n<div class=\"w-[137px] h-[27px] p-[7px] m-[6px] rounded-[9px] bg-blue-400 text-slate-100 border-1 border-slate-600 text-[17px] opacity-50 text-center\">105</div>\n<div class=\"w-[138px] h-[28px] p-[8px] m-[7px] rounded-[10px] bg-blue-600 text-slate-200 border-2 border-slate-700 text-[18px] opacity-60 text-center\">106</div>\n<div class=\"w-[139px] h-[29px] p-[9px] m-[8px] rounded-[11px] bg-blue-900 text-slate-300 border-3 border-slate-800 text-[19px] opacity-70 text-center\">107</div>\n<div class=\"w-[140px] h-[30px] p-[10px] m-[0px] rounded-[12px] bg-blue-50 text-slate-400 border-1 border-slate-900 text-[20px] opacity-80 text-center\">108</div>\n<div class=\"w-[141px] h-[31px] p-[11px] m-[1px] rounded-[13px] bg-blue-100 text-slate-500 border-2 border-slate-950 text-[21px] opacity-90 text-center\">109</div>\n<div class=\"w-[142px] h-[32px] p-[12px] m-[2px] rounded-[14px] bg-blue-200 text-slate-600 border-3 border-slate-100 text-[12px] opacity-50 text-center\">110</div>\n<div class=\"w-[143px] h-[33px] p-[13px] m-[3px] rounded-[15px] bg-blue-400 text-slate-700 border-1 border-slate-200 text-[13px] opacity-60 text-center\">111</div>\n<div class=\"w-[144px] h-[34px] p-[0px] m-[4px] rounded-[0px] bg-blue-600 text-slate-800 border-2 border-slate-300 text-[14px] opacity-70 text-center\">112</div>\n<div class=\"w-[145px] h-[35px] p-[1px] m-[5px] rounded-[1px] bg-blue-900 text-slate-900 border-3 border-slate-400 text-[15px] opacity-80 text-center\">113</div>\n<div class=\"w-[146px] h-[36px] p-[2px] m-[6px] rounded-[2px] bg-blue-50 text-slate-950 border-1 border-slate-500 text-[16px] opacity-90 text-center\">114</div>\n<div class=\"w-[147px] h-[37px] p-[3px] m-[7px] rounded-[3px] bg-blue-100 text-slate-100 border-2 border-slate-600 text-[17px] opacity-50 text-center\">115</div>\n<div class=\"w-[148px] h-[38px] p-[4px] m-[8px] rounded-[4px] bg-blue-200 text-slate-200 border-3 border-slate-700 text-[18px] opacity-60 text-center\">116</div>\n<div class=\"w-[149px] h-[39px] p-[5px] m-[0px] rounded-[5px] bg-blue-400 text-slate-300 border-1 border-slate-800 text-[19px] opacity-70 text-center\">117</div>\n<div class=\"w-[150px] h-[40px] p-[6px] m-[1px] rounded-[6px] bg-blue-600 text-slate-400 border-2 border-slate-900 text-[20px] opacity-80 text-center\">118</div>\n<div class=\"w-[151px] h-[41px] p-[7px] m-[2px] rounded-[7px] bg-blue-900 text-slate-500 border-3 border-slate-950 text-[21px] opacity-90 text-center\">119</div></section>\n      </main>\n</body>\n</html>"
+  },
+  {
+    "fn": "html",
+    "source": "benchmarks/large-200/src/page-0.html",
+    "content": "<!doctype html><html><body>\n<div class=\"w:71px mt:0px@sm grid-cols:4px@lg p:0px:hover@md\">item 0</div>\n<div class=\"h:0px border:1px|solid|gray-70 lh:6px@dark h:41px h:47px fg:blue-70@lg w:52px fg:green-90@dark\">item 1</div>\n<div class=\"bg:violet-80@md p:5px bg:green-40@sm fg:gray-20 bg:orange-50@dark z:5px:focus fg:white box-shadow:translate(4px) fg:orange-10@sm\">item 2</div>\n<div class=\"bg:blue-70:hover@md border-color:pink-90@md fg:slate-50:focus min-w:10px:hover@md bg:blue-80 mb:2px@sm r:13px border-color:gray-90 letter-spacing:7px@sm bg:pink-20:hover\">item 3</div>\n<div class=\"min-h:100vh max-w:720px mt:2px@dark w:110px\">item 4</div>\n<div class=\"w:59px m:3px font:10px:hover font:1px@dark transform:translate(6px):active z:1px@sm r:0px top:7px:hover fg:slate-20:focus\">item 5</div>\n<div class=\"bg:orange-40:active w:110px gap:2rem r:2px\">item 6</div>\n<div class=\"w:76px max-w:9px:active transform:inherit@md w:101px r:9px@sm outline-color:violet-40@sm\">item 7</div>\n<div class=\"z:11px@lg border-color:amber-10:focus w:46px border-color:cyan-70:active border-color:blue-80@lg px:8px@sm top:2px@lg outline-color:amber-20:hover@md mt:5px@dark h:27px\">item 8</div>\n<div class=\"fg:gray-10 bg:orange-20:active p:0px@md fg:gray-70@lg lh:8px:hover bg:pink-60 p:0.75rem r:3px box-shadow:inherit@dark w:75px fg:red-10:active\">item 9</div>\n<div class=\"font-family:0|1px|2px|black/.2:focus lh:1px:hover transform:translate(1px):focus inset:8px@lg border-color:blue-60@lg\">item 10</div>\n<div class=\"h:47px h:58px font:3px@sm m:5px:hover border-color:pink-30:hover@md\">item 11</div>\n<div class=\"font:6px:focus mt:0.75rem fg:gray-80 h:25px h:38px\">item 12</div>\n<div class=\"r:12px gap:8px@lg max-w:11px@dark p:6px\">item 13</div>\n<div class=\"r:11px:active h:43px w:43px p:3px:hover@md grid-cols:3px@sm font-family:0|1px|2px|black/.2:focus bg:pink-70 r:14px\">item 14</div>\n<div class=\"transform:translate(9px)@lg w:40px gap:2rem border-color:gray-10:hover@md px:6px@sm p:0.75rem h:37px gap:3px@lg border-color:slate-10:active r:9px\">item 15</div>\n<div class=\"font:heavy grid-cols:220px|1fr px:5px:focus min-w:1px@sm w:91px top:3px@md w:147px letter-spacing:0px border:2px|solid|gray-70 top:6px@lg\">item 16</div>\n<div class=\"w:142px opacity:.6 py:6px@md font-family:translate(11px):active\">item 17</div>\n<div class=\"w:83px outline-color:violet-50:focus border:1px|solid|gray-40 border-collapse:collapse p:11px min-w:0\">item 18</div>\n<div class=\"px:1.25rem lh:1px:active transform:inherit box-shadow:0|1px|2px|black/.2:focus top:9px@lg font:13px p:12px h:2px@md\">item 19</div>\n<div class=\"left:1px:hover h:42px w:133px grid-cols:0px@md max-w:0px@lg\">item 20</div>\n<div class=\"px:5px@lg transform:inherit@sm top:72px w:129px transform:0|1px|2px|black/.2:focus p:9px w:94px\">item 21</div>\n<div class=\"opacity:.5 letter-spacing:9px@md fg:orange-60@lg border:2px|solid|gray-5 mt:0px:active border:1px|solid|gray-60\">item 22</div>\n<div class=\"bg:blue-5 border-color:cyan-30@sm h:0px:focus inset:5px:focus r:999px m:11px:active\">item 23</div>\n<div class=\"bg:violet-10@dark bt:1px|solid|gray-20 lh:8px:hover@md h:65px p:1px\">item 24</div>\n<div class=\"r:9px transform:inherit:hover mb:8px@sm bg:slate-95 p:5px z:5px:hover@md fg:gray-40 h:56px w:2px:hover@md min-w:11px:active\">item 25</div>\n<div class=\"fg:red-90:hover@md grid-cols:8px@sm border-color:red-90@sm bg:slate-10:hover p:9px p:12px border-color:pink-70@sm font:bold px:1px:active box-shadow:translate(7px):hover w:60px\">item 26</div>\n<div class=\"font:11px box-shadow:inherit:active gap:5px@lg w:143px gap:8px:focus gap:7px font:7px@sm py:0.75rem p:0px@lg p:2px:focus\">item 27</div>\n<div class=\"r:11px grid-cols:9px@md top:8px@sm fg:gray-20\">item 28</div>\n<div class=\"mb:7px@sm border:3px|solid|gray-90 mt:4px@dark grid-cols:8px:hover@md bg:red-90@sm w:55px w:128px\">item 29</div>\n<div class=\"outline-color:amber-20:focus border:3px|solid|gray-90 p:1rem fg:slate-30 fg:blue-60:active py:11px:hover\">item 30</div>\n<div class=\"lh:1px:active leading:1.05 fg:gray-10 w:109px m:4px px:9px:focus outline-color:pink-20@dark lh:6px outline-color:amber-40:focus outline-color:gray-60@sm\">item 31</div>\n<div class=\"bg:pink-70:active border-color:cyan-40 grid-cols:220px|1fr border:1px|solid|gray-20 lh:10px@md outline-color:cyan-50@md w:35px border:1px|solid|gray-70 flex-wrap\">item 32</div>\n<div class=\"mt:4px@lg font-family:0|1px|2px|black/.2@md fg:blue-50:hover@md max-w:8px@sm transform:translate(1px):focus\">item 33</div>\n<div class=\"h:40px transform:translate(1px):hover@md border:2px|solid|gray-30 border:3px|solid|gray-40 bg:blue-40 w:48px px:1.5rem top:4px@dark outline-color:slate-10:hover@md r:7px@md fg:slate-40:active\">item 34</div>\n<div class=\"bg:gray-5:hover w:1px:hover@md grid-cols:4px mb:3px:active border-color:blue-50:hover py:2rem bg:pink-60@md bg:blue-80 h:27px\">item 35</div>\n<div class=\"fg:slate-10:focus overflow:auto min-w:10px:hover@md font:44px w:127px max-w:7px:active transform:0|1px|2px|black/.2:active py:1px:hover@md font:7px:hover@md\">item 36</div>\n<div class=\"w:123px w:140px left:7px:focus border-color:pink-60:hover@md h:28px letter-spacing:5px:focus outline-color:red-40:focus fg:amber-50@dark border-color:green-90@dark mt:10px:hover gap:2rem\">item 37</div>\n<div class=\"lh:8px@md w:104px p:8px:hover font:0px@sm w:98px h:42px left:3px min-w:0 w:114px transform:0|1px|2px|black/.2@md\">item 38</div>\n<div class=\"border-color:green-50:active w:132px w:134px z:10px:hover bg:white outline-color:violet-60 top:0 border-color:amber-50@sm\">item 39</div>\n<div class=\"fg:slate-40@lg bg:pink-60:focus w:96px mt:1.25rem\">item 40</div>\n<div class=\"h:61px font:4px@md bg:gray-5:hover m:0|0|0.5rem letter-spacing:6px:active\">item 41</div>\n<div class=\"h:47px outline-color:green-30:hover@md h:28px w:151px bg:gray-70:hover h:23px\">item 42</div>\n<div class=\"transform:inherit p:0.75rem h:21px w:125px\">item 43</div>\n<div class=\"h:10px@md bg:gray-5 bg:pink-20@lg fg:slate-20@md justify-center fg:pink-80:hover@md fg:orange-40:hover h:44px lh:5px@lg fg:slate-40@md\">item 44</div>\n<div class=\"border-color:red-70@md border:3px|solid|gray-70 border-color:red-40:focus px:0.5rem overflow:auto fg:orange-30\">item 45</div>\n<div class=\"letter-spacing:1px w:82px transform:translate(9px) fg:amber-60:focus w:147px\">item 46</div>\n<div class=\"grid w:142px outline-color:green-70@lg mt:0px:focus p:4px box-shadow:inherit fg:violet-60@md p:11px:focus border:1px|solid|gray-10 py:5px:active\">item 47</div>\n<div class=\"max-w:10px@sm m:2px m:0|0|1rem outline-color:orange-80@dark fg:violet-70:hover@md\">item 48</div>\n<div class=\"min-w:11px:hover gap:2px:active bg:gray-70@dark p:4px w:2px border-color:gray-80:focus r:9px@md h:37px border:1px|solid|gray-60 w:10px@sm\">item 49</div>\n<div class=\"m:3px fg:pink-30 font-family:0|1px|2px|black/.2@dark border-color:amber-30:hover border:2px|solid|gray-30\">item 50</div>\n<div class=\"z:9px@md py:6px:hover r:13px border:3px|solid|gray-60 w:95px bg:pink-60:focus border:3px|solid|gray-40 r:11px@sm\">item 51</div>\n<div class=\"font:14px p:2px:active font:8px:active r:2px r:8px py:3px:active letter-spacing:6px@md box-shadow:inherit\">item 52</div>\n<div class=\"max-w:0px:hover w:121px w:100px transform:translate(10px)@sm z:5px@md backdrop-filter:blur(12px) w:142px px:11px:hover@md\">item 53</div>\n<div class=\"max-w:5px:focus fg:pink-80:hover top:3px@lg border:1px|solid|gray-70 transform:translate(2px):hover w:57px w:5px@sm text-decoration:none bg:violet-90@sm bg:red-10@md p:1rem\">item 54</div>\n<div class=\"mt:0px@dark w:110px border-color:red-50@dark border-color:amber-50@dark bg:amber-40:focus bg:slate-50@dark\">item 55</div>\n<div class=\"border-color:cyan-40:focus gap:6px:active w:36px fg:red-70:focus w:1px@md w:38px grid-cols:4px:hover display:block@lg py:4px@dark w:34px fg:gray-50\">item 56</div>\n<div class=\"p:4px@md h:29px mb:5px:focus p:11px:focus r:0px transform:translate(11px):active w:137px\">item 57</div>\n<div class=\"grid-cols:3 m:5px px:0.75rem letter-spacing:8px:hover@md grid-cols:10px@lg outline-color:green-40:focus w:69px box-shadow:0|1px|2px|black/.2@lg font:44px outline-color:cyan-30@sm\">item 58</div>\n<div class=\"font-family:translate(0px)@sm font-family:0|1px|2px|black/.2@lg w:140px gap:1.5rem gap:1px@dark border-color:blue-80@lg w:150px h:26px grid-cols:8px@lg\">item 59</div>\n</body></html>\n"
+  },
+  {
+    "fn": "html",
+    "source": "benchmarks/large-200/src/page-1.html",
+    "content": "<!doctype html><html><body>\n<div class=\"w:84px m:7px fg:red-90@lg p:11px py:0.25rem border-color:slate-50:focus top:0px@md border-color:orange-70:active fg:gray-30@lg top:4px:hover bg:blue-20\">item 0</div>\n<div class=\"inset:10px@dark w:142px m:4px h:64px h:34px box-shadow:0|1px|2px|black/.2\">item 1</div>\n<div class=\"min-w:6px:active box-shadow:translate(0px)@lg w:69px mb:1px@sm w:34px bg:gray-60:focus max-w:4px\">item 2</div>\n<div class=\"mt:5px:hover w:149px fg:cyan-90:active w:46px\">item 3</div>\n<div class=\"fg:gray-30 px:2px@lg p:3px py:0.25rem w:99px w:112px fg:green-50@dark max-w:4px@sm\">item 4</div>\n<div class=\"p:1.5rem border-color:orange-40@dark min-w:0px:hover@md font:11px:hover font:9px:hover w:32px box-shadow:0|1px|2px|black/.2@dark w:81px mt:2px@md h:38px\">item 5</div>\n<div class=\"outline-color:blue-20:hover@md w:72px letter-spacing:3px:active z:11px:hover@md border-color:cyan-60@lg\">item 6</div>\n<div class=\"border:3px|solid|gray-40 h:65px lh:6px@lg border:3px|solid|gray-40 min-w:3px@dark top:1px top:8px@lg mb:9px@dark r:8px w:125px\">item 7</div>\n<div class=\"fg:pink-30:focus grid-cols:10px@dark h:56px max-w:2px@sm lh:11px@dark\">item 8</div>\n<div class=\"fg:slate-70:hover fg:gray-60@lg lh:3px@lg bg:pink-90:hover font:16px outline-color:gray-90@md bg:cyan-10:active text-decoration:none outline-color:cyan-80 z:5px@lg w:36px\">item 9</div>\n<div class=\"border:1px|solid|gray-20 m:3px outline-color:cyan-40@dark fg:gray-60@lg\">item 10</div>\n<div class=\"left:0px@dark letter-spacing:8px:hover font:34px mb:1px@lg top:0px@md bg:pink-80:hover font-family:translate(2px)@lg w:93px\">item 11</div>\n<div class=\"fg:gray-90 w:58px border-color:violet-50 h:51px r:4px r:5px px:1rem w:52px h:29px outline-color:blue-20\">item 12</div>\n<div class=\"fg:cyan-80:active w:84px letter-spacing:4px@dark border:3px|solid|gray-10 left:11px:active bb:1px|solid|gray-20 h:65px\">item 13</div>\n<div class=\"w:103px inset:5px font-family:inherit:active w:58px text:right border-color:orange-80 p:6px:hover px:3px:hover mt:0px:active fg:pink-40\">item 14</div>\n<div class=\"w:140px w:1px@lg top:8px@md border-color:red-30@sm r:5px border-color:amber-60@dark\">item 15</div>\n<div class=\"gap:5px:hover font:1px@sm w:7px@sm w:118px fg:gray-20@sm top:2px w:132px mb:3px:hover@md min-w:5px:hover@md leading:1.05 border:1px|solid|gray-10\">item 16</div>\n<div class=\"w:68px h:6px@sm bg:blue-80 border-color:red-70 gap:8px@sm z:8px@lg box-shadow:0|1px|2px|black/.2:active border:1px|solid|gray-70\">item 17</div>\n<div class=\"outline-color:red-50@sm w:full w:5px:hover@md font:4px:hover bg:cyan-20:active font-family:inherit:hover@md h:53px w:89px outline-color:violet-10\">item 18</div>\n<div class=\"w:6px w:55px border-color:violet-20@lg bg:red-60:focus border-color:green-80:hover opacity:.7 h:7px:hover@md outline-color:amber-90\">item 19</div>\n<div class=\"fg:red-80:focus px:9px font:semibold w:59px w:55px grid-cols:280px|1fr\">item 20</div>\n<div class=\"w:144px h:42px w:125px h:62px w:55px font:44px\">item 21</div>\n<div class=\"h:28px px:0.75rem z:7px@dark outline-color:blue-20:active max-w:1180px mt:6px:hover@md font:44px max-w:3px@dark opacity:.6\">item 22</div>\n<div class=\"p:4px fg:blue-70 h:10px:active w:122px h:55px\">item 23</div>\n<div class=\"border-color:pink-80@dark w:46px fg:slate-80 w:60px h:23px gap:11px:focus z:6px m:3px@md bg:blue-95\">item 24</div>\n<div class=\"font:15px outline-color:cyan-80:hover border-color:violet-10:focus fg:pink-30 gap:10px@sm font:17px p:4px z:5px@dark h:45px font:4px@dark w:4px@dark\">item 25</div>\n<div class=\"bg:red-80 fg:slate-20:hover@md border:1px|solid|gray-20 font:12px px:6px@lg box-shadow:0|1px|2px|black/.2@md fg:green-70 mt:0.5rem w:82px transform:0|1px|2px|black/.2:focus gap:4px@md\">item 26</div>\n<div class=\"bg:cyan-50 box-shadow:0|1px|2px|black/.2 font:15px w:56px border:2px|solid|gray-50 w:39px m:2px:hover@md w:52px px:0px@sm h:62px outline-color:green-30:active\">item 27</div>\n<div class=\"border-color:amber-80:hover lh:7px@sm inset:2px:active h:30px r:3px@lg fg:blue-20:hover display:none\">item 28</div>\n<div class=\"h:38px bg:amber-30:focus overflow:hidden border:3px|solid|gray-80 w:144px border-color:slate-30@dark m:8px:hover px:1.25rem sticky m:0.25rem|0|0\">item 29</div>\n<div class=\"fg:gray-20:focus p:9px@lg flex border-color:red-10:focus bg:amber-90@md box-shadow:0|1px|2px|black/.2:hover@md w:139px h:50px box-shadow:inherit:hover w:75px\">item 30</div>\n<div class=\"w:40px h:26px h:21px border:2px|solid|gray-90 inset:0px@dark\">item 31</div>\n<div class=\"h:7px:active h:5px@md font-family:inherit@lg h:42px w:0px@dark w:39px inset:7px h:35px z:9px@sm p:3px@lg\">item 32</div>\n<div class=\"transform:0|1px|2px|black/.2:active bg:amber-80@md r:6px fg:slate-30:active border-color:violet-20:focus w:130px font-family:translate(5px)@sm\">item 33</div>\n<div class=\"transform:translate(0px)@dark border-color:orange-30:hover bg:blue-40 w:137px w:56px r:14px\">item 34</div>\n<div class=\"h:8px@sm p:9px:active w:136px r:1px@lg border-color:amber-20 w:69px py:8px@lg mt:0px@dark z:2px:active outline-color:amber-10:focus top:1px@dark\">item 35</div>\n<div class=\"m:0px benchmark-root w:141px border:1px|solid|gray-50 bg:cyan-60:focus w:36px fg:gray-10 w:35px font:2px@dark h:46px\">item 36</div>\n<div class=\"w:134px w:34px top:2px:hover backdrop-filter:blur(12px) left:8px@lg\">item 37</div>\n<div class=\"opacity:.8 transform:translate(1px):hover fg:violet-60 w:135px font:19px bg:green-10 letter-spacing:3px@md font-family:inherit w:133px w:116px\">item 38</div>\n<div class=\"h:27px r:4px h:38px grid-cols:11px:hover@md\">item 39</div>\n<div class=\"w:121px py:1px:hover@md left:7px:hover fg:violet-10:hover@md h:11px@dark mb:8px@dark m:2px@sm border-color:slate-10@md z:5px@lg bg:blue-40:hover@md\">item 40</div>\n<div class=\"h:52px w:2px:focus w:83px grid-cols:3 border-color:green-50:hover leading:1.1 p:8px box-shadow:0|1px|2px|black/.2@sm font:20px z:5px@sm\">item 41</div>\n<div class=\"box-shadow:translate(0px):hover@md z:10px:hover lh:11px@dark box-shadow:translate(2px) text:right p:1px:focus p:1rem m:1px:hover h:7px@sm left:3px@lg\">item 42</div>\n<div class=\"border-color:orange-60 border:2px|solid|gray-90 w:125px border-color:violet-10 lh:2px:focus\">item 43</div>\n<div class=\"grid-cols:220px|1fr top:5px:hover@md font:21px bg:gray-30:active fg:violet-20:hover r:0px\">item 44</div>\n<div class=\"bg:white bg:violet-50:hover@md r:9px transform:translate(6px)\">item 45</div>\n<div class=\"border-color:blue-80:hover@md p:1.5rem border-color:violet-10@dark bg:green-80:focus\">item 46</div>\n<div class=\"max-w:9px@md px:0.5rem w:104px z:6px:hover@md top:0px@md font:44px w:149px\">item 47</div>\n<div class=\"border:2px|solid|gray-40 grid-cols:3 w:37px w:7px@sm h:57px\">item 48</div>\n<div class=\"border:1px|solid|gray-10 min-w:5px max-w:11px@md py:0.75rem z:11px:active w:85px m:3px@sm\">item 49</div>\n<div class=\"transform:translate(1px):hover max-w:11px:focus bg:violet-60@sm r:10px w:75px gap:1px:active py:10px@md border-color:red-10@md left:10px:active r:12px\">item 50</div>\n<div class=\"gap:0.5rem outline-color:amber-50@dark gap:9px m:0px@dark min-w:0px@sm fg:slate-60 r:10px transform:0|1px|2px|black/.2:active w:86px box-shadow:inherit:focus h:2px@sm\">item 51</div>\n<div class=\"bg:violet-30 min-w:2px:hover top:0px:hover@md border:2px|solid|gray-5 border-color:orange-70@sm\">item 52</div>\n<div class=\"p:13px box-shadow:translate(7px)@dark left:3px@sm h:26px font:32px transform:inherit text-decoration:none w:103px min-w:4px@sm font:3px w:76px\">item 53</div>\n<div class=\"font:10px:focus p:1px w:103px transform:0|1px|2px|black/.2 bg:cyan-90@md transform:translate(10px)@lg box-shadow:translate(9px)@md\">item 54</div>\n<div class=\"px:6px:focus opacity:.8 box-shadow:0|1px|2px|black/.2:hover h:8px@lg bg:blue-95 font-family:0|1px|2px|black/.2@sm inset:3px outline-color:red-50:hover\">item 55</div>\n<div class=\"gap:7px h:38px leading:1.7 font-family:0|1px|2px|black/.2@dark h:44px p:8px@dark border:3px|solid|gray-80 flex-wrap bg:blue-40 border:3px|solid|gray-20\">item 56</div>\n<div class=\"m:7px gap:0.75rem box-shadow:0|1px|2px|black/.2:focus box-shadow:translate(5px):hover benchmark-root bg:gray-70:active box-shadow:inherit:hover bg:blue-60:hover@md gap:5px:focus fg:orange-50\">item 57</div>\n<div class=\"w:143px w:34px min-w:11px:hover@md p:10px:hover@md bg:slate-10 left:7px@md w:48px py:9px mb:10px@dark\">item 58</div>\n<div class=\"r:13px h:50px letter-spacing:8px@lg lh:9px:active fg:amber-40@sm mb:11px@lg min-w:4px@lg bg:cyan-70 text:right border-color:violet-40:focus border:3px|solid|gray-70\">item 59</div>\n</body></html>\n"
+  },
+  {
+    "fn": "html",
+    "source": "benchmarks/large-2000/src/page-0.html",
+    "content": "<!doctype html><html><body>\n<div class=\"w:71px mt:2px@sm grid-cols:18px@lg p:2px:hover@md\">item 0</div>\n<div class=\"h:3px border:1px|solid|gray-70 lh:25px@dark h:41px h:47px fg:blue-70@lg w:52px fg:green-90@dark\">item 1</div>\n<div class=\"bg:violet-80@md p:5px bg:green-40@sm fg:gray-20 bg:orange-50@dark z:23px:focus fg:white box-shadow:translate(18px) fg:orange-10@sm\">item 2</div>\n<div class=\"bg:blue-70:hover@md border-color:pink-90@md fg:slate-50:focus min-w:40px:hover@md bg:blue-80 mb:8px@sm r:13px border-color:gray-90 letter-spacing:29px@sm bg:pink-20:hover\">item 3</div>\n<div class=\"min-h:100vh max-w:720px mt:8px@dark w:110px\">item 4</div>\n<div class=\"w:59px m:3px font:40px:hover font:7px@dark transform:translate(27px):active z:6px@sm r:0px top:29px:hover fg:slate-20:focus\">item 5</div>\n<div class=\"bg:orange-40:active w:110px gap:2rem r:2px\">item 6</div>\n<div class=\"w:76px max-w:38px:active transform:inherit@md w:101px r:39px@sm outline-color:violet-40@sm\">item 7</div>\n<div class=\"z:45px@lg border-color:amber-10:focus w:46px border-color:cyan-70:active border-color:blue-80@lg px:34px@sm top:9px@lg outline-color:amber-20:hover@md mt:21px@dark h:27px\">item 8</div>\n<div class=\"fg:gray-10 bg:orange-20:active p:0px@md fg:gray-70@lg lh:34px:hover bg:pink-60 p:0.75rem r:3px box-shadow:inherit@dark w:75px fg:red-10:active\">item 9</div>\n<div class=\"font-family:0|1px|2px|black/.2:focus lh:7px:hover transform:translate(4px):focus inset:33px@lg border-color:blue-60@lg\">item 10</div>\n<div class=\"h:47px h:58px font:15px@sm m:23px:hover border-color:pink-30:hover@md\">item 11</div>\n<div class=\"font:24px:focus mt:0.75rem fg:gray-80 h:25px h:38px\">item 12</div>\n<div class=\"r:12px gap:34px@lg max-w:45px@dark p:6px\">item 13</div>\n<div class=\"r:47px:active h:43px w:43px p:13px:hover@md grid-cols:12px@sm font-family:0|1px|2px|black/.2:focus bg:pink-70 r:14px\">item 14</div>\n<div class=\"transform:translate(36px)@lg w:40px gap:2rem border-color:gray-10:hover@md px:26px@sm p:0.75rem h:37px gap:13px@lg border-color:slate-10:active r:9px\">item 15</div>\n<div class=\"font:heavy grid-cols:220px|1fr px:22px:focus min-w:7px@sm w:91px top:15px@md w:147px letter-spacing:1px border:2px|solid|gray-70 top:25px@lg\">item 16</div>\n<div class=\"w:142px opacity:.6 py:26px@md font-family:translate(46px):active\">item 17</div>\n<div class=\"w:83px outline-color:violet-50:focus border:1px|solid|gray-40 border-collapse:collapse p:11px min-w:0\">item 18</div>\n<div class=\"px:1.25rem lh:5px:active transform:inherit box-shadow:0|1px|2px|black/.2:focus top:36px@lg font:13px p:12px h:10px@md\">item 19</div>\n<div class=\"left:7px:hover h:42px w:133px grid-cols:0px@md max-w:2px@lg\">item 20</div>\n<div class=\"px:21px@lg transform:inherit@sm top:72px w:129px transform:0|1px|2px|black/.2:focus p:9px w:94px\">item 21</div>\n<div class=\"opacity:.5 letter-spacing:36px@md fg:orange-60@lg border:2px|solid|gray-5 mt:3px:active border:1px|solid|gray-60\">item 22</div>\n<div class=\"bg:blue-5 border-color:cyan-30@sm h:3px:focus inset:23px:focus r:999px m:46px:active\">item 23</div>\n<div class=\"bg:violet-10@dark bt:1px|solid|gray-20 lh:34px:hover@md h:65px p:7px\">item 24</div>\n<div class=\"r:9px transform:inherit:hover mb:34px@sm bg:slate-95 p:5px z:21px:hover@md fg:gray-40 h:56px w:11px:hover@md min-w:47px:active\">item 25</div>\n<div class=\"fg:red-90:hover@md grid-cols:33px@sm border-color:red-90@sm bg:slate-10:hover p:9px p:12px border-color:pink-70@sm font:bold px:6px:active box-shadow:translate(28px):hover w:60px\">item 26</div>\n<div class=\"font:44px box-shadow:inherit:active gap:23px@lg w:143px gap:33px:focus gap:29px font:28px@sm py:0.75rem p:2px@lg p:11px:focus\">item 27</div>\n<div class=\"r:11px grid-cols:37px@md top:33px@sm fg:gray-20\">item 28</div>\n<div class=\"mb:29px@sm border:3px|solid|gray-90 mt:19px@dark grid-cols:32px:hover@md bg:red-90@sm w:55px w:128px\">item 29</div>\n<div class=\"outline-color:amber-20:focus border:3px|solid|gray-90 p:1rem fg:slate-30 fg:blue-60:active py:46px:hover\">item 30</div>\n<div class=\"lh:7px:active leading:1.05 fg:gray-10 w:109px m:4px px:39px:focus outline-color:pink-20@dark lh:25px outline-color:amber-40:focus outline-color:gray-60@sm\">item 31</div>\n<div class=\"bg:pink-70:active border-color:cyan-40 grid-cols:220px|1fr border:1px|solid|gray-20 lh:42px@md outline-color:cyan-50@md w:35px border:1px|solid|gray-70 flex-wrap\">item 32</div>\n<div class=\"mt:18px@lg font-family:0|1px|2px|black/.2@md fg:blue-50:hover@md max-w:35px@sm transform:translate(5px):focus\">item 33</div>\n<div class=\"h:40px transform:translate(6px):hover@md border:2px|solid|gray-30 border:3px|solid|gray-40 bg:blue-40 w:48px px:1.5rem top:19px@dark outline-color:slate-10:hover@md r:30px@md fg:slate-40:active\">item 34</div>\n<div class=\"bg:gray-5:hover w:6px:hover@md grid-cols:18px mb:13px:active border-color:blue-50:hover py:2rem bg:pink-60@md bg:blue-80 h:27px\">item 35</div>\n<div class=\"fg:slate-10:focus overflow:auto min-w:40px:hover@md font:44px w:127px max-w:30px:active transform:0|1px|2px|black/.2:active py:5px:hover@md font:31px:hover@md\">item 36</div>\n<div class=\"w:123px w:140px left:28px:focus border-color:pink-60:hover@md h:28px letter-spacing:21px:focus outline-color:red-40:focus fg:amber-50@dark border-color:green-90@dark mt:42px:hover gap:2rem\">item 37</div>\n<div class=\"lh:32px@md w:104px p:32px:hover font:1px@sm w:98px h:42px left:13px min-w:0 w:114px transform:0|1px|2px|black/.2@md\">item 38</div>\n<div class=\"border-color:green-50:active w:132px w:134px z:41px:hover bg:white outline-color:violet-60 top:0 border-color:amber-50@sm\">item 39</div>\n<div class=\"fg:slate-40@lg bg:pink-60:focus w:96px mt:1.25rem\">item 40</div>\n<div class=\"h:61px font:16px@md bg:gray-5:hover m:0|0|0.5rem letter-spacing:27px:active\">item 41</div>\n<div class=\"h:47px outline-color:green-30:hover@md h:28px w:151px bg:gray-70:hover h:23px\">item 42</div>\n<div class=\"transform:inherit p:0.75rem h:21px w:125px\">item 43</div>\n<div class=\"h:43px@md bg:gray-5 bg:pink-20@lg fg:slate-20@md justify-center fg:pink-80:hover@md fg:orange-40:hover h:44px lh:23px@lg fg:slate-40@md\">item 44</div>\n<div class=\"border-color:red-70@md border:3px|solid|gray-70 border-color:red-40:focus px:0.5rem overflow:auto fg:orange-30\">item 45</div>\n<div class=\"letter-spacing:7px w:82px transform:translate(39px) fg:amber-60:focus w:147px\">item 46</div>\n<div class=\"grid w:142px outline-color:green-70@lg mt:0px:focus p:4px box-shadow:inherit fg:violet-60@md p:47px:focus border:1px|solid|gray-10 py:21px:active\">item 47</div>\n<div class=\"max-w:42px@sm m:2px m:0|0|1rem outline-color:orange-80@dark fg:violet-70:hover@md\">item 48</div>\n<div class=\"min-w:44px:hover gap:10px:active bg:gray-70@dark p:4px w:9px border-color:gray-80:focus r:38px@md h:37px border:1px|solid|gray-60 w:41px@sm\">item 49</div>\n<div class=\"m:3px fg:pink-30 font-family:0|1px|2px|black/.2@dark border-color:amber-30:hover border:2px|solid|gray-30\">item 50</div>\n<div class=\"z:38px@md py:25px:hover r:13px border:3px|solid|gray-60 w:95px bg:pink-60:focus border:3px|solid|gray-40 r:44px@sm\">item 51</div>\n<div class=\"font:14px p:8px:active font:35px:active r:2px r:8px py:15px:active letter-spacing:25px@md box-shadow:inherit\">item 52</div>\n<div class=\"max-w:2px:hover w:121px w:100px transform:translate(40px)@sm z:21px@md backdrop-filter:blur(12px) w:142px px:44px:hover@md\">item 53</div>\n<div class=\"max-w:20px:focus fg:pink-80:hover top:15px@lg border:1px|solid|gray-70 transform:translate(8px):hover w:57px w:22px@sm text-decoration:none bg:violet-90@sm bg:red-10@md p:1rem\">item 54</div>\n<div class=\"mt:1px@dark w:110px border-color:red-50@dark border-color:amber-50@dark bg:amber-40:focus bg:slate-50@dark\">item 55</div>\n<div class=\"border-color:cyan-40:focus gap:25px:active w:36px fg:red-70:focus w:7px@md w:38px grid-cols:19px:hover display:block@lg py:16px@dark w:34px fg:gray-50\">item 56</div>\n<div class=\"p:16px@md h:29px mb:21px:focus p:46px:focus r:0px transform:translate(47px):active w:137px\">item 57</div>\n<div class=\"grid-cols:3 m:5px px:0.75rem letter-spacing:32px:hover@md grid-cols:40px@lg outline-color:green-40:focus w:69px box-shadow:0|1px|2px|black/.2@lg font:44px outline-color:cyan-30@sm\">item 58</div>\n<div class=\"font-family:translate(2px)@sm font-family:0|1px|2px|black/.2@lg w:140px gap:1.5rem gap:4px@dark border-color:blue-80@lg w:150px h:26px grid-cols:33px@lg\">item 59</div>\n</body></html>\n"
+  },
+  {
+    "fn": "html",
+    "source": "benchmarks/large-2000/src/page-1.html",
+    "content": "<!doctype html><html><body>\n<div class=\"w:84px m:7px fg:red-90@lg p:11px py:0.25rem border-color:slate-50:focus top:1px@md border-color:orange-70:active fg:gray-30@lg top:19px:hover bg:blue-20\">item 0</div>\n<div class=\"inset:43px@dark w:142px m:4px h:64px h:34px box-shadow:0|1px|2px|black/.2\">item 1</div>\n<div class=\"min-w:26px:active box-shadow:translate(0px)@lg w:69px mb:5px@sm w:34px bg:gray-60:focus max-w:18px\">item 2</div>\n<div class=\"mt:21px:hover w:149px fg:cyan-90:active w:46px\">item 3</div>\n<div class=\"fg:gray-30 px:10px@lg p:3px py:0.25rem w:99px w:112px fg:green-50@dark max-w:16px@sm\">item 4</div>\n<div class=\"p:1.5rem border-color:orange-40@dark min-w:2px:hover@md font:46px:hover font:39px:hover w:32px box-shadow:0|1px|2px|black/.2@dark w:81px mt:9px@md h:38px\">item 5</div>\n<div class=\"outline-color:blue-20:hover@md w:72px letter-spacing:15px:active z:45px:hover@md border-color:cyan-60@lg\">item 6</div>\n<div class=\"border:3px|solid|gray-40 h:65px lh:26px@lg border:3px|solid|gray-40 min-w:12px@dark top:4px top:35px@lg mb:37px@dark r:8px w:125px\">item 7</div>\n<div class=\"fg:pink-30:focus grid-cols:42px@dark h:56px max-w:10px@sm lh:46px@dark\">item 8</div>\n<div class=\"fg:slate-70:hover fg:gray-60@lg lh:13px@lg bg:pink-90:hover font:16px outline-color:gray-90@md bg:cyan-10:active text-decoration:none outline-color:cyan-80 z:20px@lg w:36px\">item 9</div>\n<div class=\"border:1px|solid|gray-20 m:3px outline-color:cyan-40@dark fg:gray-60@lg\">item 10</div>\n<div class=\"left:0px@dark letter-spacing:32px:hover font:34px mb:7px@lg top:3px@md bg:pink-80:hover font-family:translate(9px)@lg w:93px\">item 11</div>\n<div class=\"fg:gray-90 w:58px border-color:violet-50 h:51px r:4px r:20px px:1rem w:52px h:29px outline-color:blue-20\">item 12</div>\n<div class=\"fg:cyan-80:active w:84px letter-spacing:19px@dark border:3px|solid|gray-10 left:46px:active bb:1px|solid|gray-20 h:65px\">item 13</div>\n<div class=\"w:103px inset:23px font-family:inherit:active w:58px text:right border-color:orange-80 p:27px:hover px:14px:hover mt:1px:active fg:pink-40\">item 14</div>\n<div class=\"w:140px w:7px@lg top:33px@md border-color:red-30@sm r:5px border-color:amber-60@dark\">item 15</div>\n<div class=\"gap:21px:hover font:7px@sm w:28px@sm w:118px fg:gray-20@sm top:8px w:132px mb:15px:hover@md min-w:21px:hover@md leading:1.05 border:1px|solid|gray-10\">item 16</div>\n<div class=\"w:68px h:24px@sm bg:blue-80 border-color:red-70 gap:33px@sm z:33px@lg box-shadow:0|1px|2px|black/.2:active border:1px|solid|gray-70\">item 17</div>\n<div class=\"outline-color:red-50@sm w:full w:22px:hover@md font:17px:hover bg:cyan-20:active font-family:inherit:hover@md h:53px w:89px outline-color:violet-10\">item 18</div>\n<div class=\"w:27px w:55px border-color:violet-20@lg bg:red-60:focus border-color:green-80:hover opacity:.7 h:31px:hover@md outline-color:amber-90\">item 19</div>\n<div class=\"fg:red-80:focus px:37px font:semibold w:59px w:55px grid-cols:280px|1fr\">item 20</div>\n<div class=\"w:144px h:42px w:125px h:62px w:55px font:44px\">item 21</div>\n<div class=\"h:28px px:0.75rem z:28px@dark outline-color:blue-20:active max-w:1180px mt:26px:hover@md font:44px max-w:13px@dark opacity:.6\">item 22</div>\n<div class=\"p:17px fg:blue-70 h:41px:active w:122px h:55px\">item 23</div>\n<div class=\"border-color:pink-80@dark w:46px fg:slate-80 w:60px h:23px gap:47px:focus z:25px m:13px@md bg:blue-95\">item 24</div>\n<div class=\"font:15px outline-color:cyan-80:hover border-color:violet-10:focus fg:pink-30 gap:43px@sm font:17px p:4px z:23px@dark h:45px font:19px@dark w:18px@dark\">item 25</div>\n<div class=\"bg:red-80 fg:slate-20:hover@md border:1px|solid|gray-20 font:12px px:27px@lg box-shadow:0|1px|2px|black/.2@md fg:green-70 mt:0.5rem w:82px transform:0|1px|2px|black/.2:focus gap:16px@md\">item 26</div>\n<div class=\"bg:cyan-50 box-shadow:0|1px|2px|black/.2 font:15px w:56px border:2px|solid|gray-50 w:39px m:11px:hover@md w:52px px:1px@sm h:62px outline-color:green-30:active\">item 27</div>\n<div class=\"border-color:amber-80:hover lh:31px@sm inset:9px:active h:30px r:12px@lg fg:blue-20:hover display:none\">item 28</div>\n<div class=\"h:38px bg:amber-30:focus overflow:hidden border:3px|solid|gray-80 w:144px border-color:slate-30@dark m:33px:hover px:1.25rem sticky m:0.25rem|0|0\">item 29</div>\n<div class=\"fg:gray-20:focus p:36px@lg flex border-color:red-10:focus bg:amber-90@md box-shadow:0|1px|2px|black/.2:hover@md w:139px h:50px box-shadow:inherit:hover w:75px\">item 30</div>\n<div class=\"w:40px h:26px h:21px border:2px|solid|gray-90 inset:0px@dark\">item 31</div>\n<div class=\"h:31px:active h:22px@md font-family:inherit@lg h:42px w:2px@dark w:39px inset:29px h:35px z:36px@sm p:14px@lg\">item 32</div>\n<div class=\"transform:0|1px|2px|black/.2:active bg:amber-80@md r:6px fg:slate-30:active border-color:violet-20:focus w:130px font-family:translate(23px)@sm\">item 33</div>\n<div class=\"transform:translate(2px)@dark border-color:orange-30:hover bg:blue-40 w:137px w:56px r:14px\">item 34</div>\n<div class=\"h:33px@sm p:38px:active w:136px r:5px@lg border-color:amber-20 w:69px py:35px@lg mt:2px@dark z:8px:active outline-color:amber-10:focus top:5px@dark\">item 35</div>\n<div class=\"m:3px benchmark-root w:141px border:1px|solid|gray-50 bg:cyan-60:focus w:36px fg:gray-10 w:35px font:11px@dark h:46px\">item 36</div>\n<div class=\"w:134px w:34px top:10px:hover backdrop-filter:blur(12px) left:34px@lg\">item 37</div>\n<div class=\"opacity:.8 transform:translate(5px):hover fg:violet-60 w:135px font:19px bg:green-10 letter-spacing:14px@md font-family:inherit w:133px w:116px\">item 38</div>\n<div class=\"h:27px r:4px h:38px grid-cols:44px:hover@md\">item 39</div>\n<div class=\"w:121px py:6px:hover@md left:30px:hover fg:violet-10:hover@md h:44px@dark mb:35px@dark m:8px@sm border-color:slate-10@md z:23px@lg bg:blue-40:hover@md\">item 40</div>\n<div class=\"h:52px w:11px:focus w:83px grid-cols:3 border-color:green-50:hover leading:1.1 p:8px box-shadow:0|1px|2px|black/.2@sm font:20px z:23px@sm\">item 41</div>\n<div class=\"box-shadow:translate(1px):hover@md z:41px:hover lh:44px@dark box-shadow:translate(8px) text:right p:6px:focus p:1rem m:7px:hover h:28px@sm left:14px@lg\">item 42</div>\n<div class=\"border-color:orange-60 border:2px|solid|gray-90 w:125px border-color:violet-10 lh:8px:focus\">item 43</div>\n<div class=\"grid-cols:220px|1fr top:23px:hover@md font:21px bg:gray-30:active fg:violet-20:hover r:0px\">item 44</div>\n<div class=\"bg:white bg:violet-50:hover@md r:9px transform:translate(27px)\">item 45</div>\n<div class=\"border-color:blue-80:hover@md p:1.5rem border-color:violet-10@dark bg:green-80:focus\">item 46</div>\n<div class=\"max-w:36px@md px:0.5rem w:104px z:24px:hover@md top:1px@md font:44px w:149px\">item 47</div>\n<div class=\"border:2px|solid|gray-40 grid-cols:3 w:37px w:30px@sm h:57px\">item 48</div>\n<div class=\"border:1px|solid|gray-10 min-w:22px max-w:46px@md py:0.75rem z:47px:active w:85px m:14px@sm\">item 49</div>\n<div class=\"transform:translate(6px):hover max-w:47px:focus bg:violet-60@sm r:10px w:75px gap:7px:active py:40px@md border-color:red-10@md left:40px:active r:12px\">item 50</div>\n<div class=\"gap:0.5rem outline-color:amber-50@dark gap:37px m:1px@dark min-w:2px@sm fg:slate-60 r:10px transform:0|1px|2px|black/.2:active w:86px box-shadow:inherit:focus h:10px@sm\">item 51</div>\n<div class=\"bg:violet-30 min-w:8px:hover top:1px:hover@md border:2px|solid|gray-5 border-color:orange-70@sm\">item 52</div>\n<div class=\"p:13px box-shadow:translate(30px)@dark left:13px@sm h:26px font:32px transform:inherit text-decoration:none w:103px min-w:16px@sm font:15px w:76px\">item 53</div>\n<div class=\"font:41px:focus p:1px w:103px transform:0|1px|2px|black/.2 bg:cyan-90@md transform:translate(40px)@lg box-shadow:translate(37px)@md\">item 54</div>\n<div class=\"px:26px:focus opacity:.8 box-shadow:0|1px|2px|black/.2:hover h:32px@lg bg:blue-95 font-family:0|1px|2px|black/.2@sm inset:12px outline-color:red-50:hover\">item 55</div>\n<div class=\"gap:29px h:38px leading:1.7 font-family:0|1px|2px|black/.2@dark h:44px p:33px@dark border:3px|solid|gray-80 flex-wrap bg:blue-40 border:3px|solid|gray-20\">item 56</div>\n<div class=\"m:7px gap:0.75rem box-shadow:0|1px|2px|black/.2:focus box-shadow:translate(21px):hover benchmark-root bg:gray-70:active box-shadow:inherit:hover bg:blue-60:hover@md gap:21px:focus fg:orange-50\">item 57</div>\n<div class=\"w:143px w:34px min-w:46px:hover@md p:41px:hover@md bg:slate-10 left:30px@md w:48px py:36px mb:41px@dark\">item 58</div>\n<div class=\"r:13px h:50px letter-spacing:35px@lg lh:39px:active fg:amber-40@sm mb:46px@lg min-w:19px@lg bg:cyan-70 text:right border-color:violet-40:focus border:3px|solid|gray-70\">item 59</div>\n</body></html>\n"
+  },
+  {
+    "fn": "html",
+    "source": "benchmarks/large-2000/src/page-2.html",
+    "content": "<!doctype html><html><body>\n<div class=\"fg:slate-50 min-w:23px:active outline-color:blue-10:active w:44px min-w:17px:hover@md h:64px r:7px\">item 0</div>\n<div class=\"p:3px@md h:21px border:3px|solid|gray-5 box-shadow:0|1px|2px|black/.2:hover letter-spacing:38px:hover@md outline-color:blue-20 p:0.75rem\">item 1</div>\n<div class=\"h:60px z:26px:focus outline-color:violet-20@md bg:blue-80\">item 2</div>\n<div class=\"w:69px w:124px outline-color:cyan-10:hover transform:translate(26px):hover@md border:2px|solid|gray-5 mx:auto r:3px@dark\">item 3</div>\n<div class=\"w:72px fg:orange-20@sm outline-color:red-50:hover@md w:119px bg:gray-40:active inset:31px@md font:47px:focus left:0px:focus lh:8px:active border:1px|solid|gray-40 fg:pink-30@md\">item 4</div>\n<div class=\"py:10px:hover fg:pink-80:hover@md left:11px:hover@md outline-color:orange-90@md font-family:inherit@dark w:119px border:2px|solid|gray-90 mb:27px:hover@md p:25px:hover@md border:2px|solid|gray-90\">item 5</div>\n<div class=\"w:81px w:43px h:45px@sm r:44px:focus box-shadow:translate(25px)@sm h:49px bg:white/.9 outline-color:gray-70:hover@md r:1px lh:44px@md\">item 6</div>\n<div class=\"px:18px@dark min-w:10px:active w:83px p:13px:active r:2px\">item 7</div>\n<div class=\"w:11px:hover border-color:gray-40:hover@md transform:translate(5px) w:111px letter-spacing:13px@lg bg:pink-80:hover\">item 8</div>\n<div class=\"fg:orange-70:hover fg:amber-60:hover border-color:amber-50:hover font-family:inherit:hover fg:green-70 min-w:38px:active py:2rem bg:pink-20@md w:134px py:44px:active\">item 9</div>\n<div class=\"font:47px:hover bg:red-80@dark max-w:1180px bg:amber-30@dark w:116px fg:blue-20:focus w:127px\">item 10</div>\n<div class=\"gap:1.5rem font:32px:active font:10px@sm fg:orange-60@md bt:1px|solid|gray-20 outline-color:amber-20 border-color:pink-30:hover@md fg:cyan-50:hover@md letter-spacing:41px:hover@md mb:37px@dark\">item 11</div>\n<div class=\"outline-color:slate-30:hover z:39px@lg py:24px@sm opacity:.8 m:1px transform:inherit@dark grid-cols:43px:hover@md opacity:.5 transform:inherit w:101px\">item 12</div>\n<div class=\"p:47px@lg grid-cols:6 w:101px px:1.25rem fg:orange-10@sm top:34px:focus gap:1.75rem transform:translate(46px)@md m:25px:hover@md\">item 13</div>\n<div class=\"w:88px fg:white p:24px@md bg:blue-95 px:1.25rem gap:18px@md gap:3px:active letter-spacing:43px@sm fg:red-90@sm p:11px w:149px\">item 14</div>\n<div class=\"fg:violet-80@dark text:left bg:orange-90@dark fg:gray-5 max-w:40px:focus\">item 15</div>\n<div class=\"mt:22px:focus z:45px:hover@md border:3px|solid|gray-40 top:5px@md w:35px@lg w:35px:hover@md grid-cols:280px|1fr r:1px:active fg:gray-20\">item 16</div>\n<div class=\"fg:blue-70 px:1.5rem lh:30px:hover@md w:69px m:6px px:41px@sm lh:25px:focus gap:1.5rem w:149px\">item 17</div>\n<div class=\"py:2px:hover@md min-w:38px:hover fg:violet-80:hover p:13px r:9px border-color:amber-10@lg fg:orange-50@lg sticky\">item 18</div>\n<div class=\"outline-color:blue-30:active py:23px:hover outline-color:cyan-50:hover h:39px border:2px|solid|gray-30 min-h:100vh gap:43px@md\">item 19</div>\n<div class=\"fg:red-70@md items-center fg:slate-80 w:4px:focus box-shadow:0|1px|2px|black/.2 border:3px|solid|gray-40 w:40px bt:1px|solid|gray-20 box-shadow:translate(41px)\">item 20</div>\n<div class=\"w:98px outline-color:violet-50:active w:47px:active border:0 left:12px@md w:52px h:25px font-family:inherit:hover\">item 21</div>\n<div class=\"w:6px@md mt:45px:active border-color:slate-70:focus box-shadow:inherit:hover@md w:58px fg:green-80@lg transform:0|1px|2px|black/.2@md px:29px@dark transform:translate(38px)\">item 22</div>\n<div class=\"r:7px box-shadow:0|1px|2px|black/.2:active bg:cyan-70:hover letter-spacing:34px@dark w:148px fg:green-70 outline-color:cyan-20:focus font:44px opacity:.8\">item 23</div>\n<div class=\"h:52px letter-spacing:34px@dark w:49px w:129px outline-color:red-40:focus mb:2px:active fg:slate-90 fg:gray-70 r:10px w:80px\">item 24</div>\n<div class=\"letter-spacing:25px:hover fg:slate-80 fg:slate-70 uppercase py:8px@lg fg:pink-20@lg\">item 25</div>\n<div class=\"p:4px:active r:10px h:10px:active box-shadow:inherit:focus px:29px grid-cols:14px@sm\">item 26</div>\n<div class=\"w:99px m:0|0|1rem bg:violet-40:hover@md inline-flex opacity:.5 lh:8px:active p:33px:hover@md w:118px border-color:gray-10@md fg:gray-60@sm font-family:translate(24px)@md\">item 27</div>\n<div class=\"r:5px border-color:blue-40@dark r:11px font-family:translate(37px):hover w:59px w:39px\">item 28</div>\n<div class=\"h:38px max-w:46px@dark p:9px font:40px:hover@md top:2px:active border:3px|solid|gray-50 font:27px@sm z:18px:focus px:20px:focus\">item 29</div>\n<div class=\"lh:29px@lg font:12px@lg max-w:1120px box-shadow:inherit@md fg:green-10:hover z:39px left:6px:hover mt:43px:active fg:red-20:active font-family:inherit@dark\">item 30</div>\n<div class=\"font:31px@sm py:0.75rem w:108px border-color:amber-40@dark bg:pink-20@lg outline-color:red-10:focus font-family:inherit@sm\">item 31</div>\n<div class=\"mt:1.25rem min-w:1px:hover w:39px font-family:inherit@md transform:inherit:active box-shadow:translate(42px) m:4px w:150px r:10px w:106px\">item 32</div>\n<div class=\"bg:gray-50:focus w:132px opacity:.8 opacity:.7 border:1px|solid|gray-30\">item 33</div>\n<div class=\"font:13px:hover@md h:51px outline-color:red-40@sm bg:blue-40 bb:1px|solid|gray-20 w:130px fg:orange-80@md p:11px border-color:pink-20@sm\">item 34</div>\n<div class=\"w:28px:hover m:0|0|0.5rem justify-between border-color:violet-70@md border-color:blue-20:hover h:41px inset:2px h:64px outline-color:green-90@sm r:6px\">item 35</div>\n<div class=\"bg:amber-30:focus py:35px@lg gap:23px@lg w:41px\">item 36</div>\n<div class=\"w:44px h:44px opacity:.7 lh:2px:hover w:33px h:36px@dark m:1px\">item 37</div>\n<div class=\"border:3px|solid|gray-90 transform:0|1px|2px|black/.2:active transform:translate(16px):focus px:46px\">item 38</div>\n<div class=\"top:35px@dark m:8px w:76px r:12px:hover@md border:3px|solid|gray-80 m:0|0|0.5rem r:0px py:7px max-w:4px@sm bg:amber-90@sm bg:amber-30:active\">item 39</div>\n<div class=\"grid-cols:34px@sm w:44px grid-cols:12px@sm h:49px grid-cols:4 letter-spacing:38px@lg border:1px|solid|gray-70 outline-color:orange-40\">item 40</div>\n<div class=\"font:heavy max-w:6px@dark p:22px:active w:18px:active top:27px:hover@md h:26px:active outline-color:slate-80 fg:cyan-10:active outline-color:slate-20\">item 41</div>\n<div class=\"bg:slate-20@sm border:1px|solid|gray-5 border:2px|solid|gray-40 bg:violet-10@md min-w:47px:focus grid-cols:28px w:82px w:100px h:29px h:43px\">item 42</div>\n<div class=\"outline-color:cyan-10 outline-color:red-60@sm bg:gray-80@sm w:68px w:99px font:heavy h:53px m:26px:hover@md min-w:28px:hover font-family:inherit:focus\">item 43</div>\n<div class=\"r:36px@dark h:62px inline-flex border:3px|solid|gray-60\">item 44</div>\n<div class=\"top:72px w:113px bg:amber-70@md border:2px|solid|gray-10 p:37px border-color:green-60@lg font:12px w:78px fg:gray-20\">item 45</div>\n<div class=\"mb:15px outline-color:amber-40:hover w:54px r:10px\">item 46</div>\n<div class=\"lh:37px@sm box-shadow:translate(26px)@dark bg:amber-50 py:16px px:0.5rem w:37px transform:inherit@lg\">item 47</div>\n<div class=\"w:139px p:3px fg:gray-90 left:36px:focus p:2px transform:inherit@md r:13px overflow:auto w:139px w:22px:hover@md bg:gray-90:hover@md\">item 48</div>\n<div class=\"border-color:pink-70@sm w:47px w:103px transform:0|1px|2px|black/.2\">item 49</div>\n<div class=\"gap:17px@lg bg:green-60:focus transform:inherit:hover@md left:29px:hover z:33px h:18px\">item 50</div>\n<div class=\"gap:33px:hover@md py:17px@sm w:129px letter-spacing:40px:hover@md outline-color:violet-50@md top:46px:hover@md p:23px:focus\">item 51</div>\n<div class=\"left:19px:hover mt:0.5rem box-shadow:0|1px|2px|black/.2@sm lh:47px@sm py:31px@dark\">item 52</div>\n<div class=\"font:heavy min-w:45px:hover@md fg:pink-80@sm r:19px@dark m:0|0|0.5rem bg:blue-80\">item 53</div>\n<div class=\"gap:30px@lg px:35px@sm bg:amber-80:active border-color:slate-20:hover@md border-color:pink-50@md border:1px|solid|gray-20 inset:24px:hover@md border:1px|solid|gray-10 w:104px px:16px@dark\">item 54</div>\n<div class=\"h:47px w:107px transform:0|1px|2px|black/.2@dark border:2px|solid|gray-70 m:0|0|0.5rem w:87px transform:translate(44px)@md border:1px|solid|blue-20 inset:29px@dark\">item 55</div>\n<div class=\"w:102px fg:white font:45px:hover gap:0.75rem fg:blue-60 grid-cols:4px@md\">item 56</div>\n<div class=\"fg:pink-10@dark fg:gray-10 fg:gray-20 w:128px box-shadow:0|1px|2px|black/.2:focus top:10px@dark letter-spacing:10px:hover font:37px:hover font:13px py:30px:focus letter-spacing:20px:focus\">item 57</div>\n<div class=\"top:25px outline-color:green-60:focus r:3px m:0px border:2px|solid|gray-70 bg:orange-90:hover py:46px@lg w:25px:hover@md w:116px grid-cols:29px:focus bg:blue-5\">item 58</div>\n<div class=\"border-color:gray-50@md fg:white outline-color:amber-40@dark text:left w:60px h:49px bg:violet-70@lg w:6px@dark border:2px|solid|gray-20\">item 59</div>\n</body></html>\n"
+  },
+  {
+    "fn": "html",
+    "source": "benchmarks/large-2000/src/page-3.html",
+    "content": "<!doctype html><html><body>\n<div class=\"p:4px w:102px r:42px@dark max-w:720px h:59px border:1px|solid|gray-5 bg:gray-20@dark\">item 0</div>\n<div class=\"border-color:slate-30:focus fg:slate-40@dark min-w:23px@sm w:107px grid-cols:18px:focus leading:1.7 font:13px outline-color:pink-10@lg mb:43px:active transform:inherit:focus py:39px@md\">item 1</div>\n<div class=\"m:6px h:57px gap:31px@md box-shadow:translate(12px):hover@md p:1.25rem w:109px w:98px bg:blue-50@lg\">item 2</div>\n<div class=\"letter-spacing:7px:focus bg:cyan-50:hover w:102px w:144px\">item 3</div>\n<div class=\"border-color:pink-60:hover border-color:green-30 border:1px|solid|gray-20 box-shadow:0|1px|2px|black/.2:hover@md inset:9px@sm r:18px:hover w:43px inset:11px@sm fg:gray-10 w:122px\">item 4</div>\n<div class=\"gap:19px fg:gray-20 letter-spacing:28px:hover@md inset:10px:focus w:139px fg:blue-60\">item 5</div>\n<div class=\"border-color:pink-80@lg left:44px@sm py:27px:active w:142px fg:slate-60 font:32px\">item 6</div>\n<div class=\"p:1px h:32px bg:red-40@lg grid-cols:13px@lg font:20px@md bg:gray-5 grid-cols:8px mt:36px@dark\">item 7</div>\n<div class=\"bg:blue-95 fg:gray-50 fg:blue-70 font-family:translate(1px):focus bg:blue-80 gap:45px:hover@md bg:blue-80 text-center gap:1.75rem z:44px:active border-color:gray-30\">item 8</div>\n<div class=\"w:72px py:10px@dark w:54px leading:1.05 font:37px:hover@md\">item 9</div>\n<div class=\"top:34px:hover@md font-family:translate(32px):hover top:47px@lg display:block@lg w:97px gap:41px:active transform:inherit w:143px\">item 10</div>\n<div class=\"border:2px|solid|gray-20 box-shadow:translate(35px)@lg leading:1.65 outline-color:cyan-60:hover\">item 11</div>\n<div class=\"display:block@lg box-shadow:translate(4px)@lg box-shadow:translate(3px)@dark grid-cols:8px:focus border-color:orange-20@lg gap:2px@lg w:118px box-shadow:inherit:hover@md px:14px:hover border:1px|solid|gray-90\">item 12</div>\n<div class=\"px:1px:hover w:106px inline-flex h:14px:hover@md w:90px fg:slate-50 m:0|0|0.5rem top:16px@lg\">item 13</div>\n<div class=\"py:16px min-w:26px:active h:22px bg:green-60:hover@md bg:blue-60 max-w:46px@sm px:1.25rem\">item 14</div>\n<div class=\"fg:gray-60:hover@md r:0px border:3px|solid|gray-80 letter-spacing:19px@lg font:43px:hover@md\">item 15</div>\n<div class=\"h:33px w:23px:focus border:2px|solid|gray-60 w:86px mb:7px:focus w:48px z:8px:hover@md font:25px w:131px w:79px fg:green-70@sm\">item 16</div>\n<div class=\"max-w:43px:focus left:14px w:63px w:102px transform:0|1px|2px|black/.2:focus justify-center w:134px\">item 17</div>\n<div class=\"outline-color:violet-60@dark box-shadow:translate(11px) opacity:.9 w:127px px:1.5rem letter-spacing:45px\">item 18</div>\n<div class=\"inset:23px:hover@md fg:gray-10 h:61px border-color:green-80:focus outline-color:cyan-80 letter-spacing:11px@dark w:119px z:0px:hover bg:slate-90\">item 19</div>\n<div class=\"r:3px items-center h:20px p:2px h:29px font-family:0|1px|2px|black/.2@md left:9px:hover\">item 20</div>\n<div class=\"r:3px w:149px font:6px@dark w:42px@sm px:2px@dark fg:violet-80:focus fg:cyan-40@lg fg:white font:25px font-family:inherit:hover lh:2px:focus\">item 21</div>\n<div class=\"letter-spacing:3px left:32px@dark fg:gray-40 border-color:green-70@md m:0|0|1rem lh:42px@dark\">item 22</div>\n<div class=\"transform:0|1px|2px|black/.2@sm r:36px@sm leading:1.65 max-w:34px fg:gray-90 w:139px mt:34px@sm min-w:5px@md h:0px@lg left:15px@md\">item 23</div>\n<div class=\"font:43px@sm h:9px:active outline-color:amber-60@sm border:2px|solid|gray-70 r:5px:hover w:58px p:13px@lg\">item 24</div>\n<div class=\"h:30px px:27px:focus text:right top:39px:hover@md w:65px px:1rem box-shadow:0|1px|2px|black/.2:hover@md font-family:translate(14px) top:19px:active outline-color:amber-20\">item 25</div>\n<div class=\"h:52px w:43px:hover@md grid-cols:6 border:1px|solid|gray-20 border-color:violet-90:hover@md w:125px fg:green-60:focus\">item 26</div>\n<div class=\"border:1px|solid|gray-80 w:67px fg:green-70@dark outline-color:cyan-60@sm w:28px@sm letter-spacing:32px:hover font-family:0|1px|2px|black/.2@dark h:42px w:33px\">item 27</div>\n<div class=\"w:84px font:31px:hover@md outline-color:cyan-60@dark mt:20px@md h:53px w:129px fg:white mt:44px:active w:147px box-shadow:translate(4px):focus fg:gray-20\">item 28</div>\n<div class=\"border-color:cyan-70:focus fg:amber-60 bg:white lh:25px@lg m:6px\">item 29</div>\n<div class=\"r:7px outline-color:amber-60:focus r:999px w:139px\">item 30</div>\n<div class=\"p:20px:active w:84px outline-color:slate-90@lg grid-cols:29px:active r:10px gap:45px@md p:10px:hover@md border-color:red-90@sm\">item 31</div>\n<div class=\"r:999px h:41px m:7px:active h:42px:hover bg:red-50:hover border:3px|solid|gray-40 transform:translate(5px):hover\">item 32</div>\n<div class=\"w:72px w:130px min-w:45px@dark h:2px@lg px:16px:focus\">item 33</div>\n<div class=\"outline-color:green-10@sm r:13px h:20px lh:20px:focus letter-spacing:8px:active m:25px:hover gap:0.5rem\">item 34</div>\n<div class=\"r:14px p:1rem w:74px font:8px@sm bg:green-10 min-w:24px@md outline-color:blue-40@md outline-color:gray-30:hover@md z:0px border-color:orange-20@lg\">item 35</div>\n<div class=\"h:38px font-family:0|1px|2px|black/.2@dark border:1px|solid|gray-80 inset:15px:focus fg:slate-80@sm w:139px w:136px mt:34px:hover@md bg:amber-50@md\">item 36</div>\n<div class=\"h:65px letter-spacing:16px@md leading:1.1 w:106px min-w:27px grid-cols:22px@md border:2px|solid|gray-70 p:12px@sm mb:10px:hover@md w:15px@sm\">item 37</div>\n<div class=\"inset:38px w:123px border-color:cyan-50:focus w:104px m:0 inline-flex h:35px outline-color:amber-90:focus\">item 38</div>\n<div class=\"p:0.75rem font-family:0|1px|2px|black/.2@dark h:48px px:0px@dark grid-cols:44px@sm bg:cyan-80 transform:inherit@sm w:37px border:3px|solid|gray-70\">item 39</div>\n<div class=\"mt:35px outline-color:pink-40:active bg:red-90@dark w:13px@sm\">item 40</div>\n<div class=\"h:55px min-w:23px:hover@md w:120px w:115px border:1px|solid|gray-50 w:24px@lg\">item 41</div>\n<div class=\"max-w:22px@sm transform:inherit fg:violet-30:hover bb:1px|solid|gray-20 top:46px@dark h:45px fg:amber-10\">item 42</div>\n<div class=\"font-family:inherit:active left:42px@sm top:72px border-color:pink-10@lg fg:gray-30@dark w:131px\">item 43</div>\n<div class=\"w:55px transform:0|1px|2px|black/.2@sm border:1px|solid|gray-20 left:37px@md fg:slate-80 min-w:14px:focus bb:1px|solid|gray-20 h:23px\">item 44</div>\n<div class=\"py:37px@sm z:46px:active min-w:22px:focus r:999px m:0px bg:pink-40@dark border-color:green-10:hover@md box-shadow:translate(26px)@dark p:8px font-family:translate(6px)@dark\">item 45</div>\n<div class=\"box-shadow:inherit@lg h:54px max-w:6px@lg grid-cols:42px:focus border-color:pink-20 w:132px min-w:46px:focus\">item 46</div>\n<div class=\"box-shadow:inherit:hover@md gap:43px:active box-shadow:inherit@sm border:1px|solid|blue-20 p:7px border-color:blue-10:focus transform:inherit:active\">item 47</div>\n<div class=\"h:64px left:20px@sm w:22px:hover fg:cyan-50@sm m:1px w:129px fg:slate-50 w:41px w:45px w:101px\">item 48</div>\n<div class=\"transform:translate(41px):focus transform:inherit@lg fg:amber-80@sm w:59px h:25px r:29px:hover@md border:3px|solid|gray-70 r:36px@sm\">item 49</div>\n<div class=\"p:3px lh:15px@dark bg:green-10@lg fg:slate-90:hover@md r:2px w:103px m:19px@sm m:0px outline-color:pink-30\">item 50</div>\n<div class=\"lh:7px:focus letter-spacing:39px:focus m:6px border-color:orange-40@dark outline-color:orange-80:hover transform:0|1px|2px|black/.2@sm w:104px uppercase font-family:0|1px|2px|black/.2@dark\">item 51</div>\n<div class=\"box-shadow:inherit:focus m:38px@sm p:7px h:41px w:85px r:2px outline-color:amber-30:active bg:amber-50@lg top:37px:hover\">item 52</div>\n<div class=\"opacity:.7 bg:blue-80 leading:1.6 box-shadow:translate(6px) font-family:translate(19px)@lg grid-cols:3 m:0|0|1rem\">item 53</div>\n<div class=\"p:14px w:73px text:left px:26px:hover border-color:cyan-80@sm min-w:0\">item 54</div>\n<div class=\"transform:translate(47px)@md border:3px|solid|gray-50 fg:orange-60:hover border-color:green-20@md inset:20px:active grid-cols:30px@md p:1.5rem mt:27px@md border-color:gray-20:hover@md left:31px:hover@md\">item 55</div>\n<div class=\"r:0px leading:1.1 max-w:12px@dark bg:violet-50@dark w:18px:hover opacity:.6 r:39px@md h:59px\">item 56</div>\n<div class=\"transform:inherit:active border:3px|solid|gray-80 outline-color:slate-30@sm tracking:-.02em leading:1.65 letter-spacing:9px:focus grid-cols:26px:active mb:47px@dark\">item 57</div>\n<div class=\"h:25px h:28px m:1px fg:cyan-40:hover w:130px bg:green-50:focus w:113px min-w:47px@md outline-color:pink-10@md border:3px|solid|gray-60\">item 58</div>\n<div class=\"transform:0|1px|2px|black/.2@sm border-color:pink-80:focus letter-spacing:34px px:21px:active bg:white border:3px|solid|gray-70\">item 59</div>\n</body></html>\n"
+  },
+  {
+    "fn": "html",
+    "source": "benchmarks/large-2000/src/page-4.html",
+    "content": "<!doctype html><html><body>\n<div class=\"opacity:.9 w:75px min-w:11px:hover@md border-color:amber-90@lg\">item 0</div>\n<div class=\"h:27px py:21px@lg outline-color:amber-70:hover@md w:102px\">item 1</div>\n<div class=\"border:1px|solid|gray-70 border:1px|solid|blue-20 grid-cols:30px@lg h:31px bt:1px|solid|gray-20 outline-color:blue-10:hover@md w:85px\">item 2</div>\n<div class=\"h:37px:active bg:slate-40:hover gap:0.5rem r:9px@dark h:51px font:32px\">item 3</div>\n<div class=\"fg:cyan-20:active w:135px w:60px border-color:green-90@sm border-color:green-20@sm p:6px\">item 4</div>\n<div class=\"border:3px|solid|gray-30 font-family:inherit@md p:12px outline-color:slate-70@md r:18px@lg\">item 5</div>\n<div class=\"w:93px w:52px max-w:1180px p:23px:active border-color:gray-10@md z:15px:focus w:117px w:66px\">item 6</div>\n<div class=\"w:100px m:1px fg:gray-30 h:65px lh:22px:focus font:13px w:110px border-color:orange-10\">item 7</div>\n<div class=\"m:29px:hover@md border-color:blue-90:hover outline-color:cyan-10:focus border-color:green-30:active font:22px r:15px letter-spacing:47px:active fg:slate-90\">item 8</div>\n<div class=\"w:7px:hover@md letter-spacing:2px@lg top:33px:hover gap:24px:hover transform:0|1px|2px|black/.2:focus\">item 9</div>\n<div class=\"max-w:15px:hover w:102px r:6px outline-color:violet-30@lg\">item 10</div>\n<div class=\"px:0.5rem fg:blue-30:hover@md border-color:violet-90@md py:40px m:0px r:23px@sm r:10px py:20px:hover r:45px:focus bg:blue-60\">item 11</div>\n<div class=\"bg:blue-80@dark border-color:blue-40@md p:0px p:11px letter-spacing:15px@md font-family:0|1px|2px|black/.2:hover mt:6px:hover@md\">item 12</div>\n<div class=\"w:97px bg:red-70:active left:4px:focus r:0px font:34px fg:blue-60 h:31px border-color:slate-70:hover\">item 13</div>\n<div class=\"border:3px|solid|gray-40 w:107px w:52px box-shadow:translate(45px)@md w:86px w:44px\">item 14</div>\n<div class=\"h:22px w:43px bg:green-10 outline-color:green-60@dark left:28px@dark\">item 15</div>\n<div class=\"z:1 overflow:auto w:36px border:2px|solid|gray-30 w:128px\">item 16</div>\n<div class=\"r:3px w:123px font:heavy fg:green-30@sm outline-color:cyan-50\">item 17</div>\n<div class=\"w:70px w:60px fg:orange-60@sm mt:1.25rem\">item 18</div>\n<div class=\"r:29px@lg w:81px m:0px inset:10px:hover mt:0.5rem\">item 19</div>\n<div class=\"outline-color:green-70@dark font-family:0|1px|2px|black/.2:focus font:10px@md border-color:gray-60@sm font:bold transform:translate(23px) box-shadow:inherit@md fg:orange-10:focus transform:inherit@sm fg:gray-40:focus bg:green-40:hover@md\">item 20</div>\n<div class=\"w:95px leading:1.6 border-collapse:collapse border-color:blue-50@dark w:102px border:2px|solid|gray-50 fg:slate-60@lg bg:gray-5:hover font-family:0|1px|2px|black/.2@dark\">item 21</div>\n<div class=\"w:56px bg:white bg:slate-95 font:19px w:73px w:57px border-color:amber-10:active\">item 22</div>\n<div class=\"w:136px box-shadow:inherit:focus fg:blue-60 font:bold font:bold r:5px font-family:0|1px|2px|black/.2 w:84px top:38px@md w:102px h:57px\">item 23</div>\n<div class=\"font-family:inherit:focus fg:white px:1rem font:19px tracking:-.02em p:24px:hover@md border:2px|solid|gray-70\">item 24</div>\n<div class=\"w:94px w:133px fg:red-40:hover@md w:75px w:99px fg:blue-70 border-color:cyan-20@sm\">item 25</div>\n<div class=\"h:8px@dark transform:translate(41px):hover@md top:40px@sm mt:40px w:41px h:38px outline-color:red-30:hover@md m:6px@lg w:121px\">item 26</div>\n<div class=\"left:7px@md font:38px@md grid-cols:10px@lg font:19px gap:20px:active font-family:0|1px|2px|black/.2@sm w:75px\">item 27</div>\n<div class=\"p:41px@dark outline-color:amber-60 gap:31px@md h:33px grid-cols:1px@dark z:3px:active font-family:inherit:hover w:121px mt:0.75rem border:3px|solid|gray-90\">item 28</div>\n<div class=\"max-w:1180px fg:gray-60 p:3px fg:gray-50 max-w:45px@dark\">item 29</div>\n<div class=\"opacity:.6 top:31px@lg w:134px gap:1rem gap:1.5rem w:39px@lg gap:0.5rem bg:amber-30:hover h:51px z:7px:hover h:39px\">item 30</div>\n<div class=\"fg:slate-80 outline-color:pink-90@md text-decoration:none gap:41px bg:green-10@lg w:119px h:62px outline-color:pink-90:focus border-color:gray-20@dark m:47px@dark border:3px|solid|gray-70\">item 31</div>\n<div class=\"font-family:inherit@md border-color:green-90:hover p:2px font-family:0|1px|2px|black/.2:active font-family:inherit@md\">item 32</div>\n<div class=\"gap:47px@dark tracking:-.02em m:0px z:23px:hover@md inset:20px px:1rem grid-cols:6\">item 33</div>\n<div class=\"p:44px:hover@md w:12px:focus bg:blue-50@md w:54px outline-color:pink-80@dark grid-cols:12px@dark mt:0.75rem w:112px\">item 34</div>\n<div class=\"grid-cols:15px mt:27px@dark w:32px m:2px font:19px\">item 35</div>\n<div class=\"mb:6px:hover@md fg:gray-60 w:44px:hover@md p:13px font:17px p:11px@lg\">item 36</div>\n<div class=\"fg:cyan-60@lg inset:30px:hover top:40px:hover@md font-family:translate(24px):hover h:18px grid-cols:27px:focus box-shadow:0|1px|2px|black/.2:hover fg:pink-20 border:3px|solid|gray-30 opacity:.6\">item 37</div>\n<div class=\"mt:43px:focus box-shadow:inherit:active w:121px font:14px bg:cyan-40:focus letter-spacing:26px\">item 38</div>\n<div class=\"r:3px grid-cols:6 h:16px:hover@md font-family:translate(44px)@dark grid transform:0|1px|2px|black/.2@dark\">item 39</div>\n<div class=\"m:46px min-w:19px@md transform:0|1px|2px|black/.2:active border-color:amber-70@sm w:66px r:42px:hover font-family:0|1px|2px|black/.2@sm\">item 40</div>\n<div class=\"bg:green-70@lg fg:blue-30:active outline-color:red-30@lg h:50px left:23px@sm bb:1px|solid|gray-20 mb:36px:hover@md\">item 41</div>\n<div class=\"w:32px border-color:slate-40:focus h:59px bg:cyan-40 border-color:blue-90:hover@md outline-color:blue-20@dark w:107px border:1px|solid|gray-50 grid-cols:6px:focus left:18px:hover@md\">item 42</div>\n<div class=\"border-color:cyan-60:hover fg:gray-70@md top:36px:hover@md border:1px|solid|gray-80\">item 43</div>\n<div class=\"mb:0px@dark fg:cyan-80:hover@md py:31px:hover@md px:1.5rem font:6px mt:4px@dark\">item 44</div>\n<div class=\"outline-color:pink-20@md px:1.5rem max-w:42px:focus grid-cols:17px@sm border:1px|solid|gray-5 display:none mb:27px@dark\">item 45</div>\n<div class=\"outline-color:red-90@sm w:84px py:42px@lg w:34px\">item 46</div>\n<div class=\"h:9px:active r:37px:hover w:104px w:78px px:44px@lg w:109px border:1px|solid|gray-50 p:12px\">item 47</div>\n<div class=\"m:0 font:18px p:43px@sm bg:violet-50@dark box-shadow:translate(26px) max-w:720px p:3px h:42px\">item 48</div>\n<div class=\"grid border:3px|solid|gray-80 bg:blue-80 outline-color:slate-60:hover lh:36px:hover\">item 49</div>\n<div class=\"r:1px@lg fg:slate-90 mb:33px p:34px@sm r:32px w:41px transform:0|1px|2px|black/.2:focus mb:26px border:2px|solid|gray-40 flex\">item 50</div>\n<div class=\"transform:inherit:hover@md font-family:translate(24px):focus font-family:translate(30px)@sm border-color:red-80:hover w:145px fg:violet-60 font:17px font-family:inherit:hover@md h:59px w:136px m:21px@dark\">item 51</div>\n<div class=\"transform:inherit letter-spacing:35px box-shadow:0|1px|2px|black/.2@dark letter-spacing:27px@lg mb:17px@sm r:2px fg:gray-50@sm inset:33px@md text:left m:15px\">item 52</div>\n<div class=\"m:7px border-color:cyan-90@lg p:38px@sm p:5px\">item 53</div>\n<div class=\"border:2px|solid|gray-90 fg:gray-40@sm outline-color:cyan-70:focus box-shadow:translate(13px):hover bg:slate-70:hover@md gap:0.5rem px:45px@lg h:34px\">item 54</div>\n<div class=\"font:19px border:1px|solid|gray-10 r:7px w:99px h:34px w:142px grid-cols:280px|1fr w:127px grid-cols:3 p:42px@sm\">item 55</div>\n<div class=\"border-color:pink-50 items-center fg:cyan-90@md bg:cyan-70@dark border:3px|solid|gray-10 outline-color:green-60@lg border-color:green-70@sm\">item 56</div>\n<div class=\"block px:26px@lg w:35px@lg benchmark-root min-w:46px:hover bg:amber-70:focus outline-color:blue-90@md fg:orange-60@dark py:21px@lg\">item 57</div>\n<div class=\"outline-color:slate-40:hover@md fg:gray-50 top:8px border-color:amber-10:hover border:2px|solid|gray-5 fg:orange-10:hover\">item 58</div>\n<div class=\"font-family:0|1px|2px|black/.2 font:12px gap:26px w:55px w:145px m:1px h:28px w:121px\">item 59</div>\n</body></html>\n"
+  },
+  {
+    "fn": "html",
+    "source": "benchmarks/large-2000/src/page-5.html",
+    "content": "<!doctype html><html><body>\n<div class=\"bg:violet-30@sm font-family:translate(26px)@lg flex-wrap w:148px r:17px@sm w:95px w:75px\">item 0</div>\n<div class=\"r:42px@sm px:2px:hover w:64px bg:gray-5 font:15px w:55px gap:18px transform:0|1px|2px|black/.2@sm outline-color:cyan-40:hover w:125px\">item 1</div>\n<div class=\"inset:19px@lg font-family:inherit@md h:32px box-shadow:0|1px|2px|black/.2@md p:1px p:42px:active transform:0|1px|2px|black/.2 bg:gray-60:active bg:white letter-spacing:39px:hover gap:2px\">item 2</div>\n<div class=\"m:3px gap:41px@md px:0.75rem bg:orange-10:hover@md w:139px fg:gray-90:active w:74px letter-spacing:6px:hover\">item 3</div>\n<div class=\"w:22px:hover@md h:54px left:45px:hover@md h:62px\">item 4</div>\n<div class=\"inline-flex fg:blue-50@sm w:135px fg:red-60:hover@md w:53px\">item 5</div>\n<div class=\"font:17px border:3px|solid|gray-10 bg:blue-80 py:0.25rem fg:blue-50 left:29px:hover mt:29px border-color:slate-70:focus w:109px\">item 6</div>\n<div class=\"z:30px@lg w:99px left:21px:hover min-w:16px:hover w:43px:focus w:142px w:94px\">item 7</div>\n<div class=\"fg:gray-40 fg:cyan-20@lg h:46px:active h:26px gap:43px:active font:48px\">item 8</div>\n<div class=\"grid-cols:220px|1fr bg:gray-5:hover border-color:amber-40 border:3px|solid|gray-90 bt:1px|solid|gray-20 w:116px box-shadow:inherit:focus border:1px|solid|gray-70\">item 9</div>\n<div class=\"top:45px w:70px p:1rem min-w:23px top:72px bg:cyan-30:focus p:0.75rem w:111px\">item 10</div>\n<div class=\"flex w:90px font:38px:focus bg:cyan-90 r:9px:focus font:17px:focus font-family:translate(30px):active w:146px w:55px r:0px bg:pink-40:hover@md\">item 11</div>\n<div class=\"border:3px|solid|gray-40 outline-color:cyan-20@sm letter-spacing:13px@sm transform:inherit:hover\">item 12</div>\n<div class=\"w:49px r:17px:active border-color:orange-80:hover@md mt:11px:hover@md\">item 13</div>\n<div class=\"box-shadow:0|1px|2px|black/.2:focus letter-spacing:17px@lg grid-cols:3px:active w:123px w:105px min-w:29px@lg\">item 14</div>\n<div class=\"p:34px@lg p:42px:focus uppercase top:72px\">item 15</div>\n<div class=\"lh:24px:hover@md fg:white letter-spacing:.08em left:3px@sm\">item 16</div>\n<div class=\"h:58px fg:pink-90@md w:106px flex w:53px text-center h:37px inset:8px@dark font:bold\">item 17</div>\n<div class=\"max-w:16px top:4px@sm border:2px|solid|gray-70 r:26px m:26px@sm w:124px border-color:green-50:active letter-spacing:44px@lg outline-color:gray-10:focus\">item 18</div>\n<div class=\"h:27px outline-color:orange-90:focus m:7px max-w:28px:hover@md px:37px:focus z:16px@sm r:6px bg:pink-60@sm r:46px@md\">item 19</div>\n<div class=\"font:14px lh:42px@md fg:green-70@lg lh:4px:focus r:18px:hover@md z:8px:hover@md\">item 20</div>\n<div class=\"border:3px|solid|gray-80 p:8px z:2px@dark mt:30px w:66px outline-color:slate-20:hover inset:15px@dark transform:inherit:hover@md fg:orange-70@sm r:36px:hover\">item 21</div>\n<div class=\"border-color:amber-90:hover@md r:14px:hover@md h:23px w:134px\">item 22</div>\n<div class=\"w:108px border-color:violet-90:hover@md p:1.25rem mt:22px@md w:113px box-shadow:0|1px|2px|black/.2@md border:1px|solid|gray-40\">item 23</div>\n<div class=\"h:19px bg:pink-70@sm top:24px@lg transform:0|1px|2px|black/.2@md transform:translate(17px)@dark w:5px:hover w:61px w:95px\">item 24</div>\n<div class=\"w:122px top:24px:hover@md fg:cyan-20:hover w:139px lh:3px:hover@md w:41px m:1px@sm w:147px min-w:16px border:3px|solid|gray-30 box-shadow:0|1px|2px|black/.2@dark\">item 25</div>\n<div class=\"fg:blue-80@dark w:137px bg:blue-5 lh:36px@dark\">item 26</div>\n<div class=\"mt:20px@md font-family:0|1px|2px|black/.2:hover@md p:1px border-color:green-90:focus font:34px text-center bg:slate-70:hover@md r:0px z:15px@md transform:inherit@sm bg:cyan-20@md\">item 27</div>\n<div class=\"mx:auto sticky h:50px h:1px:hover bg:gray-5:hover min-w:24px:active w:73px\">item 28</div>\n<div class=\"gap:1.75rem p:10px font-family:translate(33px):hover@md h:30px\">item 29</div>\n<div class=\"left:40px:hover@md r:4px mb:34px@lg fg:violet-70@lg w:48px\">item 30</div>\n<div class=\"font:48px mb:38px:hover@md w:61px w:105px leading:1.05\">item 31</div>\n<div class=\"fg:gray-70 border:2px|solid|gray-40 mt:11px@md bg:cyan-60:hover@md\">item 32</div>\n<div class=\"justify-center fg:green-40@sm w:138px overflow:auto bg:blue-60 min-w:37px@dark lh:14px@dark left:44px:hover border:3px|solid|gray-30 w:86px left:28px@md\">item 33</div>\n<div class=\"outline-color:orange-60:hover letter-spacing:17px w:40px top:72px top:42px@sm border-color:slate-30:focus\">item 34</div>\n<div class=\"w:111px px:7px:hover h:36px outline-color:pink-80:hover flex box-shadow:0|1px|2px|black/.2:hover w:34px\">item 35</div>\n<div class=\"h:49px bg:gray-10@sm px:36px:hover@md text:right inset:37px@dark w:14px:focus box-shadow:translate(2px):focus inset:34px:hover z:22px:active bg:blue-40:hover w:54px\">item 36</div>\n<div class=\"outline-color:green-80:hover text:right letter-spacing:14px@sm m:0.25rem|0|0 border-color:orange-30@sm fg:red-80@md\">item 37</div>\n<div class=\"box-shadow:0|1px|2px|black/.2:hover top:43px@lg box-shadow:inherit:hover@md outline-color:pink-60:active opacity:.9 transform:inherit@md letter-spacing:15px:hover@md m:42px@lg\">item 38</div>\n<div class=\"box-shadow:inherit:hover@md top:30px@sm fg:gray-90 box-shadow:inherit z:25px:active fg:slate-60:hover\">item 39</div>\n<div class=\"max-w:3px:hover@md border-color:slate-70@dark inset:45px:hover z:47px:active mb:27px@md h:17px\">item 40</div>\n<div class=\"gap:9px p:39px@md left:8px:hover@md w:122px font-family:0|1px|2px|black/.2 opacity:.8 m:0|0|1rem w:35px@lg grid-cols:39px@md\">item 41</div>\n<div class=\"gap:1.75rem max-w:1120px p:11px:hover@md border-color:pink-90@sm\">item 42</div>\n<div class=\"justify-center font:47px@dark fg:gray-10 bg:cyan-30@sm h:3px@lg w:90px m:0 w:73px gap:36px mb:26px\">item 43</div>\n<div class=\"outline-color:pink-50@dark border:2px|solid|gray-60 w:50px bg:slate-60@dark h:15px bg:blue-80 left:44px:hover bg:white/.9 w:58px fg:orange-60:hover font:22px@md\">item 44</div>\n<div class=\"font-family:0|1px|2px|black/.2@lg bb:1px|solid|gray-20 fg:slate-60 m:0|0|0.5rem left:20px:active\">item 45</div>\n<div class=\"grid-cols:35px@sm w:63px box-shadow:translate(15px):hover@md letter-spacing:3px@dark\">item 46</div>\n<div class=\"font:17px m:1px:focus transform:translate(44px):hover border-color:pink-40:hover@md font-family:translate(7px):hover@md w:90px outline-color:gray-20@dark w:125px\">item 47</div>\n<div class=\"font-family:translate(41px):hover@md w:52px border:3px|solid|gray-50 border:1px|solid|gray-60 outline-color:blue-90:active border-color:red-90@dark m:5px py:7px@dark\">item 48</div>\n<div class=\"h:58px w:42px:focus p:0px inset:26px:active transform:translate(30px)@lg\">item 49</div>\n<div class=\"border:2px|solid|gray-60 h:46px:hover@md font:21px px:47px:active font:36px@sm transform:translate(26px)@sm m:0|0|1rem\">item 50</div>\n<div class=\"w:50px fg:gray-5 r:10px r:1px p:0.75rem w:115px w:6px@sm min-w:32px:hover\">item 51</div>\n<div class=\"font-family:inherit:hover mt:24px@md box-shadow:inherit:focus p:2px:active fg:orange-40@sm fg:orange-30@md h:23px w:144px box-shadow:inherit:hover outline-color:amber-90@md w:16px:hover\">item 52</div>\n<div class=\"h:46px border-color:violet-10 bg:pink-50@sm box-shadow:inherit@md letter-spacing:28px@md w:147px px:1rem w:111px px:10px@md h:62px\">item 53</div>\n<div class=\"box-shadow:inherit@lg min-w:37px@md h:57px r:10px leading:1.1\">item 54</div>\n<div class=\"h:42px letter-spacing:8px:active m:0 top:44px:hover fg:gray-40 transform:0|1px|2px|black/.2@lg transform:inherit@md h:36px w:106px fg:red-70:hover@md\">item 55</div>\n<div class=\"font-family:translate(16px):active grid-cols:45px font:43px w:76px inset:36px@lg\">item 56</div>\n<div class=\"z:26px:focus w:39px bg:gray-5:hover bg:amber-30@lg w:6px:hover@md bg:green-60:focus fg:blue-70 outline-color:slate-50:hover w:131px gap:21px:hover@md h:64px\">item 57</div>\n<div class=\"bg:gray-90@md min-w:40px left:17px:focus mt:28px:hover@md min-w:13px font:14px top:4px:active left:14px:focus mb:23px\">item 58</div>\n<div class=\"border-color:green-60 w:37px m:12px@sm w:37px:hover@md py:4px@lg z:23px@sm mt:14px:hover@md r:3px\">item 59</div>\n</body></html>\n"
+  },
+  {
+    "fn": "astro",
+    "source": "/p/Page.astro",
+    "content": "<div class={'p:8px ' + (on ? 'fg:red' : '')}></div>"
+  },
+  {
+    "fn": "astro",
+    "source": "/p/Page.astro",
+    "content": "<div class={(mode === 'block' ? 'p:8px ' : '') + 'fg:red'}></div>"
+  },
+  {
+    "fn": "astro",
+    "source": "/p/Page.astro",
+    "content": "<div class={(on ? 'p:8px' : 'p:4px').trim()}></div>"
+  },
+  {
+    "fn": "astro",
+    "source": "/p/Page.astro",
+    "content": "<div class={({ sm: 'p:4px', lg: 'p:8px' } as Record<string, string>)[size]}></div>"
+  },
+  {
+    "fn": "astro",
+    "source": "/p/Page.astro",
+    "content": "<div class={({ sm: 'p:4px', lg: 'p:8px' })[size]}></div>"
+  },
+  {
+    "fn": "astro",
+    "source": "/p/Page.astro",
+    "content": "<div class={['p:8px', on && 'fg:red'].filter(Boolean).join(' ')}></div>"
+  },
+  {
+    "fn": "astro",
+    "source": "/p/Page.astro",
+    "content": "<div class={items.map((i) => (i.on ? 'p:1px' : 'p:2px'))}></div>"
+  },
+  {
+    "fn": "astro",
+    "source": "/p/Page.astro",
+    "content": "<div class={{ ...{ 'p:8px': on }, 'fg:red': mode === 'block' }}></div>"
+  },
+  {
+    "fn": "astro",
+    "source": "/p/Page.astro",
+    "content": "<div class={{ sm: 'p:4px', lg: 'p:8px' }[size]}></div>"
+  },
+  {
+    "fn": "astro",
+    "source": "Empty.astro",
+    "content": "---\n---"
+  },
+  {
+    "fn": "astro",
+    "source": "Page.astro",
+    "content": "\n\n---\nconst { flex } = Astro.props\nconst size = 'p:1px'\n---\n<div class=\"p:2px\"></div>"
+  },
+  {
+    "fn": "astro",
+    "source": "Page.astro",
+    "content": "\n<div class={mode === 'block' ? 'p:8px' : 'p:4px'}>a</div>\n<div class:list={[{ 'w:1': mode === 'flex' }, 'm:1', { '}': 1 }]}>b</div>\n<div class={`gap:2 ${on ? 'fg:red' : ''}`} class:list={{ hidden }}>c</div>\n"
+  },
+  {
+    "fn": "astro",
+    "source": "Page.astro",
+    "content": "---\nconst block = await fetch('/api').then(response => response.json())\nconst size = 'p:1px'\n---\n<div class=\"p:2px\"></div>"
+  },
+  {
+    "fn": "astro",
+    "source": "Page.astro",
+    "content": "---\nconst frontmatterClasses = 'fg:red'\n---\n<script>\n  const scriptClasses = 'p:1rem'\n</script>\n<style>\n  .ignored { color: red; }\n</style>\n<main class=\"block mx:auto\">Hello</main>\n    "
+  },
+  {
+    "fn": "astro",
+    "source": "Page.astro",
+    "content": "---\nconst label = 'x&#32;y'\n---\n<div class=\"block&#32;hidden c&nbsp;d a&copyb\" title=\"t&#32;u\"><p class=inline&#x2d;flex></p></div>\n<script>const classes = 'p&#32;q'</script>\n"
+  },
+  {
+    "fn": "astro",
+    "source": "Page.astro",
+    "content": "---\nconst { block } = Astro.props\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nAstro.props.notes?.push(block)\nif (!block) return Astro.redirect('/')\nconst size = 'p:1px'\n---\n<div class=\"p:2px\"></div>"
+  },
+  {
+    "fn": "astro",
+    "source": "Page.astro",
+    "content": "---\nconst { block } = Astro.props\nconst path = Astro.url.pathname.replace(/\\/*$/, '')\nconst size = 'p:1px'\n---\n<div class=\"p:2px\"></div>"
+  },
+  {
+    "fn": "astro",
+    "source": "Page.astro",
+    "content": "---\nconst { block } = Astro.props\nconst slash = /[/]`/\nconst size = 'p:1px'\n---\n<div class=\"p:2px\"></div>"
+  },
+  {
+    "fn": "astro",
+    "source": "Page.astro",
+    "content": "---\nconst { block } = Astro.props\nconst tick = /\\`/\nconst size = 'p:1px'\n---\n<div class=\"p:2px\"></div>"
+  },
+  {
+    "fn": "astro",
+    "source": "Page.astro",
+    "content": "---\nconst { block } = Astro.props\nif (!block) return Astro.redirect('/')\nconst size = 'p:1px'\n---\n<div class=\"p:2px\"></div>"
+  },
+  {
+    "fn": "astro",
+    "source": "Page.astro",
+    "content": "---\nconst { flex } = Astro.props\n/*\n---\n*/\nconst size = 'p:1px'\n---\n<div class=\"p:2px\"></div>"
+  },
+  {
+    "fn": "astro",
+    "source": "Page.astro",
+    "content": "---\nconst { flex } = Astro.props\nconst half = Astro.props.width / 2, size = `p:1px\n---\n`\n---\n<div class=\"p:2px\"></div>"
+  },
+  {
+    "fn": "astro",
+    "source": "Page.astro",
+    "content": "---\nconst { flex } = Astro.props\nconst size = 'p:1px'\n"
+  },
+  {
+    "fn": "astro",
+    "source": "Page.astro",
+    "content": "---\nconst { flex } = Astro.props\nconst size = 'p:1px'\n  ---\n<div class=\"p:2px\"></div>"
+  },
+  {
+    "fn": "astro",
+    "source": "Page.astro",
+    "content": "---\nconst { flex } = Astro.props\nconst size = 'p:1px'\n---"
+  },
+  {
+    "fn": "astro",
+    "source": "Page.astro",
+    "content": "---\nconst { flex } = Astro.props\nconst size = 'p:1px'\n---<div class=\"p:2px\"></div>"
+  },
+  {
+    "fn": "astro",
+    "source": "Page.astro",
+    "content": "---\nconst { flex } = Astro.props\nconst size = `p:1px\n---\n`\n---\n<div class=\"p:2px\"></div>"
+  },
+  {
+    "fn": "astro",
+    "source": "Page.astro",
+    "content": "---\nimport { getEntry } from 'astro:content'\nconst block = await getEntry(Astro.params.slug)\nif (!block) return Astro.redirect('/404')\nconst size = 'p:1px'\nexport const prerender = true\n---\n<div class=\"p:2px\"></div>"
+  },
+  {
+    "fn": "astro",
+    "source": "Page.astro",
+    "content": "---\r\nconst { flex } = Astro.props\r\nconst size = 'p:1px'\r\n---\r\n<div class=\"p:2px\"></div>"
+  },
+  {
+    "fn": "astro",
+    "source": "Page.astro",
+    "content": "--- \nconst { flex } = Astro.props\nconst size = 'p:1px'\n---\t \n<div class=\"p:2px\"></div>"
+  },
+  {
+    "fn": "astro",
+    "source": "Page.astro",
+    "content": "<!-- page -->\n---\nconst { flex } = Astro.props\nconst size = 'p:1px'\n---\n<div class=\"p:2px\"></div>"
+  },
+  {
+    "fn": "astro",
+    "source": "Page.astro",
+    "content": "<div class={`grid ${size}`}></div>"
+  },
+  {
+    "fn": "astro",
+    "source": "Page.astro",
+    "content": "<main class=\"mx:auto\"></main>\n<script>\n  const block = <HTMLElement>document.body.firstElementChild\n  block.classList.add('fg:red')\n</script>\n    "
+  },
+  {
+    "fn": "astro",
+    "source": "Page.astro",
+    "content": "﻿---\nconst { flex } = Astro.props\nconst size = 'p:1px'\n---\n<div class=\"p:2px\"></div>"
+  },
+  {
+    "fn": "html",
+    "source": "index.html",
+    "content": "\n      <div class=\"block mx:auto\"></div>\n      <script>\n        element.classList.add('fg:red', 'p:1rem')\n        const classes = 'flex hidden'\n      </script>\n    "
+  },
+  {
+    "fn": "html",
+    "source": "index.html",
+    "content": "\n      <script type=\"text/babel\">\n        const hidden = isHidden()\n        ReactDOM.render(<div className=\"block\" hidden={hidden} />, root)\n      </script>\n      <script>\n        <!--\n        if (a < b && c > d) element.classList.add('fg:red')\n        //-->\n      </script>\n    "
+  },
+  {
+    "fn": "html",
+    "source": "index.html",
+    "content": "\n    <div class=\"block&#32;hidden\"></div>\n    <p class=inline&#x2d;flex></p>\n  "
+  },
+  {
+    "fn": "html",
+    "source": "index.html",
+    "content": "<div class=\"block&nbsp;hidden\"></div>"
+  },
+  {
+    "fn": "html",
+    "source": "index.html",
+    "content": "<div class=\"content:&quot;&copy;&quot; a&copyb a&b\"></div>"
+  },
+  {
+    "fn": "html",
+    "source": "index.html",
+    "content": "<script>const classes = 'block&#32;hidden'</script>"
+  },
+  {
+    "fn": "oxc",
+    "source": "/p/App.svelte.ts",
+    "content": ""
+  },
+  {
+    "fn": "oxc",
+    "source": "App.tsx",
+    "content": "\n    export const App = () => <div className=\"block&#32;hidden inline&#x2d;flex a&amp;b c&nbsp;d e&nbsp\">\n      {'g&#32;h'}\n    </div>\n  "
+  },
+  {
+    "fn": "oxc",
+    "source": "App.tsx",
+    "content": "export const App = () => <div className={`grid\\tm:1 ${x}`} />"
+  },
+  {
+    "fn": "oxc",
+    "source": "App.vue.js",
+    "content": "\n        const rootClasses = 'fg:red'\n      "
+  },
+  {
+    "fn": "oxc",
+    "source": "App.vue.ts",
+    "content": "\n        const setupClasses = 'p:1rem'\n      "
+  },
+  {
+    "fn": "oxc",
+    "source": "Component.svelte.js",
+    "content": "\n        const instanceClasses = 'p:1rem'\n        let enabled = true\n      "
+  },
+  {
+    "fn": "oxc",
+    "source": "Component.svelte.js",
+    "content": "\n        const moduleClasses = 'fg:red'\n      "
+  },
+  {
+    "fn": "oxc",
+    "source": "Component.svelte.ts",
+    "content": "\n        const hidden: boolean = isHidden()\n        const classes = 'fg:red'\n      "
+  },
+  {
+    "fn": "oxc",
+    "source": "Component.svelte.ts",
+    "content": "\n        export const size: string = 'p:1rem'\n      "
+  },
+  {
+    "fn": "oxc",
+    "source": "Component.svelte.ts",
+    "content": "\n        let hidden: boolean = false\n        const classes: string = 'fg:red'\n      "
+  },
+  {
+    "fn": "oxc",
+    "source": "Page.astro.ts",
+    "content": "\n  const block = <HTMLElement>document.body.firstElementChild\n  block.classList.add('fg:red')\n"
+  },
+  {
+    "fn": "oxc",
+    "source": "Page.astro.ts",
+    "content": "\n  const scriptClasses = 'p:1rem'\n"
+  },
+  {
+    "fn": "oxc",
+    "source": "Page.astro.ts",
+    "content": "const classes = 'p&#32;q'"
+  },
+  {
+    "fn": "oxc",
+    "source": "component.cjs",
+    "content": "\n      const hidden = isHidden()\n      export const App = () => <div className=\"block fg:red\" hidden={hidden} />\n    "
+  },
+  {
+    "fn": "oxc",
+    "source": "component.js",
+    "content": "\n      const hidden = isHidden()\n      export const App = () => <div className=\"block fg:red\" hidden={hidden} />\n    "
+  },
+  {
+    "fn": "oxc",
+    "source": "component.js?v=1",
+    "content": "\n      const hidden = isHidden()\n      export const App = () => <div className=\"block fg:red\" hidden={hidden} />\n    "
+  },
+  {
+    "fn": "oxc",
+    "source": "component.mjs",
+    "content": "\n      const hidden = isHidden()\n      export const App = () => <div className=\"block fg:red\" hidden={hidden} />\n    "
+  },
+  {
+    "fn": "oxc",
+    "source": "component.tsx",
+    "content": "\n      'use client'\n      import React from 'react'\n      export { helper } from 'pkg'\n      await import('lazy-module')\n      const fs = require('fs')\n      const classes = 'block fg:red'\n    "
+  },
+  {
+    "fn": "oxc",
+    "source": "component.tsx",
+    "content": "\n      const classes = 'block mx:auto'\n      const active = clsx('fg:red', { 'p:1rem': ok })\n      element.classList.add('flex')\n      export function App() {\n        return <div className=\"hidden m:0.5rem\" />\n      }\n    "
+  },
+  {
+    "fn": "oxc",
+    "source": "index.html.js",
+    "content": "\n        <!--\n        if (a < b && c > d) element.classList.add('fg:red')\n        //-->\n      "
+  },
+  {
+    "fn": "oxc",
+    "source": "index.html.js",
+    "content": "\n        const hidden = isHidden()\n        ReactDOM.render(<div className=\"block\" hidden={hidden} />, root)\n      "
+  },
+  {
+    "fn": "oxc",
+    "source": "index.html.js",
+    "content": "\n        element.classList.add('fg:red', 'p:1rem')\n        const classes = 'flex hidden'\n      "
+  },
+  {
+    "fn": "oxc",
+    "source": "index.html.js",
+    "content": "const classes = 'block&#32;hidden'"
+  },
+  {
+    "fn": "source",
+    "source": "App.jsx",
+    "content": "export const App = () => <div className={`grid ${size}`} />"
+  },
+  {
+    "fn": "source",
+    "source": "App.jsx",
+    "content": "export const App = () => <div className={`grid-${size} m:1 ${a}x${b}-y 'p:2${c}' ${on ? 'fg:red' : block} ${size > 1 ? `p:${size}x mt:2` : ''}`} />"
+  },
+  {
+    "fn": "source",
+    "source": "App.tsx",
+    "content": "export const App = () => <div className={`grid ${size}`} />"
+  },
+  {
+    "fn": "source",
+    "source": "App.tsx",
+    "content": "export const App = () => <div className={`grid-${size} m:1 ${a}x${b}-y 'p:2${c}' ${on ? 'fg:red' : block} ${size > 1 ? `p:${size}x mt:2` : ''}`} />"
+  },
+  {
+    "fn": "source",
+    "source": "App.vue",
+    "content": "<template><div :class=\"`grid ${size}`\"></div></template>"
+  },
+  {
+    "fn": "source",
+    "source": "App.vue",
+    "content": "<template><div :class=\"`grid-${size} m:1 ${a}x${b}-y 'p:2${c}' ${on ? 'fg:red' : block} ${size > 1 ? `p:${size}x mt:2` : ''}`\"></div></template>"
+  },
+  {
+    "fn": "source",
+    "source": "Component.svelte",
+    "content": "<div class={`grid ${size}`}></div>"
+  },
+  {
+    "fn": "source",
+    "source": "Component.svelte",
+    "content": "<div class={`grid-${size} m:1 ${a}x${b}-y 'p:2${c}' ${on ? 'fg:red' : block} ${size > 1 ? `p:${size}x mt:2` : ''}`}></div>"
+  },
+  {
+    "fn": "source",
+    "source": "Page.astro",
+    "content": "<div class={`grid ${size}`}></div>"
+  },
+  {
+    "fn": "source",
+    "source": "Page.astro",
+    "content": "<div class={`grid-${size} m:1 ${a}x${b}-y 'p:2${c}' ${on ? 'fg:red' : block} ${size > 1 ? `p:${size}x mt:2` : ''}`}></div>"
+  },
+  {
+    "fn": "source",
+    "source": "page.mdx",
+    "content": "<div className={`grid ${size}`} />"
+  },
+  {
+    "fn": "source",
+    "source": "page.mdx",
+    "content": "<div className={`grid-${size} m:1 ${a}x${b}-y 'p:2${c}' ${on ? 'fg:red' : block} ${size > 1 ? `p:${size}x mt:2` : ''}`} />"
+  },
+  {
+    "fn": "svelte",
+    "source": "/p/App.svelte",
+    "content": "<script lang=\"ts\"></script><div class={'p:8px ' + (on ? 'fg:red' : '')}></div>"
+  },
+  {
+    "fn": "svelte",
+    "source": "/p/App.svelte",
+    "content": "<script lang=\"ts\"></script><div class={(mode === 'block' ? 'p:8px ' : '') + 'fg:red'}></div>"
+  },
+  {
+    "fn": "svelte",
+    "source": "/p/App.svelte",
+    "content": "<script lang=\"ts\"></script><div class={(on ? 'p:8px' : 'p:4px').trim()}></div>"
+  },
+  {
+    "fn": "svelte",
+    "source": "/p/App.svelte",
+    "content": "<script lang=\"ts\"></script><div class={({ sm: 'p:4px', lg: 'p:8px' } as Record<string, string>)[size]}></div>"
+  },
+  {
+    "fn": "svelte",
+    "source": "/p/App.svelte",
+    "content": "<script lang=\"ts\"></script><div class={({ sm: 'p:4px', lg: 'p:8px' })[size]}></div>"
+  },
+  {
+    "fn": "svelte",
+    "source": "/p/App.svelte",
+    "content": "<script lang=\"ts\"></script><div class={['p:8px', on && 'fg:red'].filter(Boolean).join(' ')}></div>"
+  },
+  {
+    "fn": "svelte",
+    "source": "/p/App.svelte",
+    "content": "<script lang=\"ts\"></script><div class={items.map((i) => (i.on ? 'p:1px' : 'p:2px'))}></div>"
+  },
+  {
+    "fn": "svelte",
+    "source": "/p/App.svelte",
+    "content": "<script lang=\"ts\"></script><div class={{ ...{ 'p:8px': on }, 'fg:red': mode === 'block' }}></div>"
+  },
+  {
+    "fn": "svelte",
+    "source": "/p/App.svelte",
+    "content": "<script lang=\"ts\"></script><div class={{ sm: 'p:4px', lg: 'p:8px' }[size]}></div>"
+  },
+  {
+    "fn": "svelte",
+    "source": "App.svelte",
+    "content": "\n        <div class={mode === 'block' ? 'p:8px' : 'p:4px'}>a</div>\n        <div class=\"x {mode === 'grid' ? 'p:2' : ''}\" class:is-wide={mode === 'flex'}>b</div>\n        <div class={[{ 'm:1': size === 'inline' }, ok && 'gap:2']}>c</div>\n      "
+  },
+  {
+    "fn": "svelte",
+    "source": "App.svelte",
+    "content": "<div class=\"block&#32;hidden c&nbsp;d a&copyb\"><p class=inline&#x2d;flex></p></div>"
+  },
+  {
+    "fn": "svelte",
+    "source": "Component.svelte",
+    "content": "\n      <script context=\"module\" lang=\"ts\">\n        export const size: string = 'p:1rem'\n      </script>\n      <script lang=\"ts\">\n        let hidden: boolean = false\n        const classes: string = 'fg:red'\n      </script>\n      <div class=\"block {hidden as boolean ? 'm:0' : 'm:1'}\">Save</div>\n    "
+  },
+  {
+    "fn": "svelte",
+    "source": "Component.svelte",
+    "content": "\n      <script context=\"module\" lang=\"ts\">\n        export const size: string = 'p:1rem'\n      </script>\n      <script>\n        const hidden: boolean = isHidden()\n        const classes = 'fg:red'\n      </script>\n      <div class=\"block\">Save</div>\n    "
+  },
+  {
+    "fn": "svelte",
+    "source": "Component.svelte",
+    "content": "\n      <script context=\"module\">\n        const moduleClasses = 'fg:red'\n      </script>\n      <script>\n        const instanceClasses = 'p:1rem'\n        let enabled = true\n      </script>\n      <button class=\"block mx:auto\" class:active={enabled}>Save</button>\n    "
+  },
+  {
+    "fn": "svelte",
+    "source": "Component.svelte",
+    "content": "\n      <script context=\"module\">\n        export const size: string = 'p:1rem'\n      </script>\n      <script lang=\"ts\">\n        const hidden: boolean = isHidden()\n        const classes = 'fg:red'\n      </script>\n      <div class=\"block\">Save</div>\n    "
+  },
+  {
+    "fn": "svelte",
+    "source": "Component.svelte",
+    "content": "\n      {#if a}<div class=\"p:1px\"></div>{:else if b}<div class=\"p:2px\"></div>{:else}<div class=\"p:3px\"></div>{/if}\n      {#each items as item}<i class=\"p:4px\"></i>{:else}<i class=\"p:5px\"></i>{/each}\n      {#await p}<i class=\"p:6px\"></i>{:then v}<i class=\"p:7px\"></i>{:catch e}<i class=\"p:8px\"></i>{/await}\n    "
+  },
+  {
+    "fn": "svelte",
+    "source": "Component.svelte",
+    "content": "<div class=\"p:1rem\"></div>"
+  },
+  {
+    "fn": "svelte",
+    "source": "Other.svelte",
+    "content": "<div class=\"mx:auto\"></div>"
+  },
+  {
+    "fn": "text",
+    "content": ""
+  },
+  {
+    "fn": "text",
+    "content": "\t \n<div class=\"p:2px\"></div>"
+  },
+  {
+    "fn": "text",
+    "content": "\n\n\n<main class=\"block mx:auto\">Hello</main>\n    "
+  },
+  {
+    "fn": "text",
+    "content": "\n          <div                                                       >a</div>\n          <div                                             >b</div>\n          <div                                                       >c</div>\n          <div                                                                                                                            >d</div>\n        "
+  },
+  {
+    "fn": "text",
+    "content": "\n        <button class=\"block mx:auto\">Save</button>\n      "
+  },
+  {
+    "fn": "text",
+    "content": "\n      <div                                          ><p                        /></div>\n      <span                                        @click=\"go('m&#32;n')\" />\n    "
+  },
+  {
+    "fn": "text",
+    "content": "\n    import styles from './style.css'\n    const cls = \"fg:red hover:bg:blue\"\n    const nested = { class: 'content:\"a;b\" bg:url(\"/logo.png\")' }\n  "
+  },
+  {
+    "fn": "text",
+    "content": "\n<div  >a</div>\n<div  >b</div>\n<div    >c</div>\n"
+  },
+  {
+    "fn": "text",
+    "content": "\n<div  title=\"t&#32;u\"><p ></p></div>\n\n"
+  },
+  {
+    "fn": "text",
+    "content": "\n<div class=\"p:2px\"></div>"
+  },
+  {
+    "fn": "text",
+    "content": "\r\n<div class=\"p:2px\"></div>"
+  },
+  {
+    "fn": "text",
+    "content": " "
+  },
+  {
+    "fn": "text",
+    "content": " '"
+  },
+  {
+    "fn": "text",
+    "content": " m:1 "
+  },
+  {
+    "fn": "text",
+    "content": " mt:2"
+  },
+  {
+    "fn": "text",
+    "content": "' "
+  },
+  {
+    "fn": "text",
+    "content": "/"
+  },
+  {
+    "fn": "text",
+    "content": "/404"
+  },
+  {
+    "fn": "text",
+    "content": "/api"
+  },
+  {
+    "fn": "text",
+    "content": "<div                                                                                                                ></div>"
+  },
+  {
+    "fn": "text",
+    "content": "<div                                                                        ></div>"
+  },
+  {
+    "fn": "text",
+    "content": "<div                                                             ></div>"
+  },
+  {
+    "fn": "text",
+    "content": "<div                                                            ></div>"
+  },
+  {
+    "fn": "text",
+    "content": "<div                                                       ></div>"
+  },
+  {
+    "fn": "text",
+    "content": "<div                                                      ></div>"
+  },
+  {
+    "fn": "text",
+    "content": "<div                                              ></div>"
+  },
+  {
+    "fn": "text",
+    "content": "<div                                            ></div>"
+  },
+  {
+    "fn": "text",
+    "content": "<div                                         ></div>"
+  },
+  {
+    "fn": "text",
+    "content": "<div                        ></div>"
+  },
+  {
+    "fn": "text",
+    "content": "<div  ></div>"
+  },
+  {
+    "fn": "text",
+    "content": "<div :class=\"{ 'p:8px' }\"></div>"
+  },
+  {
+    "fn": "text",
+    "content": "<div class=\"--token:1rem $token:1rem\"></div>"
+  },
+  {
+    "fn": "text",
+    "content": "<div class=\"block mx:auto\"></div>"
+  },
+  {
+    "fn": "text",
+    "content": "<div class=\"block\"></div>"
+  },
+  {
+    "fn": "text",
+    "content": "<div class=\"fg:red.:#= a(b:c)=>d bg:blue\"></div>"
+  },
+  {
+    "fn": "text",
+    "content": "<div class=\"mx:auto\"></div>"
+  },
+  {
+    "fn": "text",
+    "content": "<div class=\"p:1rem\"></div>"
+  },
+  {
+    "fn": "text",
+    "content": "<div class=\"p:2px\"></div>"
+  },
+  {
+    "fn": "text",
+    "content": "<div class=\"{fg:red;bg:blue}\" data-id=\"${id}\"></div>"
+  },
+  {
+    "fn": "text",
+    "content": "<div class={`grid ${size}`}></div>"
+  },
+  {
+    "fn": "text",
+    "content": "<div className={`grid ${size}`} />"
+  },
+  {
+    "fn": "text",
+    "content": "<div className={`grid-${size} m:1 ${a}x${b}-y 'p:2${c}' ${on ? 'fg:red' : block} ${size > 1 ? `p:${size}x mt:2` : ''}`} />"
+  },
+  {
+    "fn": "text",
+    "content": "<main class=\"mx:auto\"></main>\n\n    "
+  },
+  {
+    "fn": "text",
+    "content": "<template><div class=\"block\"></div></template>"
+  },
+  {
+    "fn": "text",
+    "content": "<template><div class=\"fg:red\"></div></template>"
+  },
+  {
+    "fn": "text",
+    "content": "Type `${` to start one.\n\n<div class={`grid ${size}`} />"
+  },
+  {
+    "fn": "text",
+    "content": "`a ${f({ k: '}' }) ? 'fg:red' : size }x b`"
+  },
+  {
+    "fn": "text",
+    "content": "`block ${on ? 'fg:red' : \"bg:blue\"} ${size > 1 ? `p:${size}x mt:2` : ''}`"
+  },
+  {
+    "fn": "text",
+    "content": "`flex ${on ? block : hidden}`"
+  },
+  {
+    "fn": "text",
+    "content": "`grid-${size} m:1 ${a}x${b}-y \"p:2${c}\" ${d}` cn(\"bg:blue\",`${e}`)"
+  },
+  {
+    "fn": "text",
+    "content": "active"
+  },
+  {
+    "fn": "text",
+    "content": "block"
+  },
+  {
+    "fn": "text",
+    "content": "block "
+  },
+  {
+    "fn": "text",
+    "content": "block fg:red"
+  },
+  {
+    "fn": "text",
+    "content": "block hidden"
+  },
+  {
+    "fn": "text",
+    "content": "block hidden c d a&copyb"
+  },
+  {
+    "fn": "text",
+    "content": "block hidden inline-flex a&b c d e&nbsp"
+  },
+  {
+    "fn": "text",
+    "content": "block mx:auto"
+  },
+  {
+    "fn": "text",
+    "content": "block&#32;hidden"
+  },
+  {
+    "fn": "text",
+    "content": "block hidden"
+  },
+  {
+    "fn": "text",
+    "content": "content:\"©\" a&copyb a&b"
+  },
+  {
+    "fn": "text",
+    "content": "fg:red"
+  },
+  {
+    "fn": "text",
+    "content": "flex"
+  },
+  {
+    "fn": "text",
+    "content": "flex grid"
+  },
+  {
+    "fn": "text",
+    "content": "flex hidden"
+  },
+  {
+    "fn": "text",
+    "content": "g&#32;h"
+  },
+  {
+    "fn": "text",
+    "content": "gap:2"
+  },
+  {
+    "fn": "text",
+    "content": "gap:2 "
+  },
+  {
+    "fn": "text",
+    "content": "grid\tm:1 "
+  },
+  {
+    "fn": "text",
+    "content": "grid "
+  },
+  {
+    "fn": "text",
+    "content": "hidden"
+  },
+  {
+    "fn": "text",
+    "content": "hidden m:0.5rem"
+  },
+  {
+    "fn": "text",
+    "content": "inline-flex"
+  },
+  {
+    "fn": "text",
+    "content": "is-fading"
+  },
+  {
+    "fn": "text",
+    "content": "is-wide"
+  },
+  {
+    "fn": "text",
+    "content": "m:0"
+  },
+  {
+    "fn": "text",
+    "content": "m:1"
+  },
+  {
+    "fn": "text",
+    "content": "m:1 ${size fg:red"
+  },
+  {
+    "fn": "text",
+    "content": "p&#32;q"
+  },
+  {
+    "fn": "text",
+    "content": "p:1px"
+  },
+  {
+    "fn": "text",
+    "content": "p:1px\n---\n"
+  },
+  {
+    "fn": "text",
+    "content": "p:1rem"
+  },
+  {
+    "fn": "text",
+    "content": "p:2"
+  },
+  {
+    "fn": "text",
+    "content": "p:2px"
+  },
+  {
+    "fn": "text",
+    "content": "p:3px"
+  },
+  {
+    "fn": "text",
+    "content": "p:4px"
+  },
+  {
+    "fn": "text",
+    "content": "p:5px"
+  },
+  {
+    "fn": "text",
+    "content": "p:6px"
+  },
+  {
+    "fn": "text",
+    "content": "p:7px"
+  },
+  {
+    "fn": "text",
+    "content": "p:8px"
+  },
+  {
+    "fn": "text",
+    "content": "p:8px "
+  },
+  {
+    "fn": "text",
+    "content": "w:1"
+  },
+  {
+    "fn": "text",
+    "content": "x "
+  },
+  {
+    "fn": "text",
+    "content": "x&#32;y"
+  },
+  {
+    "fn": "text",
+    "content": "}"
+  },
+  {
+    "fn": "vue",
+    "source": "/p/App.vue",
+    "content": "<template><div :class=\"'p:8px ' + (on ? 'fg:red' : '')\"></div></template>"
+  },
+  {
+    "fn": "vue",
+    "source": "/p/App.vue",
+    "content": "<template><div :class=\"(mode === 'block' ? 'p:8px ' : '') + 'fg:red'\"></div></template>"
+  },
+  {
+    "fn": "vue",
+    "source": "/p/App.vue",
+    "content": "<template><div :class=\"(on ? 'p:8px' : 'p:4px').trim()\"></div></template>"
+  },
+  {
+    "fn": "vue",
+    "source": "/p/App.vue",
+    "content": "<template><div :class=\"({ sm: 'p:4px', lg: 'p:8px' } as Record<string, string>)[size]\"></div></template>"
+  },
+  {
+    "fn": "vue",
+    "source": "/p/App.vue",
+    "content": "<template><div :class=\"({ sm: 'p:4px', lg: 'p:8px' })[size]\"></div></template>"
+  },
+  {
+    "fn": "vue",
+    "source": "/p/App.vue",
+    "content": "<template><div :class=\"['p:8px', on && 'fg:red'].filter(Boolean).join(' ')\"></div></template>"
+  },
+  {
+    "fn": "vue",
+    "source": "/p/App.vue",
+    "content": "<template><div :class=\"items.map((i) => (i.on ? 'p:1px' : 'p:2px'))\"></div></template>"
+  },
+  {
+    "fn": "vue",
+    "source": "/p/App.vue",
+    "content": "<template><div :class=\"{ ...{ 'p:8px': on }, 'fg:red': mode === 'block' }\"></div></template>"
+  },
+  {
+    "fn": "vue",
+    "source": "/p/App.vue",
+    "content": "<template><div :class=\"{ sm: 'p:4px', lg: 'p:8px' }[size]\"></div></template>"
+  },
+  {
+    "fn": "vue",
+    "source": "App.vue",
+    "content": "\n        <template>\n          <div :class=\"{ 'is-fading': stage === 'BALL_GLOW_SHRINK' }\">a</div>\n          <div :class=\"mode === 'dock' ? 'p:8px' : 'p:4px'\">b</div>\n          <div v-bind:class=\"{ 'is-wide': mode === 'block', active }\">c</div>\n          <div :class=\"[size, { hidden: list.includes('grid') }, on &amp;&amp; 'fg:red', cls || 'm:1', cn('flex', ok &amp;&amp; 'gap:2')]\">d</div>\n        </template>\n      "
+  },
+  {
+    "fn": "vue",
+    "source": "App.vue",
+    "content": "\n      <template>\n        <button class=\"block mx:auto\">Save</button>\n      </template>\n      <script>\n        const rootClasses = 'fg:red'\n      </script>\n      <script setup lang=\"ts\">\n        const setupClasses = 'p:1rem'\n      </script>\n    "
+  },
+  {
+    "fn": "vue",
+    "source": "App.vue",
+    "content": "\n    <template>\n      <div class=\"block&#32;hidden c&nbsp;d a&copyb\"><p class=inline&#x2d;flex /></div>\n      <span :class=\"ok &amp;&amp; 'flex&#32;grid'\" @click=\"go('m&#32;n')\" />\n    </template>\n  "
+  },
+  {
+    "fn": "vue",
+    "source": "App.vue",
+    "content": "<template><div :class=\"`grid ${size}`\"></div></template>"
+  },
+  {
+    "fn": "vue",
+    "source": "App.vue",
+    "content": "<template><div :class=\"{ 'p:8px' }\"></div></template>"
+  },
+  {
+    "fn": "vue",
+    "source": "App.vue",
+    "content": "<template><div class=\"block\"></div></template>"
+  },
+  {
+    "fn": "vue",
+    "source": "Other.vue",
+    "content": "<template><div class=\"fg:red\"></div></template>"
+  }
+]
