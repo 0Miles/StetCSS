@@ -1,10 +1,10 @@
 import { readFileSync, statSync } from 'node:fs'
 import { dirname, isAbsolute, matchesGlob, relative, resolve } from 'node:path'
-import fg from 'fast-glob'
 import { findProjectSourceFiles, isProjectSourceFile, isProjectWalkedDirectory } from '@stet-css/project/sources'
 import { extractSourceClassCandidates, type SourceAdapter } from '@stet-css/source'
 import { createFileStampCache } from '@stet-css/compiler'
 import { filterExcludedClasses, type ClassExcludePattern } from './class-exclusion'
+import { isPlainPathPattern, listPlainPathFiles, loadFastGlob } from './fast-glob'
 
 /**
  * One stylesheet entry's view of the project: which files it reads classes from and which
@@ -62,7 +62,7 @@ function toProjectPatterns(patterns: string[] | undefined, projectDir: string) {
 }
 
 function isPathPattern(pattern: string) {
-  return !fg.isDynamicPattern(pattern)
+  return isPlainPathPattern(pattern) || !loadFastGlob().isDynamicPattern(pattern)
 }
 
 /**
@@ -100,9 +100,13 @@ function isDirectory(path: string) {
 /** Lists the files `isIncludedPath` accepts for the same patterns. */
 function globIncludedFiles(patterns: string[], projectDir: string) {
   if (!patterns.length) return []
-  const directoryPatterns = patterns
-    .filter((pattern) => isPathPattern(pattern) && isDirectory(resolve(projectDir, pattern)))
-    .map((pattern) => fg.escapePath(pattern) + '/**')
+  const directories = patterns.filter((pattern) => isPathPattern(pattern) && isDirectory(resolve(projectDir, pattern)))
+  // Plain file paths need no glob, so a build that names only files never loads fast-glob.
+  if (!directories.length && patterns.every(isPlainPathPattern)) {
+    return listPlainPathFiles(patterns, projectDir).map((file) => resolve(projectDir, file))
+  }
+  const fg = loadFastGlob()
+  const directoryPatterns = directories.map((pattern) => fg.escapePath(pattern) + '/**')
   return [
     ...fg.sync(patterns, { cwd: projectDir }),
     ...(directoryPatterns.length ? fg.sync(directoryPatterns, { cwd: projectDir, dot: true }) : [])
