@@ -485,40 +485,51 @@ export default class StetCSS {
     }
   }
 
-  private matchResolvedClassName(className: string): CompiledUtility | undefined {
+  /**
+   * The utilities a class matches: those of the first step below that matches any. `raw` matches
+   * a class with a key as written, before key aliases resolve, and skips step 4. A caller that
+   * wants one utility takes the first.
+   */
+  private matchClassName(className: string, raw = false): CompiledUtility[] {
     const classKey = getClassKey(className)
-
-    for (const eachUtility of classKey ? this.variableMatcherIndex.get(classKey) || [] : []) {
-      if (this.matchesUtility(className, eachUtility, 'variable')) return eachUtility
-    }
-
-    for (const eachUtility of classKey ? this.valueMatcherIndex.get(classKey) || [] : []) {
-      if (this.matchesUtility(className, eachUtility, 'value')) return eachUtility
-    }
-
-    for (const eachUtility of classKey ? this.keyMatcherIndex.get(classKey) || [] : []) {
-      if (this.matchesUtility(className, eachUtility, 'key')) return eachUtility
-    }
-
-    if (this.arbitraryStaticMatcherIndex) {
-      for (const eachUtility of this.arbitraryStaticMatcherIndex.get(getMatchName(className)) || []) {
-        if (this.matchesUtility(className, eachUtility)) return eachUtility
-      }
-    } else {
-      for (const eachUtility of this.arbitraryMatcherUtilities) {
-        if (this.matchesUtility(className, eachUtility)) return eachUtility
+    if (classKey) {
+      /**
+       * 1. variable, 2. value (ambiguous key with raw color/number/image), 3. full key
+       * @example fg:primary bg:blue / bg:#fff font:.75rem / text-align:center color:blue-40
+       */
+      for (const [index, matcherType] of [
+        [this.variableMatcherIndex, 'variable'],
+        [this.valueMatcherIndex, 'value'],
+        [this.keyMatcherIndex, 'key']
+      ] as const) {
+        for (const eachUtility of index.get(classKey) || []) {
+          if (this.matchesUtility(className, eachUtility, matcherType)) return [eachUtility]
+        }
       }
     }
 
-    if (this.patternMatcherIndex) {
-      for (const eachUtility of this.patternMatcherIndex.get(getMatchName(className)) || []) {
-        if (this.matchesUtility(className, eachUtility, 'pattern')) return eachUtility
-      }
-    } else {
-      for (const eachUtility of this.patternMatcherUtilities) {
-        if (this.matchesUtility(className, eachUtility, 'pattern')) return eachUtility
-      }
+    /**
+     * 4. arbitrary: every utility with a static name the class matches
+     * @example custom RegExp, utility
+     */
+    if (!raw) {
+      const staticUtilities = (this.arbitraryStaticMatcherIndex
+        ? this.arbitraryStaticMatcherIndex.get(getMatchName(className)) || []
+        : this.arbitraryMatcherUtilities
+      ).filter((eachUtility) => this.matchesUtility(className, eachUtility))
+      if (staticUtilities.length) return staticUtilities
     }
+
+    /**
+     * 5. enum pattern
+     * @example text-center bg-cover
+     */
+    for (const eachUtility of this.patternMatcherIndex
+      ? this.patternMatcherIndex.get(getMatchName(className)) || []
+      : this.patternMatcherUtilities) {
+      if (this.matchesUtility(className, eachUtility, 'pattern')) return [eachUtility]
+    }
+    return []
   }
 
   private createGroupUtility(className: string, fixedClass?: string, mode?: string, branchIndex = 0, stateBranches?: Utility['stateBranches']): Utility | undefined {
@@ -537,142 +548,22 @@ export default class StetCSS {
     return utilities
   }
 
-  private matchRawManagedClassName(className: string): CompiledUtility | undefined {
-    const classKey = getClassKey(className)
-    if (!classKey) return
-
-    for (const eachUtility of this.variableMatcherIndex.get(classKey) || []) {
-      if (this.matchesUtility(className, eachUtility, 'variable')) return eachUtility
-    }
-
-    for (const eachUtility of this.valueMatcherIndex.get(classKey) || []) {
-      if (this.matchesUtility(className, eachUtility, 'value')) return eachUtility
-    }
-
-    for (const eachUtility of this.keyMatcherIndex.get(classKey) || []) {
-      if (this.matchesUtility(className, eachUtility, 'key')) return eachUtility
-    }
-
-    if (this.patternMatcherIndex) {
-      for (const eachUtility of this.patternMatcherIndex.get(getMatchName(className)) || []) {
-        if (this.matchesUtility(className, eachUtility, 'pattern')) return eachUtility
-      }
-    } else {
-      for (const eachUtility of this.patternMatcherUtilities) {
-        if (this.matchesUtility(className, eachUtility, 'pattern')) return eachUtility
-      }
-    }
-  }
-
   match(className: string): CompiledUtility | undefined {
     if (this.isGroupClassName(className)) return builtinGroupUtility
     if (this.hasClassKey(className)) {
-      const rawRegisteredUtility = this.matchRawManagedClassName(className)
+      const rawRegisteredUtility = this.matchClassName(className, true)[0]
       if (rawRegisteredUtility) return rawRegisteredUtility
     }
-    return this.matchResolvedClassName(this.canonicalizeClassName(className).className)
-  }
-
-  private matchAllResolvedClassName(className: string): CompiledUtility[] {
-    const classKey = getClassKey(className)
-
-    /**
-     * 1. variable
-     * @example fg:primary bg:blue
-     */
-    for (const eachUtility of classKey ? this.variableMatcherIndex.get(classKey) || [] : []) {
-      if (this.matchesUtility(className, eachUtility, 'variable')) return [eachUtility]
-    }
-
-    /**
-     * 2. value (ambiguous key with raw color/number/image)
-     * @example bg:#fff font:.75rem
-     */
-    for (const eachUtility of classKey ? this.valueMatcherIndex.get(classKey) || [] : []) {
-      if (this.matchesUtility(className, eachUtility, 'value')) return [eachUtility]
-    }
-
-    /**
-     * 3. full key
-     * @example text-align:center color:blue-40
-     */
-    for (const eachUtility of classKey ? this.keyMatcherIndex.get(classKey) || [] : []) {
-      if (this.matchesUtility(className, eachUtility, 'key')) return [eachUtility]
-    }
-
-    /**
-     * 4. arbitrary
-     * @example custom RegExp, utility
-     */
-    const staticUtilities: CompiledUtility[] = []
-    if (this.arbitraryStaticMatcherIndex) {
-      for (const eachUtility of this.arbitraryStaticMatcherIndex.get(getMatchName(className)) || []) {
-        if (this.matchesUtility(className, eachUtility)) staticUtilities.push(eachUtility)
-      }
-    } else {
-      for (const eachUtility of this.arbitraryMatcherUtilities) {
-        if (!this.matchesUtility(className, eachUtility)) continue
-        if (eachUtility.matchers.some((matcher) => matcher.type === 'static')) {
-          staticUtilities.push(eachUtility)
-          continue
-        }
-        return [eachUtility]
-      }
-    }
-    if (staticUtilities.length) return staticUtilities
-
-    /**
-     * 5. enum pattern
-     * @example text-center bg-cover
-     */
-    if (this.patternMatcherIndex) {
-      for (const eachUtility of this.patternMatcherIndex.get(getMatchName(className)) || []) {
-        if (this.matchesUtility(className, eachUtility, 'pattern')) return [eachUtility]
-      }
-    } else {
-      for (const eachUtility of this.patternMatcherUtilities) {
-        if (this.matchesUtility(className, eachUtility, 'pattern')) return [eachUtility]
-      }
-    }
-    return []
-  }
-
-  private matchAllRawManagedClassName(className: string): CompiledUtility[] {
-    const classKey = getClassKey(className)
-    if (!classKey) return []
-
-    for (const eachUtility of this.variableMatcherIndex.get(classKey) || []) {
-      if (this.matchesUtility(className, eachUtility, 'variable')) return [eachUtility]
-    }
-
-    for (const eachUtility of this.valueMatcherIndex.get(classKey) || []) {
-      if (this.matchesUtility(className, eachUtility, 'value')) return [eachUtility]
-    }
-
-    for (const eachUtility of this.keyMatcherIndex.get(classKey) || []) {
-      if (this.matchesUtility(className, eachUtility, 'key')) return [eachUtility]
-    }
-
-    if (this.patternMatcherIndex) {
-      for (const eachUtility of this.patternMatcherIndex.get(getMatchName(className)) || []) {
-        if (this.matchesUtility(className, eachUtility, 'pattern')) return [eachUtility]
-      }
-    } else {
-      for (const eachUtility of this.patternMatcherUtilities) {
-        if (this.matchesUtility(className, eachUtility, 'pattern')) return [eachUtility]
-      }
-    }
-
-    return []
+    return this.matchClassName(this.canonicalizeClassName(className).className)[0]
   }
 
   matchAll(className: string): CompiledUtility[] {
     if (this.isGroupClassName(className)) return [builtinGroupUtility]
     if (this.hasClassKey(className)) {
-      const rawRegisteredUtilities = this.matchAllRawManagedClassName(className)
+      const rawRegisteredUtilities = this.matchClassName(className, true)
       if (rawRegisteredUtilities.length) return rawRegisteredUtilities
     }
-    return this.matchAllResolvedClassName(this.canonicalizeClassName(className).className)
+    return this.matchClassName(this.canonicalizeClassName(className).className)
   }
 
   private parseNativeDeclarationProperty(className: string) {
@@ -840,7 +731,7 @@ export default class StetCSS {
 
     const sourceClassName = className
     if (this.hasClassKey(className)) {
-      const rawRegisteredUtility = this.matchRawManagedClassName(className)
+      const rawRegisteredUtility = this.matchClassName(className, true)[0]
       if (rawRegisteredUtility) {
         const utility = this.createRuleWithDefinition(sourceClassName, rawRegisteredUtility, fixedClass, mode)
         if (utility?.valid) return utility
@@ -850,7 +741,7 @@ export default class StetCSS {
     const canonicalClass = this.canonicalizeClassName(className, fixedClass)
     className = canonicalClass.className
     fixedClass = canonicalClass.fixedClass
-    const sourceRegisteredUtility = this.matchResolvedClassName(sourceClassName)
+    const sourceRegisteredUtility = this.matchClassName(sourceClassName)[0]
     if (sourceRegisteredUtility && !this.matchesExactUtilityDefinition(sourceClassName, sourceRegisteredUtility)) {
       const sourceUtility = this.createRuleWithDefinition(sourceClassName, sourceRegisteredUtility, fixedClass, mode)
       if (sourceUtility?.valid) return sourceUtility
@@ -862,7 +753,7 @@ export default class StetCSS {
     const fastPathNativeUtilities = this.createNativeDeclarationFastPath(className, fixedClass, mode, sourceClassName)
     if (fastPathNativeUtilities.length) return fastPathNativeUtilities[0]
 
-    const registeredUtility = this.matchResolvedClassName(className)
+    const registeredUtility = this.matchClassName(className)[0]
     if (registeredUtility && this.matchesExactUtilityDefinition(className, registeredUtility)) {
       const nativeValueNamespaceUtilities = this.createNativeValueNamespaceFallback(className, fixedClass, mode, sourceClassName)
       if (nativeValueNamespaceUtilities.length) return nativeValueNamespaceUtilities[0]
@@ -884,7 +775,7 @@ export default class StetCSS {
 
     const sourceClassName = className
     if (this.hasClassKey(className)) {
-      const rawRegisteredUtilities = this.matchAllRawManagedClassName(className)
+      const rawRegisteredUtilities = this.matchClassName(className, true)
       const rawUtilities: Utility[] = []
       for (const registeredUtility of rawRegisteredUtilities) {
         const utility = this.createRuleWithDefinition(sourceClassName, registeredUtility, fixedClass, mode)
@@ -902,7 +793,7 @@ export default class StetCSS {
     const canonicalClass = this.canonicalizeClassName(className, fixedClass)
     className = canonicalClass.className
     fixedClass = canonicalClass.fixedClass
-    const sourceRegisteredUtilities = this.matchAllResolvedClassName(sourceClassName)
+    const sourceRegisteredUtilities = this.matchClassName(sourceClassName)
     if (sourceRegisteredUtilities.length && sourceRegisteredUtilities.some((utility) => !this.matchesExactUtilityDefinition(sourceClassName, utility))) {
       const sourceUtilities: Utility[] = []
       let hasInvalidValueSyntax = false
@@ -928,7 +819,7 @@ export default class StetCSS {
     const fastPathNativeUtilities = this.createNativeDeclarationFastPath(className, fixedClass, mode, sourceClassName)
     if (fastPathNativeUtilities.length) return fastPathNativeUtilities
 
-    const registeredUtilities = this.matchAllResolvedClassName(className)
+    const registeredUtilities = this.matchClassName(className)
     if (registeredUtilities.length && registeredUtilities.every((utility) => this.matchesExactUtilityDefinition(className, utility))) {
       const nativeValueNamespaceUtilities = this.createNativeValueNamespaceFallback(className, fixedClass, mode, sourceClassName)
       if (nativeValueNamespaceUtilities.length) return nativeValueNamespaceUtilities
