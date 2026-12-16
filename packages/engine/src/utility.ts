@@ -46,6 +46,17 @@ type ResolvedVariableAlias = {
  */
 const MAX_STATE_BRANCHES = 4096
 
+/**
+ * Each engine's resolved state branches by state token. Every class with one state token
+ * (`:hover@md`) resolves the same branches, from the engine's variants, selectors, conditions and
+ * modes alone, and built branches are never changed. `loadManifest` clears an engine's entry.
+ */
+const stateBranchCache = new WeakMap<StetCSS, Map<string, readonly UtilityStateBranch[] | undefined>>()
+
+export function clearStateBranchCache(css: StetCSS) {
+  stateBranchCache.delete(css)
+}
+
 function isVariantToken(value: string): value is StetCSSManifestVariantToken {
   return /^:{1,2}[-_a-zA-Z][-_a-zA-Z0-9]*$/.test(value) || /^@[-_a-zA-Z][-_a-zA-Z0-9]*$/.test(value)
 }
@@ -628,7 +639,15 @@ export class Utility {
     }
 
     if (!stateBranches) {
-      stateBranches = this.resolveStateBranches(stateToken)
+      let branchesByToken = stateBranchCache.get(css)
+      if (!branchesByToken) stateBranchCache.set(css, branchesByToken = new Map())
+      if (branchesByToken.has(stateToken)) {
+        stateBranches = branchesByToken.get(stateToken)
+      } else {
+        // A token that throws (an undeclared mode) is not stored, so each class reports itself.
+        stateBranches = this.resolveStateBranches(stateToken)
+        branchesByToken.set(stateToken, stateBranches)
+      }
       if (stateBranches && stateBranches.length > 1) this.stateBranches = stateBranches
     }
     if (!stateBranches) {

@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unsafe-declaration-merging */
-import { Utility } from './utility'
+import { Utility, clearStateBranchCache } from './utility'
 import type { Rule } from './rule'
 import Layer, { getLayerRank } from './layer'
 import ThemeLayer from './theme-layer'
@@ -261,6 +261,7 @@ export default class StetCSS {
 
   loadManifest(manifest: StetCSSManifest) {
     const compiledManifest = getCompiledManifest(manifest)
+    clearStateBranchCache(this)
     this.manifest = compiledManifest.manifest
     this.settings = cloneCompiledSettings(compiledManifest.settings)
     this.definedUtilities = compiledManifest.definedUtilities
