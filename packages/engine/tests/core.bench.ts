@@ -40,7 +40,7 @@ const benchOptions = {
 
 let sink = 0
 
-function createPatternBenchmarkManifest(separator: '-' | '_'): StetCSSManifest {
+function createPatternBenchmarkManifest(prefix: (index: number) => string): StetCSSManifest {
   const utilities = Array.from({ length: 100 }, (_, index) => ({
     id: `icon-${index}<left|right>`,
     name: `icon-${index}<left|right>`,
@@ -56,7 +56,7 @@ function createPatternBenchmarkManifest(separator: '-' | '_'): StetCSSManifest {
     },
     matchers: [{
       type: 'pattern',
-      prefix: `icon-${index}${separator}`,
+      prefix: prefix(index),
       values: ['left', 'right']
     }]
   }))
@@ -70,14 +70,18 @@ function createPatternBenchmarkManifest(separator: '-' | '_'): StetCSSManifest {
   }
 }
 
-const indexedPatternManifest = createPatternBenchmarkManifest('-')
-const fallbackPatternManifest = createPatternBenchmarkManifest('_')
+const indexedPatternManifest = createPatternBenchmarkManifest((index) => `icon-${index}-`)
+// A boundary inside a name (`_`) is indexed by the name before it; one leading the name is not.
+const boundaryPatternManifest = createPatternBenchmarkManifest((index) => `icon-${index}_`)
+const fallbackPatternManifest = createPatternBenchmarkManifest((index) => `_icon-${index}-`)
 const indexedPatternClassNames = Array.from({ length: 100 }, (_, index) => `icon-${index}-left`)
-const fallbackPatternClassNames = Array.from({ length: 100 }, (_, index) => `icon-${index}_left`)
+const boundaryPatternClassNames = Array.from({ length: 100 }, (_, index) => `icon-${index}_left`)
+const fallbackPatternClassNames = Array.from({ length: 100 }, (_, index) => `_icon-${index}-left`)
 
 describe('StetCSS engine hot paths', () => {
   const hotCSS = StetCSS.create({ manifest: defaultManifest, ...options })
   const indexedPatternCSS = StetCSS.create({ manifest: indexedPatternManifest, ...options })
+  const boundaryPatternCSS = StetCSS.create({ manifest: boundaryPatternManifest, ...options })
   const fallbackPatternCSS = StetCSS.create({ manifest: fallbackPatternManifest, ...options })
 
   for (let index = 0; index < 10_000; index++) {
@@ -118,6 +122,15 @@ describe('StetCSS engine hot paths', () => {
     let total = 0
     for (let index = 0; index < 10_000; index++) {
       const utility = indexedPatternCSS.match(indexedPatternClassNames[index % indexedPatternClassNames.length])
+      if (utility) total += utility.order
+    }
+    sink = total
+  }, benchOptions)
+
+  bench('match indexed pattern utilities with a boundary inside the name', () => {
+    let total = 0
+    for (let index = 0; index < 10_000; index++) {
+      const utility = boundaryPatternCSS.match(boundaryPatternClassNames[index % boundaryPatternClassNames.length])
       if (utility) total += utility.order
     }
     sink = total
