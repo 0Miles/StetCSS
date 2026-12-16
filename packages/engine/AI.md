@@ -11,6 +11,7 @@ Executes `StetCSSManifest` values: class matching, value, selector, and conditio
 
 - **Runtime surface**: `@stet-css/runtime` extends `StetCSS`, so `src/core.ts` and every root value export ship to browsers. Put lint, language, and compiler-only helpers in the `./inspect` or `./compiler` subpaths.
 - **Manifest payload**: keep compiled indexes and caches out of `StetCSSManifest`; serializing one into it needs a browser payload measurement first.
+- **Match indexes** (`src/compile-manifest.ts`): static and pattern names are indexed by their match name, the name up to its first boundary (`user-select` for `user-select:none`), and every candidate is still checked with its full matcher. A name that starts with a boundary turns its index off, and every class then scans all those utilities: keep such names out of the preset (`tests/match-indexes.test.ts` checks the preset stays indexed and that indexed matching equals the scan).
 - **Order and globals**: compiled utility order, `compareRulePriority`, layer insertion, and variable and animation token counts (seeded from `emittedGlobals`) decide the output as much as each rule's text; treat a change in any of them as a CSS output change.
 
 ## Validation

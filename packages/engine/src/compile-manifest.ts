@@ -130,11 +130,18 @@ function getVariableKeyByNamespace(variableName: string, namespace: string) {
   return negative ? '-' + key : key
 }
 
-function isIndexableMatchName(name: string) {
-  for (let index = 0; index < name.length; index++) {
-    if (MATCH_NAME_BOUNDARY.has(name[index])) return false
+/**
+ * The index key of a static or pattern name: the match name every class it matches shares, which
+ * is the name up to its first boundary (`user-select` for `user-select:none`, since a class
+ * matching that name starts with it). `undefined` for a name that starts with a boundary, whose
+ * classes share no match name.
+ */
+function getMatchNameIndexKey(name: string) {
+  if (MATCH_NAME_BOUNDARY.has(name[0])) return
+  for (let index = 1; index < name.length; index++) {
+    if (MATCH_NAME_BOUNDARY.has(name[index])) return name.slice(0, index)
   }
-  return true
+  return name
 }
 
 function pushIndexedUtility(index: Map<string, CompiledUtility[]>, key: string, utility: CompiledUtility) {
@@ -168,10 +175,8 @@ function createPatternMatcherIndex(utilities: CompiledUtility[]) {
     for (const matcher of utility.matchers) {
       if (matcher.type !== 'pattern') continue
       for (const value of matcher.values) {
-        const name = matcher.prefix + value
-        if (isIndexableMatchName(name)) {
-          pushIndexedUtility(index, name, utility)
-        }
+        const key = getMatchNameIndexKey(matcher.prefix + value)
+        if (key !== undefined) pushIndexedUtility(index, key, utility)
       }
     }
   }
@@ -182,7 +187,7 @@ function canIndexPatternUtilities(utilities: CompiledUtility[]) {
   return utilities.every((utility) =>
     utility.matchers.every((matcher) =>
       matcher.type !== 'pattern'
-      || matcher.values.every((value) => isIndexableMatchName(matcher.prefix + value))
+      || matcher.values.every((value) => getMatchNameIndexKey(matcher.prefix + value) !== undefined)
     )
   )
 }
@@ -191,9 +196,8 @@ function createStaticMatcherIndex(utilities: CompiledUtility[]) {
   const index = new Map<string, CompiledUtility[]>()
   for (const utility of utilities) {
     for (const matcher of utility.matchers) {
-      if (matcher.type === 'static' && isIndexableMatchName(matcher.name)) {
-        pushIndexedUtility(index, matcher.name, utility)
-      }
+      const key = matcher.type === 'static' ? getMatchNameIndexKey(matcher.name) : undefined
+      if (key !== undefined) pushIndexedUtility(index, key, utility)
     }
   }
   return index
@@ -202,7 +206,7 @@ function createStaticMatcherIndex(utilities: CompiledUtility[]) {
 function canIndexStaticOnlyUtilities(utilities: CompiledUtility[]) {
   return utilities.every((utility) =>
     utility.matchers.length
-    && utility.matchers.every((matcher) => matcher.type === 'static' && isIndexableMatchName(matcher.name))
+    && utility.matchers.every((matcher) => matcher.type === 'static' && getMatchNameIndexKey(matcher.name) !== undefined)
   )
 }
 
