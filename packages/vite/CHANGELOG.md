@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1](https://github.com/0Miles/StetCSS/compare/vite-v0.5.0...vite-v0.5.1) (2026-12-18)
+
+
+### Miscellaneous Chores
+
+* **vite:** Synchronize stet-css versions
+
 ## [0.5.0](https://github.com/0Miles/StetCSS/compare/vite-v0.4.0...vite-v0.5.0) (2026-12-14)
 
 
