@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1](https://github.com/0Miles/StetCSS/compare/source-v0.5.0...source-v0.5.1) (2026-12-18)
+
+
+### Performance Improvements
+
+* **source:** add class string candidates straight to the file's class set ([f603ba9](https://github.com/0Miles/StetCSS/commit/f603ba9218a0c06ad6ad50f9a1a87eab0542b567)), refs [#329](https://github.com/0Miles/StetCSS/issues/329)
+
 ## [0.5.0](https://github.com/0Miles/StetCSS/compare/source-v0.4.0...source-v0.5.0) (2026-12-14)
 
 
