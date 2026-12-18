@@ -1,6 +1,6 @@
 import { decodeStetCSSHTMLAttributeValue } from '@stet-css/lexer/character-reference'
 import { Parser } from 'htmlparser2'
-import { addClassString } from './class-string'
+import { addClassStringOnce } from './class-string'
 import { extractOxcClasses } from './oxc'
 import type { SourceAdapter } from './types'
 
@@ -8,7 +8,7 @@ export const HTML_SOURCE_EXT = /\.html?(?:\?|$)/
 
 export function extractHTMLClasses(source: string, content: string): string[] {
   const classes = new Set<string>()
-  const classStringCache = new Map<string, string[]>()
+  const addedClassStrings = new Set<string>()
   let scriptDepth = 0
   let scriptContent = ''
 
@@ -29,7 +29,7 @@ export function extractHTMLClasses(source: string, content: string): string[] {
       // The parser hands the value over as written; the browser reads its character references.
       const classList = attributes.class
       if (classList) {
-        addClassString(classes, classList.includes('&') ? decodeStetCSSHTMLAttributeValue(classList).value : classList, classStringCache)
+        addClassStringOnce(classes, classList.includes('&') ? decodeStetCSSHTMLAttributeValue(classList).value : classList, addedClassStrings)
       }
     },
     ontext(text) {

@@ -1,4 +1,4 @@
-import { extractClassCandidates } from '../extract-class-candidates'
+import { addClassCandidates, extractClassCandidates } from '../extract-class-candidates'
 import { addClassBindingClasses } from './class-binding'
 import { extractOxcClasses } from './oxc'
 import { loadOptionalPeer } from './optional-peer'
@@ -46,10 +46,7 @@ function isSvelteSource(source: string) {
 }
 
 function addClassString(classes: Set<string>, value: string | undefined) {
-  if (!value) return
-  for (const className of extractClassCandidates(value)) {
-    if (className) classes.add(className)
-  }
+  if (value) addClassCandidates(classes, value)
 }
 
 function addOxc(classes: Set<string>, source: string, content: string) {

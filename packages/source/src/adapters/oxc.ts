@@ -1,6 +1,6 @@
 import { decodeStetCSSJSXAttributeString } from '@stet-css/lexer/character-reference'
 import { visitorKeys, type ParserOptions } from 'oxc-parser'
-import { addClassString } from './class-string'
+import { addClassStringOnce } from './class-string'
 import { parseOxcOnSourceStack, type OxcErrorFilter } from './oxc-stack'
 import { extractClassCandidates } from '../extract-class-candidates'
 import { removeTemplateFragments } from '../template-placeholders'
@@ -83,12 +83,12 @@ function getJSXAttributeStringValue(node: OxcNode) {
  * fragment of a class that only exists at runtime (`grid-` in `grid-${size}`), so it is left out,
  * as text extraction leaves it out.
  */
-function addTemplateLiteralClasses(classes: Set<string>, node: OxcNode, cache: Map<string, string[]>) {
+function addTemplateLiteralClasses(classes: Set<string>, node: OxcNode, added: Set<string>) {
   const quasis = node.quasis || []
   quasis.forEach((quasi, index) => {
     const text = quasi?.value?.cooked ?? quasi?.value?.raw
     if (!text) return
-    addClassString(classes, removeTemplateFragments(text, index > 0, index < quasis.length - 1), cache)
+    addClassStringOnce(classes, removeTemplateFragments(text, index > 0, index < quasis.length - 1), added)
   })
 }
 
@@ -117,7 +117,7 @@ export function extractParsedOxcClasses(source: string, content: string, parse: 
   if (!program) return extractClassCandidates(content)
 
   const classes = new Set<string>()
-  const classStringCache = new Map<string, string[]>()
+  const addedClassStrings = new Set<string>()
   const stack: unknown[] = [program]
   while (stack.length) {
     const node = stack.pop()
@@ -127,15 +127,15 @@ export function extractParsedOxcClasses(source: string, content: string, parse: 
     if (node.type === 'JSXAttribute') {
       const value = getJSXAttributeStringValue(node)
       if (value !== undefined) {
-        addClassString(classes, value, classStringCache)
+        addClassStringOnce(classes, value, addedClassStrings)
         continue
       }
     }
 
     if (node.type === 'Literal' && typeof node.value === 'string') {
-      addClassString(classes, node.value, classStringCache)
+      addClassStringOnce(classes, node.value, addedClassStrings)
     } else if (node.type === 'TemplateLiteral') {
-      addTemplateLiteralClasses(classes, node, classStringCache)
+      addTemplateLiteralClasses(classes, node, addedClassStrings)
     }
 
     const keys = visitorKeys[node.type] || []

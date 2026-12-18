@@ -1,4 +1,4 @@
-import { splitASCIIWhitespace, STET_CSS_VALUE_UNIT_PATTERN } from '@stet-css/lexer'
+import { STET_CSS_VALUE_UNIT_PATTERN } from '@stet-css/lexer'
 import {
   getGroupBody,
   hasBraceGroup,
@@ -302,12 +302,31 @@ function extractBlockCandidates(block: string): readonly string[] {
 
 // ─── Public API ──────────────────────────────────────────────────────────────
 
-export function extractClassCandidates(content: string): string[] {
+/**
+ * Adds the candidates `content` yields to `classes`, in order. Adding each block's candidates
+ * straight to the caller's set gives the order `extractClassCandidates` then adding gives: a class
+ * already in the set keeps its place either way.
+ */
+export function addClassCandidates(classes: Set<string>, content: string) {
   if (MAY_PRE_EXCLUDE.test(content)) content = removeTemplatePlaceholders(preExclude(content))
   // Split on ASCII whitespace only, as the DOM splits a class list: a no-break space joins classes.
-  const classCandidates = new Set<string>()
-  for (const block of splitASCIIWhitespace(content)) {
-    for (const candidate of extractBlockCandidates(block)) classCandidates.add(candidate)
+  // The loop splits as `splitASCIIWhitespace` from the lexer does, without its array.
+  let start = -1
+  for (let index = 0; index <= content.length; index++) {
+    const code = index < content.length ? content.charCodeAt(index) : 32
+    if (code === 32 || code === 9 || code === 10 || code === 12 || code === 13) {
+      if (start >= 0) {
+        for (const candidate of extractBlockCandidates(content.slice(start, index))) classes.add(candidate)
+        start = -1
+      }
+    } else if (start < 0) {
+      start = index
+    }
   }
+}
+
+export function extractClassCandidates(content: string): string[] {
+  const classCandidates = new Set<string>()
+  addClassCandidates(classCandidates, content)
   return [...classCandidates]
 }
