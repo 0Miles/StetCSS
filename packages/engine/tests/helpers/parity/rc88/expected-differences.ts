@@ -313,7 +313,7 @@ export const rc88ExpectedDifferences: ExpectedParityDifference[] = [
       (!expected.error && !expected.rules.length && exceedsClassNesting(difference.className!))
   },
   {
-    reason: 'StetCSS generates no rule for a class whose state calls a name with no selector characters, `top:$(x)` or `fg:red::(x)`; rc.88 throws (#338: 0d7a245f3)',
+    reason: 'StetCSS generates no rule for a class whose state calls a name with no selector characters, `top:$(x)` or `fg:red::(x)`; rc.88 throws (#338: ae5b8ba93)',
     match: (_, { expected, actual }) => !expected.error && !expected.rules.length &&
       actual.error === 'TypeError: Cannot set properties of undefined (setting \'children\')'
   },
