@@ -73,20 +73,23 @@ export function scanHTMLClasses(content: string): HTMLClassScan {
  * Class attribute and script candidates in the order the file holds them: each script's
  * candidates go in at its `at`, and a candidate seen before keeps its first place.
  */
-export function extractHTMLClasses(source: string, content: string): string[] {
-  const { classes, scripts } = scanHTMLClasses(content)
+export function mergeHTMLClassScan(source: string, { classes, scripts }: HTMLClassScan): string[] {
   if (!scripts.length) return classes
   const merged = new Set<string>()
   let from = 0
-  for (const { at, content: scriptContent } of scripts) {
+  for (const { at, content } of scripts) {
     for (let index = from; index < at; index++) merged.add(classes[index])
     from = at
-    for (const className of extractOxcClasses(`${source}.js`, scriptContent)) {
+    for (const className of extractOxcClasses(`${source}.js`, content)) {
       if (className) merged.add(className)
     }
   }
   for (let index = from; index < classes.length; index++) merged.add(classes[index])
   return [...merged]
+}
+
+export function extractHTMLClasses(source: string, content: string): string[] {
+  return mergeHTMLClassScan(source, scanHTMLClasses(content))
 }
 
 export function htmlAdapter(): SourceAdapter {

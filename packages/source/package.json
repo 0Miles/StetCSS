@@ -7,7 +7,8 @@
     "dev": "tsdown --config ../../shared/tsdown-package.config.ts --watch",
     "lint": "eslint",
     "type-check": "tsc -b tsconfig.typecheck.json",
-    "test": "vitest"
+    "test": "vitest",
+    "test:binding": "vitest run --config vitest.binding.config.ts"
   },
   "license": "MIT",
   "description": "Source class extraction helpers for StetCSS tooling",

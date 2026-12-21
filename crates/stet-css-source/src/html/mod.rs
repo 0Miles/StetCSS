@@ -8,7 +8,7 @@ mod tokenizer;
 
 use crate::character_reference::decode_html_attribute_value;
 use crate::extract::{BlockCache, ClassCandidates, add_class_candidates};
-use std::collections::HashSet;
+use crate::hash::FastHashSet;
 use tokenizer::{Callbacks, Tokenizer};
 
 /// The text of a `<script>` element, taken when its outermost one closes.
@@ -36,31 +36,43 @@ pub fn scan_html_classes(content: &str) -> HtmlClasses {
 /// [`scan_html_classes`], with the block cache of text extraction kept by the caller: the TS
 /// extractor shares one cache across every file.
 pub fn scan_html_classes_with_cache(content: &str, cache: &mut BlockCache) -> HtmlClasses {
-    let mut parser = Parser::new(content, Handler::new(cache));
-    Tokenizer::new(content).run(&mut parser);
-    let handler = parser.handler;
+    let mut classes = ClassCandidates::new();
+    let scripts = scan_html_classes_into(content, cache, &mut classes);
     HtmlClasses {
-        classes: handler.classes.into_vec(),
-        scripts: handler.scripts,
+        classes: classes.into_vec(),
+        scripts,
     }
+}
+
+/// [`scan_html_classes_with_cache`], adding the class candidates to `classes`, which should
+/// start empty since `HtmlScript::at` counts it, and returning the scripts. The candidates stay
+/// shared with `cache`, so a caller that encodes them copies their text once.
+pub fn scan_html_classes_into(
+    content: &str,
+    cache: &mut BlockCache,
+    classes: &mut ClassCandidates,
+) -> Vec<HtmlScript> {
+    let mut parser = Parser::new(content, Handler::new(cache, classes));
+    Tokenizer::new(content).run(&mut parser);
+    parser.handler.scripts
 }
 
 /// The `Parser` callbacks `scanHTMLClasses` passes.
 struct Handler<'c> {
-    classes: ClassCandidates,
+    classes: &'c mut ClassCandidates,
     cache: &'c mut BlockCache,
-    added_class_strings: HashSet<String>,
+    added_class_strings: FastHashSet<Box<str>>,
     script_depth: usize,
     script_content: String,
     scripts: Vec<HtmlScript>,
 }
 
 impl<'c> Handler<'c> {
-    fn new(cache: &'c mut BlockCache) -> Self {
+    fn new(cache: &'c mut BlockCache, classes: &'c mut ClassCandidates) -> Self {
         Self {
-            classes: ClassCandidates::new(),
+            classes,
             cache,
-            added_class_strings: HashSet::new(),
+            added_class_strings: FastHashSet::default(),
             script_depth: 0,
             script_content: String::new(),
             scripts: Vec::new(),
@@ -84,8 +96,9 @@ impl<'c> Handler<'c> {
             class
         };
         // `addClassStringOnce`: a value added before adds nothing.
-        if self.added_class_strings.insert(value.to_string()) {
-            add_class_candidates(&mut self.classes, self.cache, value);
+        if !self.added_class_strings.contains(value) {
+            self.added_class_strings.insert(value.into());
+            add_class_candidates(self.classes, self.cache, value);
         }
     }
 
@@ -252,7 +265,11 @@ fn to_lower_case(name: &str) -> String {
 struct Parser<'a, 'c> {
     buffer: &'a str,
     tag_name: String,
-    attrib_name: String,
+    /// Whether the attribute being read is `class`: its name lowercased, as `toLowerCase` does,
+    /// is `class`. No other character lowercases to these ASCII letters, so ASCII case folding
+    /// decides it.
+    attrib_is_class: bool,
+    /// The value of a `class` attribute the opening tag still reads; other values are not kept.
     attrib_value: String,
     /// `attribs` in TS: `None` when the opening tag reports no `onopentag`; otherwise its first
     /// `class` value, once seen.
@@ -269,13 +286,18 @@ impl<'a, 'c> Parser<'a, 'c> {
         Self {
             buffer,
             tag_name: String::new(),
-            attrib_name: String::new(),
+            attrib_is_class: false,
             attrib_value: String::new(),
             attribs: None,
             stack: Vec::new(),
             foreign_context: vec![ForeignContext::None],
             handler,
         }
+    }
+
+    /// Whether the attribute being read is the opening tag's first `class`.
+    fn reads_class(&self) -> bool {
+        self.attrib_is_class && self.attribs == Some(None)
     }
 
     fn current_foreign_context(&self) -> Option<ForeignContext> {
@@ -414,20 +436,19 @@ impl Callbacks for Parser<'_, '_> {
     }
 
     fn on_attrib_name(&mut self, start: usize, end: usize) {
-        self.attrib_name = to_lower_case(&self.buffer[start..end]);
+        self.attrib_is_class = self.buffer[start..end].eq_ignore_ascii_case("class");
     }
 
     fn on_attrib_data(&mut self, start: usize, end: usize) {
-        self.attrib_value.push_str(&self.buffer[start..end]);
+        if self.reads_class() {
+            self.attrib_value.push_str(&self.buffer[start..end]);
+        }
     }
 
     fn on_attrib_end(&mut self) {
-        let value = std::mem::take(&mut self.attrib_value);
         // The first attribute of a name wins; the handler reads only `class`.
-        if let Some(class @ None) = &mut self.attribs
-            && self.attrib_name == "class"
-        {
-            *class = Some(value);
+        if self.reads_class() {
+            self.attribs = Some(Some(std::mem::take(&mut self.attrib_value)));
         }
     }
 

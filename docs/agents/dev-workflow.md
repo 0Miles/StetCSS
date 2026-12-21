@@ -5,7 +5,7 @@
 **環境**
 
 - Node 24（`.nvmrc`）與 Bun 1.4.4（`package.json` 的 `packageManager`）。shell 先找到別的 Node 版本時，先切到 v24 再跑。
-- Rust 1.100.1，只寫在 `rust-toolchain.toml`（含 clippy、rustfmt）。先裝 rustup（例如 `brew install rustup`，再把 `$(brew --prefix rustup)/bin` 加進 `PATH`；或用 rustup.rs 的官方安裝程式），在 repo 裡第一次跑 `cargo` 時 rustup 會照這個檔裝好指定版本與元件。升級 Rust 只改這個檔。
+- Rust 1.100.1，只寫在 `rust-toolchain.toml`（含 clippy、rustfmt 與 source binding 的 Wasm 備援要用的 `wasm32-unknown-unknown` target）。先裝 rustup（例如 `brew install rustup`，再把 `$(brew --prefix rustup)/bin` 加進 `PATH`；或用 rustup.rs 的官方安裝程式），在 repo 裡第一次跑 `cargo` 時 rustup 會照這個檔裝好指定版本與元件。升級 Rust 只改這個檔。
 - `bun.lock` 有變動時，或在新的 worktree 裡，先跑 `bun install --frozen-lockfile`。worktree 不共用 `node_modules`。
 - 第一次跑全套之前先裝 Playwright 的瀏覽器：`bun x --no-install playwright install --only-shell chromium firefox`。runtime 的 e2e 用 Firefox；`check` 裡 vite、webpack 的測試與 next 的 e2e 用 Chromium。
 
@@ -14,7 +14,7 @@
 - **單跑一支測試**：`bun run --filter <套件名> test -- --run <相對套件目錄的測試檔>`，例如 `bun run --filter @stet-css/lexer test -- --run tests/class.test.ts`。
 - **單一套件的 lint**：`bun run --filter <套件名> lint`。
 - **單一套件的型別檢查**：`bun run --filter <套件名> type-check`。
-- **Rust**：`bun run check:rust` 跑整個 Cargo workspace（`crates/`）的 `cargo fmt --check`、`cargo clippy -D warnings` 與 `cargo test`；單一 crate 用 `cargo test -p <crate>`。
+- **Rust**：`bun run check:rust` 跑整個 Cargo workspace（`crates/`）的 `cargo fmt --check`、`cargo clippy -D warnings`（binding 另跑一次 wasm32）與 `cargo test`，再用 `bun run build:source-binding` 建出 `@stet-css/source` 的 napi addon 與 Wasm 模組，跑 `packages/source` 的 `test:binding`；單一 crate 用 `cargo test -p <crate>`。量速度時用 `bun run build:source-binding --release`。
 - **建置**：`--filter` 單跑不會先建置。turbo 的 `test` 和 `lint` 依賴 `build`（見 `turbo.json`），所以單跑結果和 `bun run check` 不一致時，先跑 `bun run build` 再試一次。
 
 **結束前的全套**

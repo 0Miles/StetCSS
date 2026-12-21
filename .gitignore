@@ -81,3 +81,7 @@ packages/nuxt/playground/.output
 
 # Cargo build output (Rust crates live in crates/)
 /target
+
+# Local builds of the source binding (bun run build:source-binding)
+/packages/source/native/
+/packages/source/wasm/

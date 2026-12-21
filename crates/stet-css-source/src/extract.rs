@@ -7,6 +7,7 @@
 //! 4. trim a leading `name=` and trailing punctuation;
 //! 5. drop tokens that look like things other than classes.
 
+use crate::hash::{FastHashMap, FastHashSet};
 use crate::js::{
     has_line_terminator, is_ascii_whitespace, is_js_whitespace, is_word, replace_first, utf16_len,
 };
@@ -18,10 +19,20 @@ use crate::scans::{
     remove_style_tags, trim_trailing,
 };
 use crate::units::VALUE_UNITS;
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
+use std::rc::Rc;
 
 const MANY_COMPLETE_STRINGS: usize = 8;
 const SPLIT_SENTINEL_TEXT: &str = "SPLIT_BY_THIS";
+
+/// `content.contains(needle)` for the short literals here: a plain scan, where `str::contains`
+/// sets up a two-way searcher that costs more than the short blocks it searches.
+fn has(content: &str, needle: &str) -> bool {
+    content
+        .as_bytes()
+        .windows(needle.len())
+        .any(|window| window == needle.as_bytes())
+}
 
 fn is_quote(byte: u8) -> bool {
     matches!(byte, b'"' | b'\'' | b'`')
@@ -174,6 +185,10 @@ fn keep_complete_string_and_process_content(
 // ─── Blocks ──────────────────────────────────────────────────────────────────
 
 fn split_string_by_quotation(content: &str) -> Vec<String> {
+    // With no quote there is no complete string to keep and nothing to split on.
+    if !content.bytes().any(is_quote) && !has(content, SPLIT_SENTINEL_TEXT) {
+        return vec![content.to_string()];
+    }
     let joined = keep_complete_string_and_process_content(content, |content| {
         content
             .split(|ch: char| ch.is_ascii() && is_quote(ch as u8))
@@ -199,6 +214,17 @@ fn trim_leading(content: &str) -> &str {
 
 /// Strips a leading `name=` and trailing punctuation to a fixed point.
 fn trim_string(content: &str) -> String {
+    // With no quote there is no complete string to keep, and each pass only shortens a slice.
+    if !content.bytes().any(is_quote) {
+        let mut content = content;
+        loop {
+            let trimmed = trim_trailing(trim_leading(content));
+            if trimmed.len() == content.len() || trimmed.is_empty() {
+                return trimmed.to_string();
+            }
+            content = trimmed;
+        }
+    }
     let mut content = content.to_string();
     loop {
         let before = content.clone();
@@ -359,15 +385,15 @@ fn is_url(content: &str) -> bool {
 fn is_rejected(content: &str) -> bool {
     content.ends_with(';')
         || has_tag(content)
-        || content.contains("${")
-        || content.contains("{{")
+        || has(content, "${")
+        || has(content, "{{")
         || is_at_rule_like(content)
         || is_home_path(content)
         || content.starts_with("$(")
         || is_url(content)
-        || content.contains(":[")
-        || content.contains("**")
-        || content.contains("function(")
+        || has(content, ":[")
+        || has(content, "**")
+        || has(content, "function(")
 }
 
 fn need_exclude(content: &str) -> bool {
@@ -427,21 +453,25 @@ fn check_to_exclude(content: &str) -> bool {
 /// `/["'`]|\/[*/]|<!--|<style|\$\{|import|require|\n(?:export|function|class)/`: text without a
 /// match passes pre-exclude and placeholder removal unchanged.
 fn may_pre_exclude(content: &str) -> bool {
-    content.bytes().any(is_quote)
-        || [
-            "/*",
-            "//",
-            "<!--",
-            "<style",
-            "${",
-            "import",
-            "require",
-            "\nexport",
-            "\nfunction",
-            "\nclass",
-        ]
-        .iter()
-        .any(|trigger| content.contains(trigger))
+    // `MAY_PRE_EXCLUDE` in one pass.
+    let bytes = content.as_bytes();
+    bytes.iter().enumerate().any(|(index, &byte)| {
+        let rest = &bytes[index + 1..];
+        match byte {
+            b'"' | b'\'' | b'`' => true,
+            b'/' => matches!(rest.first(), Some(b'*' | b'/')),
+            b'<' => rest.starts_with(b"!--") || rest.starts_with(b"style"),
+            b'$' => rest.first() == Some(&b'{'),
+            b'i' => rest.starts_with(b"mport"),
+            b'r' => rest.starts_with(b"equire"),
+            b'\n' => {
+                rest.starts_with(b"export")
+                    || rest.starts_with(b"function")
+                    || rest.starts_with(b"class")
+            }
+            _ => false,
+        }
+    })
 }
 
 fn pre_exclude(content: &str) -> String {
@@ -483,11 +513,12 @@ pub fn extract_block_candidates(block: &str) -> Vec<String> {
     candidates
 }
 
-/// Class candidates in insertion order, without duplicates.
+/// Class candidates in insertion order, without duplicates. A candidate is shared with the
+/// [`BlockCache`] it came from, so adding one copies no text.
 #[derive(Debug, Default, Clone)]
 pub struct ClassCandidates {
-    seen: HashSet<String>,
-    list: Vec<String>,
+    seen: FastHashSet<Rc<str>>,
+    list: Vec<Rc<str>>,
 }
 
 impl ClassCandidates {
@@ -496,22 +527,22 @@ impl ClassCandidates {
     }
 
     /// Adds `candidate` unless it is already here; a class already here keeps its place.
-    pub fn add(&mut self, candidate: String) {
-        if !self.seen.contains(&candidate) {
-            self.seen.insert(candidate.clone());
-            self.list.push(candidate);
+    pub fn add(&mut self, candidate: &Rc<str>) {
+        if !self.seen.contains(&**candidate) {
+            self.seen.insert(Rc::clone(candidate));
+            self.list.push(Rc::clone(candidate));
         }
     }
 
     /// Adds `candidate` unless it is already here.
     pub fn add_str(&mut self, candidate: &str) {
         if !self.seen.contains(candidate) {
-            self.add(candidate.to_string());
+            self.add(&Rc::from(candidate));
         }
     }
 
-    pub fn as_slice(&self) -> &[String] {
-        &self.list
+    pub fn iter(&self) -> impl ExactSizeIterator<Item = &str> {
+        self.list.iter().map(|candidate| &**candidate)
     }
 
     pub fn len(&self) -> usize {
@@ -524,6 +555,9 @@ impl ClassCandidates {
 
     pub fn into_vec(self) -> Vec<String> {
         self.list
+            .iter()
+            .map(|candidate| candidate.to_string())
+            .collect()
     }
 }
 
@@ -532,7 +566,8 @@ impl ClassCandidates {
 /// shared across calls. The cache clears when it fills, which bounds memory in long-running hosts.
 #[derive(Debug, Default)]
 pub struct BlockCache {
-    blocks: HashMap<String, Vec<String>>,
+    index: FastHashMap<Box<str>, usize>,
+    lists: Vec<Vec<Rc<str>>>,
 }
 
 impl BlockCache {
@@ -544,15 +579,21 @@ impl BlockCache {
     }
 
     /// The candidates `block` yields, computed once while cached.
-    pub fn candidates(&mut self, block: &str) -> &[String] {
-        if !self.blocks.contains_key(block) {
-            if self.blocks.len() >= Self::LIMIT {
-                self.blocks.clear();
-            }
-            self.blocks
-                .insert(block.to_string(), extract_block_candidates(block));
+    pub fn candidates(&mut self, block: &str) -> &[Rc<str>] {
+        if let Some(&position) = self.index.get(block) {
+            return &self.lists[position];
         }
-        &self.blocks[block]
+        if self.index.len() >= Self::LIMIT {
+            self.index.clear();
+            self.lists.clear();
+        }
+        let list = extract_block_candidates(block)
+            .into_iter()
+            .map(Rc::from)
+            .collect();
+        self.index.insert(block.into(), self.lists.len());
+        self.lists.push(list);
+        self.lists.last().unwrap()
     }
 }
 
@@ -566,11 +607,17 @@ pub fn add_class_candidates(classes: &mut ClassCandidates, cache: &mut BlockCach
     } else {
         content
     };
-    for block in content.split(|ch: char| ch.is_ascii() && is_ascii_whitespace(ch as u8)) {
-        if !block.is_empty() {
-            for candidate in cache.candidates(block) {
-                classes.add_str(candidate);
+    let bytes = content.as_bytes();
+    let mut start = 0;
+    for end in 0..=bytes.len() {
+        if end == bytes.len() || is_ascii_whitespace(bytes[end]) {
+            if end > start {
+                // ASCII whitespace ends every block, so both ends are character boundaries.
+                for candidate in cache.candidates(&content[start..end]) {
+                    classes.add(candidate);
+                }
             }
+            start = end + 1;
         }
     }
 }

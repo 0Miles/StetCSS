@@ -4,3 +4,5 @@
 channel = "1.100.1"
 profile = "minimal"
 components = ["clippy", "rustfmt"]
+# The Wasm fallback of the source binding (crates/stet-css-source-binding).
+targets = ["wasm32-unknown-unknown"]
