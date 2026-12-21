@@ -31,6 +31,7 @@
     "check:release": "node scripts/check-release-manifest.mjs",
     "check:release-tags": "node scripts/check-release-tags.mjs",
     "check:naming": "node scripts/check-naming.mjs",
+    "check:rust": "node scripts/check-rust.mjs",
     "check:packages": "bun run build && node scripts/check-package-contents.mjs",
     "parity:corpus": "node scripts/parity-corpus.mjs",
     "test": "node scripts/with-typescript-tooling-compat.mjs turbo run test --filter=\"./packages/*\"",
