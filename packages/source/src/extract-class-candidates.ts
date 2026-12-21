@@ -241,7 +241,10 @@ function checkToExclude(content: string): boolean {
   const checkContent = protectedContent?.content ?? content
   const groupBody = getGroupBody(checkContent)
   if (groupBody !== undefined) {
-    return groupBody.split(';').some(needExclude)
+    // The engine skips empty declarations, as from a trailing `;` (`{pl:8px;}`), so they decide
+    // nothing; a group with no declaration at all generates nothing.
+    const declarations = groupBody.split(';').filter(Boolean)
+    return !declarations.length || declarations.some(needExclude)
   }
   return needExclude(checkContent) || hasUnclosedBrackets(content)
 }
