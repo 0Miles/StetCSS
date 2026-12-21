@@ -1,0 +1,201 @@
+//! The cases of `packages/source/tests/extract-class-candidates.test.ts`.
+
+use stet_css_source::extract_class_candidates;
+use stet_css_source::scans::{
+    get_group_body, has_brace_group, has_parenthesized_arrow, remove_decorators,
+    remove_import_calls, remove_imports_from, remove_require_calls, trim_trailing,
+};
+
+#[test]
+fn extracts_class_candidates_from_mixed_source_strings() {
+    let source = "
+    import styles from './style.css'
+    const cls = \"fg:red hover:bg:blue\"
+    const nested = { class: 'content:\"a;b\" bg:url(\"/logo.png\")' }
+  ";
+    assert_eq!(
+        extract_class_candidates(source),
+        [
+            "const",
+            "cls",
+            "fg:red",
+            "hover:bg:blue",
+            "nested",
+            "class",
+            "content:\"a;b\"",
+            "a;b",
+            "bg:url(\"/logo.png\")"
+        ]
+    );
+}
+
+/// Text with no quote, comment, style element, import, require, decorator or placeholder skips the
+/// pre-exclude passes (#319). Each case holds exactly one of those, so the pass it needs still runs.
+#[test]
+fn runs_the_pre_exclude_pass_for_text_with_each_trigger() {
+    let cases: [(&str, &str, &[&str]); 10] = [
+        ("a block comment", "a /* b */ c", &["a", "c"]),
+        ("a line comment", "a // b\nc", &["a", "c"]),
+        ("an HTML comment", "a <!-- b --> c", &["a", "c"]),
+        ("a style element", "a <style> b </style> c", &["a", "c"]),
+        // Restoring protected strings puts the first string where sentinel-like text stood.
+        ("a quote", "a COMPLETE-STRING--0-- b 'x'", &["a", "x", "b"]),
+        ("a placeholder", "a ${b} grid-${c} d", &["a", "d"]),
+        ("an import call", "a import(b) c", &["a", "c"]),
+        ("a require call", "a require(b) c", &["a", "c"]),
+        ("a decorator", "a @b\nclass c", &["a", "c"]),
+        ("a slash alone, which needs no pass", "a/b c", &["a/b", "c"]),
+    ];
+    for (name, content, candidates) in cases {
+        assert_eq!(extract_class_candidates(content), candidates, "{name}");
+    }
+}
+
+#[test]
+fn keeps_grouped_class_candidates_before_downstream_validation() {
+    assert_eq!(
+        extract_class_candidates("<div class=\"{fg:red;bg:blue}\" data-id=\"${id}\"></div>"),
+        ["{fg:red;bg:blue}"]
+    );
+}
+
+#[test]
+fn keeps_native_custom_property_declarations_without_legacy_dollar_assignments() {
+    assert_eq!(
+        extract_class_candidates("<div class=\"--token:1rem $token:1rem\"></div>"),
+        ["--token:1rem"]
+    );
+}
+
+#[test]
+fn drops_trailing_punctuation_and_rejects_parenthesized_arrows() {
+    assert_eq!(
+        extract_class_candidates("<div class=\"fg:red.:#= a(b:c)=>d bg:blue\"></div>"),
+        ["fg:red", "bg:blue"]
+    );
+}
+
+/// One token per keep and reject rule of `needExclude`, each followed by ` ok`. Expected values
+/// are the TS extractor's output: `http://x` loses `//x ok` as a line comment first, and a `{…}`
+/// group is judged by its body.
+#[test]
+fn keeps_and_rejects_one_token_per_rule() {
+    let cases: [(&str, &[&str]); 22] = [
+        ("fg:red;", &["ok"]),
+        ("a<b>c", &["ok"]),
+        ("a</b>c", &["ok"]),
+        ("a${b", &["ok"]),
+        ("a{{b", &["ok"]),
+        ("@media", &["ok"]),
+        ("@ts-ignore", &["ok"]),
+        ("@a/b", &["ok"]),
+        ("~/a.b", &["ok"]),
+        ("$(a)", &["ok"]),
+        ("http://x", &["http"]),
+        ("a:[b]", &["ok"]),
+        ("a**b", &["ok"]),
+        ("function(a)", &["ok"]),
+        ("a({b})", &["a({b})", "ok"]),
+        ("(a)=>b", &["ok"]),
+        ("COMPLETE-STRING--0--", &["ok"]),
+        ("(a):b", &["(a):b", "ok"]),
+        ("10x20", &["10x20", "ok"]),
+        ("{a;b}", &["{a;b}", "ok"]),
+        ("{a;;b}", &["ok"]),
+        ("a(b", &["ok"]),
+    ];
+    for (token, candidates) in cases {
+        assert_eq!(
+            extract_class_candidates(&format!("{token} ok")),
+            candidates,
+            "{token}"
+        );
+    }
+}
+
+/// The scans give exactly what the regexes they replaced gave, including the edges: `.` stops at
+/// line terminators (`\r` too), `\S` stops at whitespace, and greedy `.*` takes the last match.
+mod scans {
+    use super::*;
+
+    #[test]
+    fn has_parenthesized_arrow_needs_a_paren_before_the_arrow_on_its_line() {
+        let results: Vec<bool> = ["(a)=>b", "(a\n)=>b", "(a\r\n)=>b", ")=>(a"]
+            .into_iter()
+            .map(has_parenthesized_arrow)
+            .collect();
+        assert_eq!(results, [true, false, false, false]);
+    }
+
+    #[test]
+    fn has_brace_group_needs_no_whitespace_between_the_braces() {
+        let results: Vec<bool> = ["{a}", "{a b}", "{a\n}", "x}{"]
+            .into_iter()
+            .map(has_brace_group)
+            .collect();
+        assert_eq!(results, [true, false, false, false]);
+    }
+
+    #[test]
+    fn get_group_body_takes_the_first_line_with_both_braces() {
+        let results: Vec<Option<&str>> = ["a{b;c}d}", "{a\nb}", "{a\n{b}c}"]
+            .into_iter()
+            .map(get_group_body)
+            .collect();
+        assert_eq!(results, [Some("b;c}d"), None, Some("b}c")]);
+    }
+
+    #[test]
+    fn trim_trailing_strips_the_whole_run() {
+        let results: Vec<&str> = ["fg:red.:#=", "a((", "a.b", "([{\\:#=."]
+            .into_iter()
+            .map(trim_trailing)
+            .collect();
+        assert_eq!(results, ["fg:red", "a", "a.b", ""]);
+    }
+
+    #[test]
+    fn remove_decorators_needs_at_lines_ending_in_a_newline_then_a_keyword() {
+        let results: Vec<String> = [
+            "@a\n@b\nexport x",
+            "@a\r\nexport x",
+            "x @a\nclass y",
+            "@a\nconst x",
+        ]
+        .into_iter()
+        .map(remove_decorators)
+        .collect();
+        assert_eq!(results, [" x", "@a\r\nexport x", "x  y", "@a\nconst x"]);
+    }
+
+    #[test]
+    fn remove_imports_from_runs_to_the_sentinel_after_the_last_from() {
+        let results: Vec<String> = [
+            "import a from COMPLETE-STRING--0-- from COMPLETE-STRING--1--;",
+            "import a from\nCOMPLETE-STRING--3--",
+            "import a\nfrom COMPLETE-STRING--3--",
+        ]
+        .into_iter()
+        .map(remove_imports_from)
+        .collect();
+        assert_eq!(results, [";", "", "import a\nfrom COMPLETE-STRING--3--"]);
+    }
+
+    #[test]
+    fn import_and_require_calls_run_to_the_last_paren_before_a_semicolon_or_whitespace() {
+        let imports: Vec<String> = [
+            "import (a)b)c;d)",
+            "import\tCOMPLETE-STRING--2--x",
+            "import(a b)",
+        ]
+        .into_iter()
+        .map(remove_import_calls)
+        .collect();
+        assert_eq!(imports, ["c;d)", "x", "import(a b)"]);
+        let requires: Vec<String> = ["require(a)b)c d)", "require(require(a)"]
+            .into_iter()
+            .map(remove_require_calls)
+            .collect();
+        assert_eq!(requires, ["c d)", ""]);
+    }
+}
