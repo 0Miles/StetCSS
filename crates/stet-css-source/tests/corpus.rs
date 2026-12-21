@@ -1,9 +1,19 @@
 //! The extraction corpus (`packages/source/tests/extraction-corpus/`) is the contract: every input
-//! that reaches text extraction must give the recorded candidates, in order.
+//! that reaches text or HTML extraction must give the recorded candidates, in order.
 
 use serde_json::Value;
+use std::collections::HashSet;
 use std::path::PathBuf;
-use stet_css_source::extract_class_candidates;
+use stet_css_source::{extract_class_candidates, scan_html_classes};
+
+fn strings(value: &Value) -> Vec<String> {
+    value
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|item| item.as_str().unwrap().to_string())
+        .collect()
+}
 
 fn corpus(name: &str) -> Vec<Value> {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -67,6 +77,80 @@ fn text_extraction_gives_the_recorded_candidates() {
         compared >= 97,
         "only {compared} corpus inputs reach text extraction"
     );
+    assert!(
+        differences.is_empty(),
+        "{} of {compared} differ:\n{}",
+        differences.len(),
+        differences.join("\n")
+    );
+}
+
+/// HTML inputs: the Rust scan, with the script candidates `html-scripts.json` records from OXC
+/// merged in where the scan puts them, as `extractHTMLClasses` merges them.
+#[test]
+fn html_extraction_gives_the_recorded_candidates() {
+    let inputs = corpus("inputs.json");
+    let expected = corpus("expected.json");
+    let recorded_scripts = corpus("html-scripts.json");
+    let mut compared = 0;
+    let mut differences = Vec::new();
+    for (index, input) in inputs.iter().enumerate() {
+        if input["fn"] != "html" {
+            continue;
+        }
+        compared += 1;
+        let content = input["content"].as_str().unwrap();
+        let scan = scan_html_classes(content);
+        let scripts: Vec<&Value> = recorded_scripts
+            .iter()
+            .filter(|script| script["index"] == index)
+            .collect();
+        let scanned: Vec<(usize, &str)> = scan
+            .scripts
+            .iter()
+            .map(|script| (script.at, script.content.as_str()))
+            .collect();
+        let recorded: Vec<(usize, &str)> = scripts
+            .iter()
+            .map(|script| {
+                let at = script["at"].as_u64().unwrap() as usize;
+                (at, script["content"].as_str().unwrap())
+            })
+            .collect();
+        if scanned != recorded {
+            differences.push(format!(
+                "#{index} scripts\n  expected {recorded:?}\n  actual   {scanned:?}"
+            ));
+            continue;
+        }
+
+        let mut merged = Vec::new();
+        let mut seen = HashSet::new();
+        let mut add = |candidate: &str| {
+            if !candidate.is_empty() && seen.insert(candidate.to_string()) {
+                merged.push(candidate.to_string());
+            }
+        };
+        let mut from = 0;
+        for script in &scripts {
+            let at = script["at"].as_u64().unwrap() as usize;
+            scan.classes[from..at].iter().for_each(|class| add(class));
+            from = at;
+            strings(&script["candidates"])
+                .iter()
+                .for_each(|class| add(class));
+        }
+        scan.classes[from..].iter().for_each(|class| add(class));
+
+        let candidates = strings(&expected[index]["candidates"]);
+        if merged != candidates {
+            differences.push(format!(
+                "#{index} {content:?}\n  expected {candidates:?}\n  actual   {merged:?}"
+            ));
+        }
+    }
+    // 16 benchmark pages and 6 test inputs when #334 landed.
+    assert!(compared >= 22, "only {compared} HTML corpus inputs");
     assert!(
         differences.is_empty(),
         "{} of {compared} differ:\n{}",
