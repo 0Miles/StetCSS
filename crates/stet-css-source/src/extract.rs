@@ -514,6 +514,14 @@ impl ClassCandidates {
         &self.list
     }
 
+    pub fn len(&self) -> usize {
+        self.list.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.list.is_empty()
+    }
+
     pub fn into_vec(self) -> Vec<String> {
         self.list
     }
