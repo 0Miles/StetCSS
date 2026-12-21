@@ -78,3 +78,6 @@ packages/nuxt/playground/.output
 
 # research notes live as GitHub issues (label: research), not in the repo
 /docs/research/
+
+# Cargo build output (Rust crates live in crates/)
+/target

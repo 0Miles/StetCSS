@@ -1,0 +1,10 @@
+[package]
+name = "stet-css-source"
+description = "Class candidate extraction for StetCSS: the Rust side of @stet-css/source."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
