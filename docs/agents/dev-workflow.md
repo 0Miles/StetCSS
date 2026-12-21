@@ -166,7 +166,8 @@ release-please 曾經只替部分套件建立 tag 與 GitHub release 而沒有�
 
 同一個 workflow 在 release-please 建立 release 之後，接著跑兩個 job。沒有建立 release 的執行不會發佈。
 
-- `pack`：checkout release 的 tag，安裝、跑 `check:release` 與 `check:packages`（含建置），再用 `bun pm pack` 把每個要發佈的套件打包成 tarball。套件版號和 tag 的版號不同時直接失敗，所以 `0.0.0` 發不出去。
+- `source-binding`：在 `pack` 之前呼叫 `.github/workflows/source-binding.yml`，用 release 的 tag 在 8 個平台各自的 runner 上建出 `@stet-css/source` 的 napi addon，另外建一份 Wasm 模組，每一份都先跑 smoke test 再上傳（#336）。平台清單在 `scripts/source-binding-platforms.mjs`。CI 的每個 PR 也跑同一個 workflow。
+- `pack`：checkout release 的 tag，安裝、跑 `check:release`，把 `source-binding` 的產物放進各平台套件與 `packages/source/wasm/`，跑 `check:packages -- --require-binaries`（含建置），再用 `bun pm pack` 把每個要發佈的套件打包成 tarball。缺任何一份 addon 或 Wasm、或套件版號和 tag 的版號不同時直接失敗，所以 `0.0.0` 發不出去。打包後用 npm 從這些 tarball 安裝 `@stet-css/source`，確認 npm 只裝 runner 平台的套件、binding 載入它，刪掉它之後改走 Wasm（`scripts/check-source-binding-install.mjs`）。
 - `publish`：只下載 tarball，確認每個都是 `@stet-css/*`、版號和 tag 相同，再用 `npm publish <tarball> --access public --provenance --ignore-scripts` 上傳。`--ignore-scripts` 讓 npm 不跑任何 lifecycle script，tarball 原樣上傳。只有這個 job 有 `id-token: write`，它不安裝依賴。
 - 用 npm 上傳而不是 `bun publish`：Bun 1.4.4 的 `bun publish` 不支援 npm trusted publishing（OIDC），也產生不了 provenance；`bun pm pack` 負責把 `workspace:^` 改寫成實際版號。
 - 順序與中斷：npm 沒有跨套件的交易。腳本（`scripts/publish-packages.mjs`）先問 registry 每個版號在不在，再照依賴順序上傳缺的，已經在 npm 上的跳過，任何一個失敗就停。先發被依賴的套件，所以中斷時 npm 上不會有套件依賴還沒發佈的版號。
@@ -176,7 +177,8 @@ release-please 曾經只替部分套件建立 tag 與 GitHub release 而沒有�
   - 其他情況：從 main 手動執行 workflow（`workflow_dispatch`），`tag` 填那次 release 的任一個 tag，例如 `core-v0.1.0`。包括 artifact 過期、`pack` 回報 release-please 沒有給 tag、release-please 建立 release 到一半就失敗。從其他分支執行會被拒絕。
   - 「Re-run all jobs」沒有用：release 已經存在，release-please 第二次不會回報建立了 release，`pack` 會被跳過。
 - 開關：repo 變數 `NPM_PUBLISH_ENABLED` 是 `true` 才會跑，沒設時兩個 job 都跳過。首次發佈（#96）前保持不設。
-- 認證：npm 要等套件存在才能設定 trusted publisher，所以首次發佈用 repo secret `NPM_TOKEN`（granular token，只給 `@stet-css` scope 的讀寫權限，有效期設最短）。之後每個套件在 npm 設定 trusted publisher：repository `0Miles/StetCSS`、workflow `release-please.yml`、不填 environment，再刪掉 `NPM_TOKEN`。workflow 改檔名時，28 個套件的設定都要跟著改。
+- 認證：npm 要等套件存在才能設定 trusted publisher，所以首次發佈用 repo secret `NPM_TOKEN`（granular token，只給 `@stet-css` scope 的讀寫權限，有效期設最短）。之後每個套件在 npm 設定 trusted publisher：repository `0Miles/StetCSS`、workflow `release-please.yml`、不填 environment，再刪掉 `NPM_TOKEN`。workflow 改檔名時，每個套件的設定都要跟著改。
+- 新套件第一次發佈（例如 #336 的 8 個 `@stet-css/source-<platform>`）：套件還不存在，npm 上沒辦法替它設定 trusted publisher，只靠 OIDC 會在第一個新套件失敗。npm 照依賴順序發佈，平台套件排在 `@stet-css/source` 之前，所以在那之前的套件已經發出去了，其餘全部沒發。合併含新套件的 release PR 之前，維護者照首次發佈的第 1 步建立 `NPM_TOKEN`。依 npm 文件，有 trusted publisher 的套件仍走 OIDC，新套件才退回用 token；這一點沒有實測，以那次 `publish` 的 log 為準。發完替新套件設定 trusted publisher 與「disallow tokens」，再撤銷並刪除 `NPM_TOKEN`。
 - `publish` 沒有掛 GitHub environment。npm 的 trusted publisher 只比對 repo 與 workflow 檔名，不比對分支，所以有寫入權限的人可以在別的分支改這個 workflow 來取得發佈身分。目前只有維護者有寫入權限；加入協作者之前，替 `publish` 加上限定 main 的 environment，並在 npm 的 trusted publisher 填同一個 environment。
 - 代理不設定變數與 secret、不碰 npm、不手動觸發發佈；這些都是維護者的事，見 #84 與 #96。
 

@@ -1,0 +1,35 @@
+{
+  "name": "@stet-css/source-win32-arm64",
+  "version": "0.5.1",
+  "description": "The win32-arm64 native addon of @stet-css/source. Install @stet-css/source, which depends on it.",
+  "license": "MIT",
+  "author": "Miles",
+  "homepage": "https://github.com/0Miles/StetCSS/tree/main/packages/source-win32-arm64#readme",
+  "bugs": {
+    "url": "https://github.com/0Miles/StetCSS/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0Miles/StetCSS.git",
+    "directory": "packages/source-win32-arm64"
+  },
+  "keywords": [
+    "stetcss",
+    "napi",
+    "native"
+  ],
+  "os": [
+    "win32"
+  ],
+  "cpu": [
+    "arm64"
+  ],
+  "main": "stet-css-source.node",
+  "files": [
+    "stet-css-source.node"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

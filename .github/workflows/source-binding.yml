@@ -1,0 +1,190 @@
+name: Source binding
+
+# Builds the Rust extraction of @stet-css/source (crates/stet-css-source-binding)
+# for every platform scripts/source-binding-platforms.mjs lists, each on a
+# runner of that platform, and smoke-tests each build there before uploading it
+# (#336). Then it packs the source package with those builds and installs it
+# with npm the way a user does: npm must pick this runner's platform package,
+# the binding must load it, and must fall back to Wasm without it.
+#
+# CI calls this on every PR and push to main (job `source-binding`); the
+# Release Please workflow calls it with the release tag, and its `pack` job
+# packs the artifacts this uploads: `source-binding-<platform>` holds
+# stet-css-source.node, `source-binding-wasm` stet-css-source.wasm.
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: The commit to build; the caller's commit when empty.
+        required: false
+        type: string
+        default: ''
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  platforms:
+    name: platforms
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+          sparse-checkout: |
+            .nvmrc
+            scripts/source-binding-platforms.mjs
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Read the platform table
+        id: matrix
+        run: echo "matrix=$(node scripts/source-binding-platforms.mjs matrix)" >> "$GITHUB_OUTPUT"
+
+  native:
+    name: native (${{ matrix.name }})
+    needs: platforms
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.platforms.outputs.matrix) }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        if: ${{ !matrix.container }}
+        with:
+          node-version-file: .nvmrc
+
+      # Not every image ships rustup. rustup then installs the toolchain
+      # rust-toolchain.toml pins, with its components and targets.
+      - name: Install rustup if missing
+        if: ${{ !matrix.container }}
+        shell: bash
+        run: |
+          if command -v rustup >/dev/null; then
+            rustup --version
+            exit 0
+          fi
+          if [ "$RUNNER_OS" = Windows ]; then
+            arch=$([ "$RUNNER_ARCH" = ARM64 ] && echo aarch64 || echo x86_64)
+            curl -sSfLo "$RUNNER_TEMP/rustup-init.exe" "https://static.rust-lang.org/rustup/dist/$arch-pc-windows-msvc/rustup-init.exe"
+            "$RUNNER_TEMP/rustup-init.exe" -y --profile minimal --default-toolchain none
+            echo "$USERPROFILE/.cargo/bin" >> "$GITHUB_PATH"
+          else
+            curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          fi
+
+      - name: Build and smoke-test
+        if: ${{ !matrix.container }}
+        shell: bash
+        run: |
+          rustup toolchain install
+          node scripts/build-source-binding.mjs --release --native-only --out binding-out/stet-css-source.node
+          node scripts/smoke-source-binding.mjs --native binding-out/stet-css-source.node
+
+      # GitHub runs JavaScript actions in Alpine only on x64, so the musl
+      # builds run their own container on both architectures.
+      - name: Build and smoke-test in Alpine
+        if: ${{ matrix.container }}
+        env:
+          CONTAINER: ${{ matrix.container }}
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work "$CONTAINER" sh -euc '
+            apk add --no-cache curl gcc musl-dev
+            curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+            . "$HOME/.cargo/env"
+            rustup toolchain install
+            node scripts/build-source-binding.mjs --release --native-only --out binding-out/stet-css-source.node
+            node scripts/smoke-source-binding.mjs --native binding-out/stet-css-source.node
+          '
+
+      # The newest glibc symbol the addon needs is the oldest glibc it runs on.
+      - name: Report the glibc it needs
+        if: ${{ matrix.libc == 'glibc' }}
+        run: objdump -T binding-out/stet-css-source.node | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: source-binding-${{ matrix.name }}
+          path: binding-out/stet-css-source.node
+          if-no-files-found: error
+          retention-days: 7
+
+  wasm:
+    name: wasm
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Build and smoke-test
+        run: |
+          rustup toolchain install
+          node scripts/build-source-binding.mjs --release --wasm-only --out binding-out/stet-css-source.wasm
+          node scripts/smoke-source-binding.mjs --wasm binding-out/stet-css-source.wasm
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: source-binding-wasm
+          path: binding-out/stet-css-source.wasm
+          if-no-files-found: error
+          retention-days: 7
+
+  # This runner is linux-x64-gnu, so npm must pick that platform package.
+  install:
+    name: install
+    needs: [native, wasm]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - name: Set up toolchain and install dependencies
+        uses: ./.github/actions/install
+
+      - name: Build the source package and its dependencies
+        run: node scripts/with-typescript-tooling-compat.mjs node_modules/.bin/turbo run build --filter=@stet-css/source
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: source-binding-*
+          path: ${{ runner.temp }}/source-binding
+
+      - name: Place the builds
+        run: node scripts/source-binding-platforms.mjs place "$RUNNER_TEMP/source-binding"
+
+      - name: Pack the source package, its dependencies and the platform packages
+        run: |
+          mkdir -p "$RUNNER_TEMP/tarballs"
+          for dir in packages/source packages/lexer packages/source-*; do
+            (cd "$dir" && bun pm pack --ignore-scripts --quiet --destination "$RUNNER_TEMP/tarballs")
+          done
+
+      - name: Install with npm and load native, then Wasm
+        run: node scripts/check-source-binding-install.mjs --tarballs "$RUNNER_TEMP/tarballs"

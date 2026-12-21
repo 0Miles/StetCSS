@@ -85,3 +85,4 @@ packages/nuxt/playground/.output
 # Local builds of the source binding (bun run build:source-binding)
 /packages/source/native/
 /packages/source/wasm/
+/packages/source-*/stet-css-source.node

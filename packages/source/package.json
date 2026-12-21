@@ -83,7 +83,8 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "wasm/stet-css-source.wasm"
   ],
   "publishConfig": {
     "access": "public",
@@ -93,6 +94,16 @@
     "@stet-css/lexer": "workspace:^",
     "htmlparser2": "^12.0.0",
     "oxc-parser": "^0.137.0"
+  },
+  "optionalDependencies": {
+    "@stet-css/source-darwin-arm64": "workspace:*",
+    "@stet-css/source-darwin-x64": "workspace:*",
+    "@stet-css/source-linux-x64-gnu": "workspace:*",
+    "@stet-css/source-linux-arm64-gnu": "workspace:*",
+    "@stet-css/source-linux-x64-musl": "workspace:*",
+    "@stet-css/source-linux-arm64-musl": "workspace:*",
+    "@stet-css/source-win32-x64": "workspace:*",
+    "@stet-css/source-win32-arm64": "workspace:*"
   },
   "peerDependencies": {
     "svelte": ">=4",

@@ -53,6 +53,8 @@ test('loads at the first extraction, not at import', async () => {
 test('names the platform package #336 publishes', () => {
   expect(nativePackageName('darwin', 'arm64')).toBe('@stet-css/source-darwin-arm64')
   expect(nativePackageName('win32', 'x64')).toBe('@stet-css/source-win32-x64')
+  expect(nativePackageName('linux', 'x64', 'glibc')).toBe('@stet-css/source-linux-x64-gnu')
+  expect(nativePackageName('linux', 'arm64', 'musl')).toBe('@stet-css/source-linux-arm64-musl')
   expect(nativePackageName('linux', 'x64')).toMatch(/^@stet-css\/source-linux-x64-(gnu|musl)$/)
 })
 
