@@ -57,6 +57,18 @@ test.concurrent('keeps grouped class candidates before downstream validation', (
   ])
 })
 
+/**
+ * The engine skips empty declarations in a group, so `{pl:8px;}` generates what `{pl:8px}` does.
+ * An empty one used to count as a declaration to exclude, which dropped the class from builds
+ * without a runtime (#340). A group with an excluded declaration stays dropped either way.
+ */
+test.concurrent('keeps groups with empty declarations, as from a trailing semicolon', () => {
+  const kept = ['{pl:8px;pr:12px;}_.a', '{pl:8px;}_.a', '{pl:8px;pr:12px;}:hover', '{pl:8px;pr:12px;}>div', '{pl:8px;pr:12px;}@sm', '{;pl:8px;;pr:12px}', '{pl:8px;pr:12px}_.a']
+  const dropped = ['{pl:8px;$token:1rem}', '{pl:8px;$token:1rem;}', '{;}']
+
+  expect(extractClassCandidates(`<div class="${[...kept, ...dropped].join(' ')}"></div>`)).toEqual(kept)
+})
+
 test.concurrent('keeps native custom property declarations without legacy dollar assignments', () => {
   expect(extractClassCandidates('<div class="--token:1rem $token:1rem"></div>')).toEqual([
     '--token:1rem'
