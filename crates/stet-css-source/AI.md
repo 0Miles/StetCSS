@@ -5,7 +5,7 @@ The Rust side of `@stet-css/source`: class candidate extraction. It holds text e
 ## Boundaries
 
 - Sits at the level of `@stet-css/source`: it may depend only on crates at that level or lower, and depends on no other `stet-css-*` crate today. What it needs from `@stet-css/lexer` lives here as private copies: the unit list (`src/units.rs`) and the HTML attribute decoder with its named references (`src/character_reference.rs`, `src/named_references.rs`). Move them into a `stet-css-lexer` crate when a second crate needs them.
-- Pure library: no Node binding (#335) and no file reading.
+- Pure library: no file reading. The Node binding is `crates/stet-css-source-binding` (#335).
 - No JavaScript parser: HTML script text goes back to the caller (below).
 
 ## Files and the TS they mirror
@@ -28,7 +28,7 @@ Each Rust file gives exactly what its TS counterpart gives, so a change to a rul
 
 `scan_html_classes` returns the candidates of every class attribute (`classes`, in order, without repeats) and the text of each `<script>` element (`scripts`), each with `at`: how many of `classes` come before it. The caller extracts each script's text with OXC and merges it in at `at`; `extractHTMLClasses` in `packages/source/src/adapters/html.ts` does exactly that over the TS scan, so the Node binding (#335) returns this scan and the TS side keeps the merge. A class candidate that repeats an earlier script's candidate keeps the script's place, as one set over the whole file does.
 
-`scan_html_classes_with_cache` takes the text extraction `BlockCache` from the caller; keep one per process, as the TS extractor keeps one module-wide.
+`scan_html_classes_with_cache` takes the text extraction `BlockCache` from the caller; keep one per process, as the TS extractor keeps one module-wide. `scan_html_classes_into` also takes the `ClassCandidates` to fill, whose candidates stay shared with the cache, so the binding encodes them without copying each one first.
 
 ## Risks
 
@@ -47,6 +47,7 @@ Each Rust file gives exactly what its TS counterpart gives, so a change to a rul
 
   The HTML tokenizer is linear. Its parser searches the open element stack as htmlparser2 does, so stray end tags under deep nesting cost depth times tags on both sides.
 - **Block cache**: a block's candidates depend on its text alone. `BlockCache` holds them across calls and clears at 50,000 blocks, as the TS cache does. `extract_class_candidates` and `scan_html_classes` use a cache for one call only.
+- **Speed without a rule change** (#335): a cached candidate is an `Rc<str>` that `ClassCandidates` shares instead of copying; the sets and the cache hash with `FastHasher` (`src/hash.rs`), since their keys come from the project's own files and need no flooding resistance; text with no quote skips the complete-string passes of the quotation split and the trim; `may_pre_exclude` checks every trigger in one pass; and short literal searches use `has` instead of `str::contains`, whose searcher costs more to set up than the short blocks it searches. Each is a shortcut to the result the general path gives: keep it one when a rule changes.
 - **Redundant rules**: some rules cannot change any result, so breaking them in Rust fails no test, as in TS:
   - `KEEP_WXH`: every `WxH` token starts with a digit or `c`, which `KEEP_TOKEN` already keeps.
   - The three-unit minimum of the `~/` path rule: the keep checks already drop shorter tokens.

@@ -6,6 +6,7 @@
 
 mod character_reference;
 mod extract;
+mod hash;
 mod html;
 pub mod js;
 pub mod named_references;
@@ -18,5 +19,8 @@ pub use extract::{
     BlockCache, ClassCandidates, add_class_candidates, extract_block_candidates,
     extract_class_candidates,
 };
-pub use html::{HtmlClasses, HtmlScript, scan_html_classes, scan_html_classes_with_cache};
+pub use html::{
+    HtmlClasses, HtmlScript, scan_html_classes, scan_html_classes_into,
+    scan_html_classes_with_cache,
+};
 pub use placeholders::remove_template_placeholders;

@@ -1,0 +1,22 @@
+[package]
+name = "stet-css-source-binding"
+description = "The Node binding of stet-css-source: a napi addon and a Wasm module with one API."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+stet-css-source = { path = "../stet-css-source" }
+
+# The napi addon; the Wasm build exports plain functions instead.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+napi = { version = "3", default-features = false, features = ["napi4"] }
+napi-derive = "3"
+
+[build-dependencies]
+napi-build = "2"
