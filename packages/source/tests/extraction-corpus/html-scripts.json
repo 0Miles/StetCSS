@@ -1,0 +1,37 @@
+[
+  {
+    "index": 50,
+    "at": 2,
+    "content": "\n        element.classList.add('fg:red', 'p:1rem')\n        const classes = 'flex hidden'\n      ",
+    "candidates": [
+      "fg:red",
+      "p:1rem",
+      "flex",
+      "hidden"
+    ]
+  },
+  {
+    "index": 51,
+    "at": 0,
+    "content": "\n        const hidden = isHidden()\n        ReactDOM.render(<div className=\"block\" hidden={hidden} />, root)\n      ",
+    "candidates": [
+      "block"
+    ]
+  },
+  {
+    "index": 51,
+    "at": 0,
+    "content": "\n        <!--\n        if (a < b && c > d) element.classList.add('fg:red')\n        //-->\n      ",
+    "candidates": [
+      "fg:red"
+    ]
+  },
+  {
+    "index": 55,
+    "at": 0,
+    "content": "const classes = 'block&#32;hidden'",
+    "candidates": [
+      "block&#32;hidden"
+    ]
+  }
+]

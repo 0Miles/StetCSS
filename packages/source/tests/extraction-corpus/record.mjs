@@ -1,7 +1,7 @@
 // `bun tests/extraction-corpus/record.mjs` (from packages/source): rewrites `inputs.json`, the
 // extraction corpus `tests/extraction-corpus.test.ts` replays (#319). Then
-// `bun run test -- --run tests/extraction-corpus.test.ts -u` rewrites `expected.json` from the
-// current extractors; review that diff as a CSS output change.
+// `bun run test -- --run tests/extraction-corpus.test.ts -u` rewrites `expected.json` and
+// `html-scripts.json` from the current extractors; review that diff as a CSS output change.
 //
 // The corpus holds:
 // - the benchmark static fixtures' StetCSS and Tailwind CSS pages (`benchmarks/fixtures/static.ts`);
