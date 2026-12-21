@@ -58,7 +58,7 @@ jobs:
       pull-requests: write
     outputs:
       releases_created: ${{ steps.release.outputs.releases_created }}
-      # The 28 packages share one version and one release commit, so the tag
+      # The published packages share one version and one release commit, so the tag
       # of any package released in this run names the commit to publish. Not
       # a fixed package: a run that finishes releases an earlier, failed run
       # left behind creates only the remaining ones.
@@ -153,17 +153,38 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: node release-tag-check/scripts/check-release-tags.mjs
 
-  # Builds the released commit and packs the tarballs. Dependencies are
-  # installed and built here, in a job that cannot publish.
-  pack:
-    name: pack
+  # Builds the source binding of the released commit on every platform and
+  # smoke-tests each build (#336); `pack` ships the artifacts. Skipped when
+  # there is no tag, so `pack` runs and names the problem.
+  source-binding:
+    name: source-binding
     needs: release-please
-    # !cancelled() lets a manual run through, where release-please is skipped.
     if: >-
       ${{
         !cancelled() &&
         vars.NPM_PUBLISH_ENABLED == 'true' &&
-        (github.event_name == 'workflow_dispatch' || needs.release-please.outputs.releases_created == 'true')
+        (github.event_name == 'workflow_dispatch' || needs.release-please.outputs.releases_created == 'true') &&
+        (inputs.tag || needs.release-please.outputs.tag) != ''
+      }}
+    uses: ./.github/workflows/source-binding.yml
+    with:
+      ref: refs/tags/${{ inputs.tag || needs.release-please.outputs.tag }}
+
+  # Builds the released commit and packs the tarballs. Dependencies are
+  # installed and built here, in a job that cannot publish.
+  pack:
+    name: pack
+    needs: [release-please, source-binding]
+    # !cancelled() lets a manual run through, where release-please is skipped;
+    # it would also let pack run after a failed source-binding, so that is
+    # checked here.
+    if: >-
+      ${{
+        !cancelled() &&
+        vars.NPM_PUBLISH_ENABLED == 'true' &&
+        (github.event_name == 'workflow_dispatch' || needs.release-please.outputs.releases_created == 'true') &&
+        needs.source-binding.result != 'failure' &&
+        needs.source-binding.result != 'cancelled'
       }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -200,12 +221,27 @@ jobs:
       - name: Check release manifest
         run: bun run check:release
 
+      # The addons go into their platform packages and the Wasm module into
+      # the source package; pack refuses a release without all of them.
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: source-binding-*
+          path: ${{ runner.temp }}/source-binding
+
+      - name: Place the source binding builds
+        run: node scripts/source-binding-platforms.mjs place "$RUNNER_TEMP/source-binding"
+
       # Builds, then inspects the same tarballs the next step packs.
       - name: Check package contents
-        run: bun run check:packages
+        run: bun run check:packages -- --require-binaries
 
       - name: Pack the released packages
         run: node scripts/publish-packages.mjs pack --tag "$RELEASE_TAG" --out "$RUNNER_TEMP/tarballs"
+
+      # npm must install this runner's platform package from these tarballs,
+      # and the binding must load it, then Wasm without it.
+      - name: Install the packed source package with npm
+        run: node scripts/check-source-binding-install.mjs --tarballs "$RUNNER_TEMP/tarballs"
 
       - uses: actions/upload-artifact@v7
         with:

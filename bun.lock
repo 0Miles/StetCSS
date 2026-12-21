@@ -739,6 +739,16 @@
         "svelte": "^5.56.3",
         "vue": "^3.5.38",
       },
+      "optionalDependencies": {
+        "@stet-css/source-darwin-arm64": "workspace:*",
+        "@stet-css/source-darwin-x64": "workspace:*",
+        "@stet-css/source-linux-arm64-gnu": "workspace:*",
+        "@stet-css/source-linux-arm64-musl": "workspace:*",
+        "@stet-css/source-linux-x64-gnu": "workspace:*",
+        "@stet-css/source-linux-x64-musl": "workspace:*",
+        "@stet-css/source-win32-arm64": "workspace:*",
+        "@stet-css/source-win32-x64": "workspace:*",
+      },
       "peerDependencies": {
         "svelte": ">=4",
         "vue": ">=3",
@@ -747,6 +757,38 @@
         "svelte",
         "vue",
       ],
+    },
+    "packages/source-darwin-arm64": {
+      "name": "@stet-css/source-darwin-arm64",
+      "version": "0.5.1",
+    },
+    "packages/source-darwin-x64": {
+      "name": "@stet-css/source-darwin-x64",
+      "version": "0.5.1",
+    },
+    "packages/source-linux-arm64-gnu": {
+      "name": "@stet-css/source-linux-arm64-gnu",
+      "version": "0.5.1",
+    },
+    "packages/source-linux-arm64-musl": {
+      "name": "@stet-css/source-linux-arm64-musl",
+      "version": "0.5.1",
+    },
+    "packages/source-linux-x64-gnu": {
+      "name": "@stet-css/source-linux-x64-gnu",
+      "version": "0.5.1",
+    },
+    "packages/source-linux-x64-musl": {
+      "name": "@stet-css/source-linux-x64-musl",
+      "version": "0.5.1",
+    },
+    "packages/source-win32-arm64": {
+      "name": "@stet-css/source-win32-arm64",
+      "version": "0.5.1",
+    },
+    "packages/source-win32-x64": {
+      "name": "@stet-css/source-win32-x64",
+      "version": "0.5.1",
     },
     "packages/stylesheet": {
       "name": "@stet-css/stylesheet",
@@ -2392,6 +2434,22 @@
     "@stet-css/schema": ["@stet-css/schema@workspace:packages/schema"],
 
     "@stet-css/source": ["@stet-css/source@workspace:packages/source"],
+
+    "@stet-css/source-darwin-arm64": ["@stet-css/source-darwin-arm64@workspace:packages/source-darwin-arm64"],
+
+    "@stet-css/source-darwin-x64": ["@stet-css/source-darwin-x64@workspace:packages/source-darwin-x64"],
+
+    "@stet-css/source-linux-arm64-gnu": ["@stet-css/source-linux-arm64-gnu@workspace:packages/source-linux-arm64-gnu"],
+
+    "@stet-css/source-linux-arm64-musl": ["@stet-css/source-linux-arm64-musl@workspace:packages/source-linux-arm64-musl"],
+
+    "@stet-css/source-linux-x64-gnu": ["@stet-css/source-linux-x64-gnu@workspace:packages/source-linux-x64-gnu"],
+
+    "@stet-css/source-linux-x64-musl": ["@stet-css/source-linux-x64-musl@workspace:packages/source-linux-x64-musl"],
+
+    "@stet-css/source-win32-arm64": ["@stet-css/source-win32-arm64@workspace:packages/source-win32-arm64"],
+
+    "@stet-css/source-win32-x64": ["@stet-css/source-win32-x64@workspace:packages/source-win32-x64"],
 
     "@stet-css/stylesheet": ["@stet-css/stylesheet@workspace:packages/stylesheet"],
 

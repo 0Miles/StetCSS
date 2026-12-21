@@ -6,7 +6,9 @@
 // `pack` writes one tarball per published package with `bun pm pack`, the tool
 // `check:packages` inspects: it rewrites `workspace:^` to the shared version.
 // It refuses unless every package is at the version the release tag names, so
-// the never-released 0.0.0 or a commit other than the release cannot be packed.
+// the never-released 0.0.0 or a commit other than the release cannot be packed,
+// and unless every addon and the Wasm module of `@stet-css/source` is in place
+// (scripts/source-binding-platforms.mjs), so no release ships without them.
 //
 // `publish` uploads those tarballs with `npm publish`, because `bun publish`
 // (1.4.4) cannot use npm trusted publishing or write provenance. npm has no
@@ -60,7 +62,11 @@ function npm(args, options) {
 async function pack({ tag, out }) {
     if (!tag || !out) fail('usage: publish-packages.mjs pack --tag <release tag> --out <dir>')
     const { publishedPackages, root } = await import('./published-packages.mjs')
+    const { releaseBinaryFiles } = await import('./source-binding-platforms.mjs')
     const version = releaseVersion(tag)
+
+    const missingBinaries = releaseBinaryFiles().filter((file) => !existsSync(join(root, file)))
+    if (missingBinaries.length) fail(`the source binding builds are not in place: ${missingBinaries.join(', ')}`)
 
     const published = publishedPackages()
     const mismatched = [...published.values()].filter((pkg) => pkg.version !== version)

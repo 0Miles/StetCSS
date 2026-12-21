@@ -6,7 +6,7 @@ The Node binding of `stet-css-source` (#335): one crate built two ways, a napi a
 
 - Encoding and loading only. Extraction rules live in `stet-css-source`; a rule change never touches this crate.
 - napi (`napi4`, no default features) is a dependency for non-Wasm targets only. The Wasm build exports plain functions without wasm-bindgen, so the module needs no JS glue.
-- Platform packages, their names and publishing are #336.
+- Platforms: `scripts/source-binding-platforms.mjs` lists them, each with its package (`packages/source-<platform>`) and the runner that builds it. `.github/workflows/source-binding.yml` builds and smoke-tests each on its own runner (`scripts/smoke-source-binding.mjs`: the corpus text inputs and the HTML scan cases), musl in Alpine; `.cargo/config.toml` turns off the static C runtime for musl, which a cdylib cannot use. glibc builds run on Ubuntu 22.04, so the addon needs glibc 2.35 at most; the job logs the exact floor.
 
 ## Files
 

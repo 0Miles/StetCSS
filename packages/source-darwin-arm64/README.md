@@ -1,0 +1,5 @@
+# @stet-css/source-darwin-arm64
+
+The darwin-arm64 build of the Rust class extraction in [`@stet-css/source`](https://github.com/0Miles/StetCSS/tree/main/packages/source#readme), as a Node-API addon.
+
+Do not install it yourself: `@stet-css/source` lists it in `optionalDependencies`, and npm installs the one that matches your platform. Without it, `@stet-css/source` uses its Wasm build.

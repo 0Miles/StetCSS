@@ -54,15 +54,22 @@ export function decodeHTMLClassScan(text: string): HTMLClassScan {
   return { classes: decodeCandidates(text.slice(index)), scripts }
 }
 
+/** The C library of this Linux process: musl when the running Node reports no glibc. */
+function linuxLibc(): 'glibc' | 'musl' {
+  const report = process.report?.getReport() as { header?: { glibcVersionRuntime?: string } } | undefined
+  return report?.header?.glibcVersionRuntime ? 'glibc' : 'musl'
+}
+
 /**
- * The platform package #336 publishes the addon in, as napi-rs names its targets. Linux picks
- * musl when the running Node does not report a glibc.
+ * The platform package that ships the addon for this process, as `optionalDependencies` lists
+ * them (`packages/source-<platform>-<arch>[-gnu|-musl]`, #336).
  */
-export function nativePackageName(platform: string = process.platform, arch: string = process.arch): string {
-  if (platform === 'linux') {
-    const report = process.report?.getReport() as { header?: { glibcVersionRuntime?: string } } | undefined
-    return `@stet-css/source-linux-${arch}-${report?.header?.glibcVersionRuntime ? 'gnu' : 'musl'}`
-  }
+export function nativePackageName(
+  platform: string = process.platform,
+  arch: string = process.arch,
+  libc: 'glibc' | 'musl' = platform === 'linux' ? linuxLibc() : 'glibc'
+): string {
+  if (platform === 'linux') return `@stet-css/source-linux-${arch}-${libc === 'glibc' ? 'gnu' : 'musl'}`
   return `@stet-css/source-${platform}-${arch}`
 }
 

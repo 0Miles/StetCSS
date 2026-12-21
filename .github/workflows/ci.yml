@@ -123,6 +123,13 @@ jobs:
       - name: Require native packages for every VS Code target
         run: node --input-type=module -e "const core = await import('./packages/vscode/scripts/package-target-core.js'); core.assertRuntimePackagesResolvable(core.TARGETS)"
 
+  # Builds the Rust extraction of @stet-css/source on each platform's own
+  # runner, smoke-tests each build, and installs the packed source package
+  # with npm (#336). The release runs the same workflow before packing.
+  source-binding:
+    name: source-binding
+    uses: ./.github/workflows/source-binding.yml
+
   # Release notes are parsed as HTML, so a tag-like <style> in a PR title,
   # commit subject or BREAKING CHANGE text makes release-please release only
   # some packages (#279). On a PR this checks the title and base..head; on a
@@ -171,7 +178,7 @@ jobs:
   # makes required skip, and a skipped required check counts as passing.
   required:
     name: required
-    needs: [checks, all-platforms, commit-text]
+    needs: [checks, all-platforms, source-binding, commit-text]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     permissions:

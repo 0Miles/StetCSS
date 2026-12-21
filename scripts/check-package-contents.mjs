@@ -13,9 +13,15 @@
 // - `files` is missing, so the whole package directory (tests, tsconfigs,
 //   build logs) would ship;
 // - `repository`, `bugs`, or `homepage` points anywhere but this repo. npm
-//   provenance compares `repository` with the repo that ran the publish.
+//   provenance compares `repository` with the repo that ran the publish;
+// - a platform package of `@stet-css/source` (scripts/source-binding-platforms.mjs)
+//   ships anything but its addon, README and LICENSE, or the source package
+//   does not pin every platform package to its own version.
 //
-// Run after `bun run build`: entry points live in each package's dist.
+// Run after `bun run build`: entry points live in each package's dist. The
+// addons and the Wasm module come from the CI build, so only the release pack
+// has them: `--require-binaries` (the pack job) fails when one is missing;
+// without it, a missing one is reported and skipped.
 
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
@@ -23,6 +29,7 @@ import { tmpdir } from 'node:os'
 import { isBuiltin } from 'node:module'
 import { join, posix, sep } from 'node:path'
 import { publishedPackages, root } from './published-packages.mjs'
+import { ADDON_FILE, SOURCE_BINDING_PLATFORMS, packageDir, packageName, releaseBinaryFiles } from './source-binding-platforms.mjs'
 
 const REPO = 'https://github.com/0Miles/StetCSS'
 const INSTALLED_DEPENDENCY_FIELDS = ['dependencies', 'peerDependencies', 'optionalDependencies']
@@ -84,6 +91,16 @@ function resolvesRelative(file, specifier, files) {
     return candidates.some((candidate) => files.has(candidate))
 }
 
+const requireBinaries = process.argv.includes('--require-binaries')
+const platformDirs = new Set(SOURCE_BINDING_PLATFORMS.map(packageDir))
+/** Per package dir, the tarball paths of the CI-built files it ships. */
+const binaryFiles = new Map()
+for (const file of releaseBinaryFiles()) {
+    const dir = file.split('/').slice(0, 2).join('/')
+    binaryFiles.set(dir, [...(binaryFiles.get(dir) ?? []), file.slice(dir.length + 1)])
+}
+const skippedBinaries = []
+
 function checkPackage(dir, sourcePkg) {
     const errors = []
     if (!Array.isArray(sourcePkg.files)) errors.push('package.json has no "files" allowlist, so the whole directory would ship')
@@ -100,8 +117,26 @@ function checkPackage(dir, sourcePkg) {
             }
         }
 
+        for (const file of binaryFiles.get(dir) ?? []) {
+            if (files.has(file)) continue
+            if (requireBinaries) errors.push(`${file} is not in the tarball: place the CI build first (scripts/source-binding-platforms.mjs place)`)
+            else skippedBinaries.push(`${dir}/${file}`)
+        }
+        const builtElsewhere = new Set(binaryFiles.get(dir) ?? [])
         for (const [field, target] of entryTargets(pkg)) {
+            if (!requireBinaries && builtElsewhere.has(posix.normalize(target))) continue
             if (!matchesTarget(target, files)) errors.push(`${field} points at ${target}, which is not in the tarball`)
+        }
+
+        if (platformDirs.has(dir)) {
+            const extra = [...files].filter((file) => !['package.json', 'README.md', 'LICENSE', ADDON_FILE].includes(file))
+            if (extra.length) errors.push(`a platform package ships only its addon, README and LICENSE, not ${extra.join(', ')}`)
+        }
+        if (dir === 'packages/source') {
+            for (const platform of SOURCE_BINDING_PLATFORMS) {
+                const range = pkg.optionalDependencies?.[packageName(platform)]
+                if (range !== pkg.version) errors.push(`packed optionalDependencies.${packageName(platform)} is ${JSON.stringify(range)}, expected exactly ${pkg.version}`)
+            }
         }
 
         if (!files.has('LICENSE')) errors.push('LICENSE is not in the tarball')
@@ -155,6 +190,9 @@ for (const [dir, pkg] of published) {
     }
 }
 
+if (skippedBinaries.length) {
+    console.log(`not built here, so not checked (the release pack requires them): ${skippedBinaries.join(', ')}`)
+}
 if (failed) {
     console.error(`${failed} of ${published.size} published packages would ship broken or mislabelled tarballs`)
     process.exit(1)

@@ -73,6 +73,30 @@
     "packages/source": {
       "component": "source"
     },
+    "packages/source-darwin-arm64": {
+      "component": "source-darwin-arm64"
+    },
+    "packages/source-darwin-x64": {
+      "component": "source-darwin-x64"
+    },
+    "packages/source-linux-arm64-gnu": {
+      "component": "source-linux-arm64-gnu"
+    },
+    "packages/source-linux-arm64-musl": {
+      "component": "source-linux-arm64-musl"
+    },
+    "packages/source-linux-x64-gnu": {
+      "component": "source-linux-x64-gnu"
+    },
+    "packages/source-linux-x64-musl": {
+      "component": "source-linux-x64-musl"
+    },
+    "packages/source-win32-arm64": {
+      "component": "source-win32-arm64"
+    },
+    "packages/source-win32-x64": {
+      "component": "source-win32-x64"
+    },
     "packages/stylesheet": {
       "component": "stylesheet"
     },
@@ -116,6 +140,14 @@
         "scanner",
         "schema",
         "source",
+        "source-darwin-arm64",
+        "source-darwin-x64",
+        "source-linux-arm64-gnu",
+        "source-linux-arm64-musl",
+        "source-linux-x64-gnu",
+        "source-linux-x64-musl",
+        "source-win32-arm64",
+        "source-win32-x64",
         "stylesheet",
         "svelte",
         "validator",
