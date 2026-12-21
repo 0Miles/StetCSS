@@ -219,4 +219,21 @@ describe.concurrent('migrated issue regressions', () => {
     const declarationStart = rule!.text.indexOf('{')
     expect(rule!.text.slice(declarationStart)).not.toContain('|')
   })
+
+  /**
+   * `top`, `left` and `bottom` are also static utilities, so `top:$(x)` reads as `top` with the
+   * state `:$(x)`, whose name holds no selector character. That used to throw and fail the whole
+   * build; the class is invalid instead, and the classes beside it still generate.
+   */
+  test('issue #338: a state named without selector characters invalidates the class instead of throwing', () => {
+    const css = createDefaultCSS()
+    const invalid = ['top:$(x)', 'left:$(x)', 'bottom:$(x)', '{top:$(x)}_.a', 'top:$(x)_.a', 'fg:red:hover:$(x)', 'fg:red::(x)']
+
+    expect(() => css.ensureClassRules(...invalid, 'top:$x', 'top:var(--x)')).not.toThrow()
+    for (const className of invalid) {
+      expect(css.generate(className), className).toEqual([])
+    }
+    expect(css.text).toContain('.top\\:\\$x{top:var(--x)}')
+    expect(css.text).toContain('.top\\:var\\(--x\\){top:var(--x)}')
+  })
 })

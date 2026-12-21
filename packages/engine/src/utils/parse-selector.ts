@@ -125,7 +125,10 @@ export default function parseSelector(token: string, css: StetCSS, isRaw = true)
       if (body) {
         const children = pair(body)
         if (name) {
-          const node = resolve(name)[0] as SelectorLiteralNode
+          // A name with no selector characters (`:$` in `:$(x)`) resolves to no node: keep it as
+          // written, as a pseudo-class no selector list knows, so a class using it is invalid.
+          const node: SelectorLiteralNode = resolve(name)[0] as SelectorLiteralNode | undefined
+            ?? { type: 'pseudo-class', value: name.replace(/^:+/, ''), ...(isRaw && { raw: name }) }
           if (children.length) node.children = children
           nodes.push(node)
         } else {
