@@ -59,6 +59,33 @@ fn keeps_grouped_class_candidates_before_downstream_validation() {
     );
 }
 
+/// The engine skips empty declarations in a group, so `{pl:8px;}` generates what `{pl:8px}` does.
+/// An empty one used to count as a declaration to exclude (#340). A group with an excluded
+/// declaration stays dropped either way.
+#[test]
+fn keeps_groups_with_empty_declarations_as_from_a_trailing_semicolon() {
+    let kept = [
+        "{pl:8px;pr:12px;}_.a",
+        "{pl:8px;}_.a",
+        "{pl:8px;pr:12px;}:hover",
+        "{pl:8px;pr:12px;}>div",
+        "{pl:8px;pr:12px;}@sm",
+        "{;pl:8px;;pr:12px}",
+        "{pl:8px;pr:12px}_.a",
+    ];
+    let dropped = ["{pl:8px;$token:1rem}", "{pl:8px;$token:1rem;}", "{;}"];
+    let classes = kept
+        .iter()
+        .chain(dropped.iter())
+        .copied()
+        .collect::<Vec<_>>()
+        .join(" ");
+    assert_eq!(
+        extract_class_candidates(&format!("<div class=\"{classes}\"></div>")),
+        kept
+    );
+}
+
 #[test]
 fn keeps_native_custom_property_declarations_without_legacy_dollar_assignments() {
     assert_eq!(
@@ -101,7 +128,7 @@ fn keeps_and_rejects_one_token_per_rule() {
         ("(a):b", &["(a):b", "ok"]),
         ("10x20", &["10x20", "ok"]),
         ("{a;b}", &["{a;b}", "ok"]),
-        ("{a;;b}", &["ok"]),
+        ("{a;;b}", &["{a;;b}", "ok"]),
         ("a(b", &["ok"]),
     ];
     for (token, candidates) in cases {

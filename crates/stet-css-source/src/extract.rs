@@ -411,7 +411,13 @@ fn check_to_exclude(content: &str) -> bool {
         .as_ref()
         .map_or(content, |protected| protected.content.as_str());
     if let Some(group_body) = get_group_body(check_content) {
-        return group_body.split(';').any(need_exclude);
+        // The engine skips empty declarations, as from a trailing `;` (`{pl:8px;}`), so they
+        // decide nothing; a group with no declaration at all generates nothing.
+        let mut declarations = group_body
+            .split(';')
+            .filter(|declaration| !declaration.is_empty())
+            .peekable();
+        return declarations.peek().is_none() || declarations.any(need_exclude);
     }
     need_exclude(check_content) || has_unclosed_brackets(content)
 }
