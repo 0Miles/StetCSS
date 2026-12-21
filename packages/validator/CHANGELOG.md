@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1](https://github.com/0Miles/StetCSS/compare/validator-v0.5.0...validator-v0.5.1) (2026-12-21)
+
+
+### Miscellaneous Chores
+
+* **validator:** Synchronize stet-css versions
+
 ## [0.5.0](https://github.com/0Miles/StetCSS/compare/validator-v0.4.0...validator-v0.5.0) (2026-12-14)
 
 
