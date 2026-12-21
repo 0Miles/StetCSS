@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1](https://github.com/0Miles/StetCSS/compare/eslint-config-v0.5.0...eslint-config-v0.5.1) (2026-12-21)
+
+
+### Miscellaneous Chores
+
+* **eslint-config:** Synchronize stet-css versions
+
 ## [0.5.0](https://github.com/0Miles/StetCSS/compare/eslint-config-v0.4.0...eslint-config-v0.5.0) (2026-12-14)
 
 

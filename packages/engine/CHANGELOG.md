@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.5.1](https://github.com/0Miles/StetCSS/compare/engine-v0.5.0...engine-v0.5.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **engine:** invalidate a state whose function name resolves to nothing ([ae5b8ba](https://github.com/0Miles/StetCSS/commit/ae5b8ba93d2d802fc86b6b22f6218ec13fde87fa)), refs [#338](https://github.com/0Miles/StetCSS/issues/338)
+
+
+### Performance Improvements
+
+* **engine:** index static and pattern names by their match name ([09c6754](https://github.com/0Miles/StetCSS/commit/09c67546dcc35b0e7d29e39a782059d6c99a59bf)), refs [#321](https://github.com/0Miles/StetCSS/issues/321)
+* **engine:** resolve each state token's branches once per engine ([fcb1807](https://github.com/0Miles/StetCSS/commit/fcb1807804c092059f3225096a5b2099a6090cab)), refs [#321](https://github.com/0Miles/StetCSS/issues/321)
+
 ## [0.5.0](https://github.com/0Miles/StetCSS/compare/engine-v0.4.0...engine-v0.5.0) (2026-12-14)
 
 

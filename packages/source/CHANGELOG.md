@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.5.1](https://github.com/0Miles/StetCSS/compare/source-v0.5.0...source-v0.5.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **source:** keep groups with empty declarations, as from a trailing semicolon ([2cd0438](https://github.com/0Miles/StetCSS/commit/2cd0438f16907542103cc3676abe9767fb9d1789)), refs [#340](https://github.com/0Miles/StetCSS/issues/340)
+
+
+### Performance Improvements
+
+* **source:** add class string candidates straight to the file's class set ([f603ba9](https://github.com/0Miles/StetCSS/commit/f603ba9218a0c06ad6ad50f9a1a87eab0542b567)), refs [#329](https://github.com/0Miles/StetCSS/issues/329)
+
 ## [0.5.0](https://github.com/0Miles/StetCSS/compare/source-v0.4.0...source-v0.5.0) (2026-12-14)
 
 
