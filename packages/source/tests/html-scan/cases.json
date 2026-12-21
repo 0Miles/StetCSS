@@ -1,0 +1,359 @@
+[
+  {
+    "name": "tag and attribute names ignore case",
+    "html": "<DIV CLASS=\"a\"></DIV><Div Class=b></Div><SCRIPT>s</SCRIPT>",
+    "classes": [
+      "a",
+      "b"
+    ],
+    "scripts": [
+      {
+        "at": 2,
+        "content": "s"
+      }
+    ]
+  },
+  {
+    "name": "the first class attribute wins",
+    "html": "<div class=\"a\" class=\"b\"></div><p class CLASS=\"c\"></p><i class=\"\" class=\"d\"></i>",
+    "classes": [
+      "a"
+    ],
+    "scripts": []
+  },
+  {
+    "name": "quoted and unquoted values",
+    "html": "<div class='a b'></div><p class=c id=x></p><i class = \"d\"></i><b class=e/>",
+    "classes": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e/"
+    ],
+    "scripts": []
+  },
+  {
+    "name": "an unquoted value ends at whitespace or >",
+    "html": "<div class=a\"b></div><p class=c>d</p>",
+    "classes": [
+      "a",
+      "b",
+      "c"
+    ],
+    "scripts": []
+  },
+  {
+    "name": "comments hold no elements",
+    "html": "<!-- <div class=\"a\"> --><!--><div class=\"b\"><!---><p class=\"c\"><!-- x --!><i class=\"d\">",
+    "classes": [
+      "b",
+      "c",
+      "d"
+    ],
+    "scripts": []
+  },
+  {
+    "name": "HTML reads CDATA as a comment",
+    "html": "<![CDATA[<div class=\"a\">]]><p class=\"b\">",
+    "classes": [
+      "b"
+    ],
+    "scripts": []
+  },
+  {
+    "name": "doctypes and bogus comments hold no elements",
+    "html": "<!doctype html><!DOCTYPE x><? <div class=\"a\"> ?><!x <p class=\"b\">><i class=\"c\">",
+    "classes": [
+      "c"
+    ],
+    "scripts": []
+  },
+  {
+    "name": "a tag left open at the end is dropped",
+    "html": "<div class=\"a\"></div><p class=\"b\"",
+    "classes": [
+      "a"
+    ],
+    "scripts": []
+  },
+  {
+    "name": "raw text elements hold no tags",
+    "html": "<style><div class=\"a\"></style><textarea><p class=\"b\"></TEXTAREA ><title><i class=\"c\"></title><b class=\"d\">",
+    "classes": [
+      "d"
+    ],
+    "scripts": []
+  },
+  {
+    "name": "other raw text elements hold no tags",
+    "html": "<xmp><a class=\"a\"></xmp><iframe><a class=\"b\"></iframe><noembed><a class=\"c\"></noembed><noframes><a class=\"d\"></noframes><a class=\"e\">",
+    "classes": [
+      "e"
+    ],
+    "scripts": []
+  },
+  {
+    "name": "plaintext holds the rest of the file",
+    "html": "<p class=\"a\"><plaintext><div class=\"b\"></plaintext><i class=\"c\">",
+    "classes": [
+      "a"
+    ],
+    "scripts": []
+  },
+  {
+    "name": "a raw text element ends only at its own end tag",
+    "html": "<style></styles><div class=\"a\"></style><p class=\"b\">",
+    "classes": [
+      "b"
+    ],
+    "scripts": []
+  },
+  {
+    "name": "script text goes back as written",
+    "html": "<div class=\"a\"></div><script class=\"s\">x('fg:red &amp;')</script><p class=\"b\">",
+    "classes": [
+      "a",
+      "b"
+    ],
+    "scripts": [
+      {
+        "at": 1,
+        "content": "x('fg:red &amp;')"
+      }
+    ]
+  },
+  {
+    "name": "script text splits classes at its place",
+    "html": "<script>one</script><div class=\"a\"></div><script>two</script><p class=\"a b\"></p><script>three</script>",
+    "classes": [
+      "a",
+      "b"
+    ],
+    "scripts": [
+      {
+        "at": 0,
+        "content": "one"
+      },
+      {
+        "at": 1,
+        "content": "two"
+      },
+      {
+        "at": 2,
+        "content": "three"
+      }
+    ]
+  },
+  {
+    "name": "an empty script gives no text",
+    "html": "<script></script><div class=\"a\"></div>",
+    "classes": [
+      "a"
+    ],
+    "scripts": []
+  },
+  {
+    "name": "a script left open runs to the end",
+    "html": "<div class=\"a\"></div><script>x</div>",
+    "classes": [
+      "a"
+    ],
+    "scripts": [
+      {
+        "at": 1,
+        "content": "x</div>"
+      }
+    ]
+  },
+  {
+    "name": "an HTML script ignores a self-closing slash",
+    "html": "<script/><div class=\"a\"></script><p class=\"b\">",
+    "classes": [
+      "b"
+    ],
+    "scripts": [
+      {
+        "at": 0,
+        "content": "<div class=\"a\">"
+      }
+    ]
+  },
+  {
+    "name": "a self-closing script closes in SVG",
+    "html": "<svg><script/>x<g class=\"a\"></g></svg><p class=\"b\">",
+    "classes": [
+      "a",
+      "b"
+    ],
+    "scripts": []
+  },
+  {
+    "name": "a self-closing script closes in MathML",
+    "html": "<math><script/>x<mi class=\"a\"></mi></math>",
+    "classes": [
+      "a"
+    ],
+    "scripts": []
+  },
+  {
+    "name": "SVG scripts hold tags and nest",
+    "html": "<svg><script>x<script>y</script>z<g class=\"a\"></g></script></svg>",
+    "classes": [
+      "a"
+    ],
+    "scripts": [
+      {
+        "at": 1,
+        "content": "xyz"
+      }
+    ]
+  },
+  {
+    "name": "SVG reads CDATA as text",
+    "html": "<svg><script><![CDATA[if (a < b) go(\"c\")]]></script></svg>",
+    "classes": [],
+    "scripts": [
+      {
+        "at": 0,
+        "content": "if (a < b) go(\"c\")"
+      }
+    ]
+  },
+  {
+    "name": "an HTML integration point reads CDATA as a comment",
+    "html": "<svg><script>x<foreignObject><![CDATA[y]]></foreignObject>z</script></svg>",
+    "classes": [],
+    "scripts": [
+      {
+        "at": 0,
+        "content": "xz"
+      }
+    ]
+  },
+  {
+    "name": "raw text elements hold tags in SVG",
+    "html": "<svg><style><g class=\"a\"></g></style><title><g class=\"b\"></g></title></svg>",
+    "classes": [
+      "a",
+      "b"
+    ],
+    "scripts": []
+  },
+  {
+    "name": "HTML integration points read raw text again",
+    "html": "<svg><foreignObject><style><div class=\"a\"></style></foreignObject></svg><math><mi><script>x</script></mi></math>",
+    "classes": [],
+    "scripts": [
+      {
+        "at": 0,
+        "content": "x"
+      }
+    ]
+  },
+  {
+    "name": "SVG tag names keep their casing",
+    "html": "<svg><clippath><foreignobject><style><p class=\"a\"></style></foreignObject></clipPath><style><p class=\"b\"></style></svg>",
+    "classes": [
+      "b"
+    ],
+    "scripts": []
+  },
+  {
+    "name": "an open element implied closed ends an SVG script",
+    "html": "<svg><script>x<body>y</script><div class=\"a\">",
+    "classes": [
+      "a"
+    ],
+    "scripts": [
+      {
+        "at": 0,
+        "content": "x"
+      }
+    ]
+  },
+  {
+    "name": "a cut-off self-closing tag leaves its last character",
+    "html": "<svg><script>a<g/",
+    "classes": [],
+    "scripts": [
+      {
+        "at": 0,
+        "content": "a/"
+      }
+    ]
+  },
+  {
+    "name": "a cut-off end tag leaves its last character",
+    "html": "<svg><script>a</g x",
+    "classes": [],
+    "scripts": [
+      {
+        "at": 0,
+        "content": "ax"
+      }
+    ]
+  },
+  {
+    "name": "a nested form is ignored",
+    "html": "<form class=\"a\"><form class=\"b\"></form><form class=\"c\">",
+    "classes": [
+      "a",
+      "c"
+    ],
+    "scripts": []
+  },
+  {
+    "name": "an end tag closes the elements inside it",
+    "html": "<svg><script>x<g></svg>y<div class=\"a\">",
+    "classes": [
+      "a"
+    ],
+    "scripts": [
+      {
+        "at": 0,
+        "content": "x"
+      }
+    ]
+  },
+  {
+    "name": "image reads as a void img",
+    "html": "<image class=\"a\"><svg><script>x</image>y</script></svg>",
+    "classes": [
+      "a"
+    ],
+    "scripts": [
+      {
+        "at": 1,
+        "content": "xy"
+      }
+    ]
+  },
+  {
+    "name": "class attributes read character references",
+    "html": "<div class=\"block&#32;hidden\"></div><p class=inline&#x2d;flex></p><i class=\"a&copyb c&nbsp;d\"></i>",
+    "classes": [
+      "block",
+      "hidden",
+      "inline-flex",
+      "a&copyb",
+      "c d"
+    ],
+    "scripts": []
+  },
+  {
+    "name": "the same class value adds nothing twice",
+    "html": "<div class=\"a b\"></div><script>x</script><p class=\"a b\"></p><i class=\"b c\"></i>",
+    "classes": [
+      "a",
+      "b",
+      "c"
+    ],
+    "scripts": [
+      {
+        "at": 2,
+        "content": "x"
+      }
+    ]
+  }
+]

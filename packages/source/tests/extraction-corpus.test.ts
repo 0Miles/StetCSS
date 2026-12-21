@@ -9,6 +9,7 @@ import {
   extractSvelteClasses,
   extractVueClasses
 } from '../src'
+import { scanHTMLClasses } from '../src/adapters/html'
 
 interface CorpusInput {
   fn: 'text' | 'source' | 'html' | 'oxc' | 'astro' | 'vue' | 'svelte'
@@ -43,4 +44,20 @@ test('every extractor gives the recorded candidates for the extraction corpus', 
     results.push({ index, fn: input.fn, source: input.source, candidates: await extract(input) })
   }
   await expect(`${JSON.stringify(results, null, 2)}\n`).toMatchFileSnapshot('./extraction-corpus/expected.json')
+})
+
+/**
+ * The script candidates `extractHTMLClasses` merges into each HTML corpus input, where its scan
+ * puts them. `crates/stet-css-source/tests/corpus.rs` scans the HTML inputs in Rust and merges
+ * these in, so it compares HTML extraction with `expected.json` without a JavaScript parser (#334).
+ */
+test('records the script candidates HTML extraction merges in', async () => {
+  const scripts = []
+  for (const [index, input] of inputs.entries()) {
+    if (input.fn !== 'html') continue
+    for (const { at, content } of scanHTMLClasses(input.content).scripts) {
+      scripts.push({ index, at, content, candidates: extractOxcClasses(`${input.source}.js`, content) })
+    }
+  }
+  await expect(`${JSON.stringify(scripts, null, 2)}\n`).toMatchFileSnapshot('./extraction-corpus/html-scripts.json')
 })
