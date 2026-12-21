@@ -1,0 +1,569 @@
+//! Text extraction: `packages/source/src/extract-class-candidates.ts`.
+//!
+//! 1. pre-exclude: strip comments, `<style>` elements, imports, requires and decorators, keeping
+//!    string literals; then replace template placeholders with the strings they hold;
+//! 2. split by ASCII whitespace into blocks;
+//! 3. per block: split by quotation, peel out string contents;
+//! 4. trim a leading `name=` and trailing punctuation;
+//! 5. drop tokens that look like things other than classes.
+
+use crate::js::{
+    has_line_terminator, is_ascii_whitespace, is_js_whitespace, is_word, replace_first, utf16_len,
+};
+use crate::placeholders::remove_template_placeholders;
+use crate::scans::{
+    SENTINEL_PREFIX, SENTINEL_SUFFIX, get_group_body, has_brace_group, has_object_argument,
+    has_parenthesized_arrow, remove_block_comments, remove_decorators, remove_html_comments,
+    remove_import_calls, remove_imports_from, remove_line_comments, remove_require_calls,
+    remove_style_tags, trim_trailing,
+};
+use crate::units::VALUE_UNITS;
+use std::collections::{HashMap, HashSet};
+
+const MANY_COMPLETE_STRINGS: usize = 8;
+const SPLIT_SENTINEL_TEXT: &str = "SPLIT_BY_THIS";
+
+fn is_quote(byte: u8) -> bool {
+    matches!(byte, b'"' | b'\'' | b'`')
+}
+
+fn sentinel(index: usize) -> String {
+    format!("{SENTINEL_PREFIX}{index}{SENTINEL_SUFFIX}")
+}
+
+// ─── COMPLETE_STRING ─────────────────────────────────────────────────────────
+
+/// The next match of `/((?<!\\)["'`])(?:\\\1|(?:(?!\1))[\S\s])*(?<!\\)\1/g` at or after `from`,
+/// as `[start, end)`. The run after the opening quote takes `\` + quote pairs and any other
+/// character but the quote, so it stops at the first quote no pair took, which no `\` precedes;
+/// with no such quote, the regex backtracks to no match and retries one character later.
+///
+/// Linear: once an opening finds no close, every later quote of its kind was the second half of a
+/// `\` pair in that scan, so the opening's lookbehind rejects it, and each kind scans in vain once.
+fn next_complete_string(bytes: &[u8], from: usize) -> Option<(usize, usize)> {
+    let mut index = from;
+    while index < bytes.len() {
+        let quote = bytes[index];
+        if is_quote(quote) && (index == 0 || bytes[index - 1] != b'\\') {
+            let mut cursor = index + 1;
+            while cursor < bytes.len() {
+                if bytes[cursor] == b'\\' && bytes.get(cursor + 1) == Some(&quote) {
+                    cursor += 2;
+                } else if bytes[cursor] == quote {
+                    return Some((index, cursor + 1));
+                } else {
+                    cursor += 1;
+                }
+            }
+        }
+        index += 1;
+    }
+    None
+}
+
+/// Every match of `COMPLETE_STRING`, as `[start, end)`.
+fn complete_string_ranges(content: &str) -> Vec<(usize, usize)> {
+    let bytes = content.as_bytes();
+    let mut ranges = Vec::new();
+    let mut from = 0;
+    while let Some((start, end)) = next_complete_string(bytes, from) {
+        ranges.push((start, end));
+        from = end;
+    }
+    ranges
+}
+
+// ─── Protecting string literals ──────────────────────────────────────────────
+
+struct ProtectedContent {
+    content: String,
+    strings: Vec<String>,
+    restore_all: bool,
+}
+
+fn protect_complete_strings(content: &str) -> Option<ProtectedContent> {
+    let ranges = complete_string_ranges(content);
+    if ranges.is_empty() {
+        return None;
+    }
+    let strings: Vec<String> = ranges
+        .iter()
+        .map(|(start, end)| content[*start..*end].to_string())
+        .collect();
+    if strings.len() < MANY_COMPLETE_STRINGS {
+        // `content.replace(string, sentinel)`: the first occurrence of the text, wherever it is.
+        let mut replaced = content.to_string();
+        for (index, string) in strings.iter().enumerate() {
+            replaced = replace_first(&replaced, string, &sentinel(index));
+        }
+        return Some(ProtectedContent {
+            content: replaced,
+            strings,
+            restore_all: false,
+        });
+    }
+    let mut replaced = String::with_capacity(content.len());
+    let mut pos = 0;
+    for (index, (start, end)) in ranges.iter().enumerate() {
+        replaced.push_str(&content[pos..*start]);
+        replaced.push_str(&sentinel(index));
+        pos = *end;
+    }
+    replaced.push_str(&content[pos..]);
+    Some(ProtectedContent {
+        content: replaced,
+        strings,
+        restore_all: true,
+    })
+}
+
+/// `content.replace(/COMPLETE-STRING--(\d+)--/g, (match, index) => strings[Number(index)] ?? match)`
+fn restore_all_complete_strings(content: &str, strings: &[String]) -> String {
+    let mut out = String::with_capacity(content.len());
+    let mut pos = 0;
+    let mut search = 0;
+    while let Some(offset) = content[search..].find(SENTINEL_PREFIX) {
+        let start = search + offset;
+        let Some(end) = crate::scans::sentinel_end(content, start) else {
+            search = start + 1;
+            continue;
+        };
+        let digits = &content[start + SENTINEL_PREFIX.len()..end - SENTINEL_SUFFIX.len()];
+        let index = digits.trim_start_matches('0');
+        let string = if index.len() > 15 {
+            None
+        } else {
+            strings.get(index.parse::<usize>().unwrap_or(0))
+        };
+        out.push_str(&content[pos..start]);
+        out.push_str(string.map_or(&content[start..end], String::as_str));
+        pos = end;
+        search = end;
+    }
+    out.push_str(&content[pos..]);
+    out
+}
+
+fn restore_complete_strings(protected: ProtectedContent) -> String {
+    if protected.restore_all {
+        return restore_all_complete_strings(&protected.content, &protected.strings);
+    }
+    let mut content = protected.content;
+    for (index, string) in protected.strings.iter().enumerate() {
+        content = replace_first(&content, &sentinel(index), string);
+    }
+    content
+}
+
+fn keep_complete_string_and_process_content(
+    content: &str,
+    process: impl FnOnce(&str) -> String,
+) -> String {
+    match protect_complete_strings(content) {
+        None => process(content),
+        Some(protected) => {
+            let processed = process(&protected.content);
+            restore_complete_strings(ProtectedContent {
+                content: processed,
+                ..protected
+            })
+        }
+    }
+}
+
+// ─── Blocks ──────────────────────────────────────────────────────────────────
+
+fn split_string_by_quotation(content: &str) -> Vec<String> {
+    let joined = keep_complete_string_and_process_content(content, |content| {
+        content
+            .split(|ch: char| ch.is_ascii() && is_quote(ch as u8))
+            .filter(|run| !run.is_empty())
+            .collect::<Vec<_>>()
+            .join(SPLIT_SENTINEL_TEXT)
+    });
+    joined
+        .split(SPLIT_SENTINEL_TEXT)
+        .map(str::to_string)
+        .collect()
+}
+
+/// `content.replace(/^[^:@~(]*(?<!@>?)=/, '')`. The run before the `=` holds no `@`, so the
+/// lookbehind always passes, and the greedy run takes the last `=` before the first `:@~(`.
+fn trim_leading(content: &str) -> &str {
+    let stop = content.find([':', '@', '~', '(']).unwrap_or(content.len());
+    match content[..stop].rfind('=') {
+        Some(equals) => &content[equals + 1..],
+        None => content,
+    }
+}
+
+/// Strips a leading `name=` and trailing punctuation to a fixed point.
+fn trim_string(content: &str) -> String {
+    let mut content = content.to_string();
+    loop {
+        let before = content.clone();
+        content = keep_complete_string_and_process_content(&content, |content| {
+            trim_trailing(trim_leading(content)).to_string()
+        });
+        if before == content || content.is_empty() {
+            return content;
+        }
+    }
+}
+
+/// The inner text of every string in `content`, and of the strings inside those, in order.
+fn peel_complete_string(content: &str, strings: &mut Vec<String>, seen: &mut HashSet<String>) {
+    let bytes = content.as_bytes();
+    let mut from = 0;
+    while let Some((start, end)) = next_complete_string(bytes, from) {
+        let inner = &content[start + 1..end - 1];
+        if seen.insert(inner.to_string()) {
+            strings.push(inner.to_string());
+        }
+        peel_complete_string(inner, strings, seen);
+        from = end;
+    }
+}
+
+// ─── Exclusion ───────────────────────────────────────────────────────────────
+
+/// `/(?:^[\w\-()]+:\S+)|(?:^[\w-]+\(\S+\))|(?:^[\w-]+)/`: the last alternative takes any token
+/// starting with `[\w-]`; the first also takes a leading run of `[\w\-()]` ending in `:` and a
+/// non-whitespace character.
+fn keep_token(content: &str) -> bool {
+    let bytes = content.as_bytes();
+    let Some(&first) = bytes.first() else {
+        return false;
+    };
+    if is_word(first) || first == b'-' {
+        return true;
+    }
+    let run = bytes
+        .iter()
+        .take_while(|byte| is_word(**byte) || matches!(byte, b'-' | b'(' | b')'))
+        .count();
+    run > 0
+        && bytes.get(run) == Some(&b':')
+        && content[run + 1..]
+            .chars()
+            .next()
+            .is_some_and(|ch| !is_js_whitespace(ch))
+}
+
+/// Where `calc\(.*\)|\d+(?:UNITS)?` can end when it starts at `start`.
+fn wxh_side_ends(content: &str, start: usize) -> Vec<usize> {
+    let rest = &content[start..];
+    let mut ends = Vec::new();
+    if let Some(body) = rest.strip_prefix("calc(") {
+        for (offset, ch) in body.char_indices() {
+            if crate::js::is_line_terminator(ch) {
+                break;
+            }
+            if ch == ')' {
+                ends.push(start + 5 + offset + 1);
+            }
+        }
+    }
+    let digits = rest.bytes().take_while(u8::is_ascii_digit).count();
+    if digits > 0 {
+        let after = start + digits;
+        ends.push(after);
+        for unit in VALUE_UNITS.iter() {
+            if content[after..].starts_with(unit) {
+                ends.push(after + unit.len());
+            }
+        }
+    }
+    ends
+}
+
+/// `^(?:calc\(.*\)|\d+(?:UNITS)?)x(?:calc\(.*\)|\d+(?:UNITS)?)$`
+fn keep_wxh(content: &str) -> bool {
+    wxh_side_ends(content, 0).into_iter().any(|end| {
+        content.as_bytes().get(end) == Some(&b'x')
+            && wxh_side_ends(content, end + 1).contains(&content.len())
+    })
+}
+
+const AT_RULE_KEYWORDS: [&str; 13] = [
+    "charset",
+    "import",
+    "namespace",
+    "media",
+    "supports",
+    "document",
+    "page",
+    "font-face",
+    "keyframes",
+    "counter-style",
+    "font-feature-values",
+    "property",
+    "layer",
+];
+
+/// `^@(?:ts-[^\s]+|charset|…|layer|[^/]+\/.*)$`
+fn is_at_rule_like(content: &str) -> bool {
+    let Some(rest) = content.strip_prefix('@') else {
+        return false;
+    };
+    if let Some(ts) = rest.strip_prefix("ts-")
+        && !ts.is_empty()
+        && !ts.chars().any(is_js_whitespace)
+    {
+        return true;
+    }
+    if AT_RULE_KEYWORDS.contains(&rest) {
+        return true;
+    }
+    rest.find('/')
+        .is_some_and(|slash| slash > 0 && !has_line_terminator(&rest[slash + 1..]))
+}
+
+/// `/<\w+>|<\/\w+>/`
+fn has_tag(content: &str) -> bool {
+    let bytes = content.as_bytes();
+    bytes.iter().enumerate().any(|(index, byte)| {
+        if *byte != b'<' {
+            return false;
+        }
+        let name = if bytes.get(index + 1) == Some(&b'/') {
+            index + 2
+        } else {
+            index + 1
+        };
+        let length = bytes[name.min(bytes.len())..]
+            .iter()
+            .take_while(|byte| is_word(**byte))
+            .count();
+        length > 0 && bytes.get(name + length) == Some(&b'>')
+    })
+}
+
+/// `/^~\/.+.\w+$/`: after `~/`, at least three UTF-16 code units on one line ending in `\w`.
+fn is_home_path(content: &str) -> bool {
+    let Some(rest) = content.strip_prefix("~/") else {
+        return false;
+    };
+    utf16_len(rest) >= 3
+        && !has_line_terminator(rest)
+        && rest.as_bytes().last().is_some_and(|byte| is_word(*byte))
+}
+
+/// `/^\w+:\/\//`
+fn is_url(content: &str) -> bool {
+    let word = content.bytes().take_while(|byte| is_word(*byte)).count();
+    word > 0 && content[word..].starts_with("://")
+}
+
+/// Rejected when any of these hold, in the TS list's order.
+fn is_rejected(content: &str) -> bool {
+    content.ends_with(';')
+        || has_tag(content)
+        || content.contains("${")
+        || content.contains("{{")
+        || is_at_rule_like(content)
+        || is_home_path(content)
+        || content.starts_with("$(")
+        || is_url(content)
+        || content.contains(":[")
+        || content.contains("**")
+        || content.contains("function(")
+}
+
+fn need_exclude(content: &str) -> bool {
+    if content.is_empty() {
+        return true;
+    }
+    // Structural keep-or-reject: if no keep pattern matches, this string does not look like a class.
+    if !has_brace_group(content) && !keep_token(content) && !keep_wxh(content) {
+        return true;
+    }
+    content.starts_with(SENTINEL_PREFIX)
+        || is_rejected(content)
+        || has_object_argument(content)
+        || has_parenthesized_arrow(content)
+}
+
+fn has_unclosed_brackets(content: &str) -> bool {
+    let mut stack = Vec::new();
+    for byte in content.bytes() {
+        match byte {
+            b'(' | b'[' | b'{' => stack.push(byte),
+            b')' | b']' | b'}' => {
+                let expected = match byte {
+                    b')' => b'(',
+                    b']' => b'[',
+                    _ => b'{',
+                };
+                if stack.pop() != Some(expected) {
+                    return true;
+                }
+            }
+            _ => {}
+        }
+    }
+    !stack.is_empty()
+}
+
+fn check_to_exclude(content: &str) -> bool {
+    let protected = protect_complete_strings(content);
+    let check_content = protected
+        .as_ref()
+        .map_or(content, |protected| protected.content.as_str());
+    if let Some(group_body) = get_group_body(check_content) {
+        return group_body.split(';').any(need_exclude);
+    }
+    need_exclude(check_content) || has_unclosed_brackets(content)
+}
+
+// ─── Pre-exclude ─────────────────────────────────────────────────────────────
+
+/// `/["'`]|\/[*/]|<!--|<style|\$\{|import|require|\n(?:export|function|class)/`: text without a
+/// match passes pre-exclude and placeholder removal unchanged.
+fn may_pre_exclude(content: &str) -> bool {
+    content.bytes().any(is_quote)
+        || [
+            "/*",
+            "//",
+            "<!--",
+            "<style",
+            "${",
+            "import",
+            "require",
+            "\nexport",
+            "\nfunction",
+            "\nclass",
+        ]
+        .iter()
+        .any(|trigger| content.contains(trigger))
+}
+
+fn pre_exclude(content: &str) -> String {
+    keep_complete_string_and_process_content(content, |content| {
+        let content = remove_block_comments(content);
+        let content = remove_html_comments(&content);
+        let content = remove_line_comments(&content);
+        let content = remove_style_tags(&content);
+        let content = remove_imports_from(&content);
+        let content = remove_import_calls(&content);
+        let content = remove_require_calls(&content);
+        remove_decorators(&content)
+    })
+}
+
+// ─── Public API ──────────────────────────────────────────────────────────────
+
+/// The candidates one whitespace-free block yields, in order, after exclusion. They depend on the
+/// block's text alone, so callers may cache them by block.
+pub fn extract_block_candidates(block: &str) -> Vec<String> {
+    let mut candidates: Vec<String> = Vec::new();
+    let mut seen: HashSet<String> = HashSet::new();
+    let mut add = |candidate: String| {
+        if seen.insert(candidate.clone()) {
+            candidates.push(candidate);
+        }
+    };
+    for split in split_string_by_quotation(block) {
+        add(trim_string(&split));
+    }
+    let mut peeled = Vec::new();
+    peel_complete_string(block, &mut peeled, &mut HashSet::new());
+    for peel in peeled {
+        for split in split_string_by_quotation(&peel) {
+            add(trim_string(&split));
+        }
+    }
+    candidates.retain(|candidate| !candidate.is_empty() && !check_to_exclude(candidate));
+    candidates
+}
+
+/// Class candidates in insertion order, without duplicates.
+#[derive(Debug, Default, Clone)]
+pub struct ClassCandidates {
+    seen: HashSet<String>,
+    list: Vec<String>,
+}
+
+impl ClassCandidates {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Adds `candidate` unless it is already here; a class already here keeps its place.
+    pub fn add(&mut self, candidate: String) {
+        if !self.seen.contains(&candidate) {
+            self.seen.insert(candidate.clone());
+            self.list.push(candidate);
+        }
+    }
+
+    /// Adds `candidate` unless it is already here.
+    pub fn add_str(&mut self, candidate: &str) {
+        if !self.seen.contains(candidate) {
+            self.add(candidate.to_string());
+        }
+    }
+
+    pub fn as_slice(&self) -> &[String] {
+        &self.list
+    }
+
+    pub fn into_vec(self) -> Vec<String> {
+        self.list
+    }
+}
+
+/// Each whitespace-free block's candidates. Most text repeats blocks (the same classes on many
+/// elements and in many files), and a block's candidates depend on its text alone, so they can be
+/// shared across calls. The cache clears when it fills, which bounds memory in long-running hosts.
+#[derive(Debug, Default)]
+pub struct BlockCache {
+    blocks: HashMap<String, Vec<String>>,
+}
+
+impl BlockCache {
+    /// Blocks held before the cache clears: `BLOCK_CACHE_LIMIT` in the TS extractor.
+    pub const LIMIT: usize = 50_000;
+
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// The candidates `block` yields, computed once while cached.
+    pub fn candidates(&mut self, block: &str) -> &[String] {
+        if !self.blocks.contains_key(block) {
+            if self.blocks.len() >= Self::LIMIT {
+                self.blocks.clear();
+            }
+            self.blocks
+                .insert(block.to_string(), extract_block_candidates(block));
+        }
+        &self.blocks[block]
+    }
+}
+
+/// Adds the candidates `content` yields to `classes`, in order, caching blocks in `cache`. Splits
+/// on ASCII whitespace only, as the DOM splits a class list: a no-break space joins classes.
+pub fn add_class_candidates(classes: &mut ClassCandidates, cache: &mut BlockCache, content: &str) {
+    let excluded;
+    let content = if may_pre_exclude(content) {
+        excluded = remove_template_placeholders(&pre_exclude(content));
+        excluded.as_str()
+    } else {
+        content
+    };
+    for block in content.split(|ch: char| ch.is_ascii() && is_ascii_whitespace(ch as u8)) {
+        if !block.is_empty() {
+            for candidate in cache.candidates(block) {
+                classes.add_str(candidate);
+            }
+        }
+    }
+}
+
+/// Class-like candidates in `content` (HTML, JSX, TS, Vue, Svelte, MDX), unvalidated, in order.
+pub fn extract_class_candidates(content: &str) -> Vec<String> {
+    let mut classes = ClassCandidates::new();
+    add_class_candidates(&mut classes, &mut BlockCache::new(), content);
+    classes.into_vec()
+}
