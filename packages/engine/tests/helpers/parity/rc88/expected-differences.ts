@@ -313,6 +313,11 @@ export const rc88ExpectedDifferences: ExpectedParityDifference[] = [
       (!expected.error && !expected.rules.length && exceedsClassNesting(difference.className!))
   },
   {
+    reason: 'StetCSS generates no rule for a class whose state calls a name with no selector characters, `top:$(x)` or `fg:red::(x)`; rc.88 throws (#338: 0d7a245f3)',
+    match: (_, { expected, actual }) => !expected.error && !expected.rules.length &&
+      actual.error === 'TypeError: Cannot set properties of undefined (setting \'children\')'
+  },
+  {
     reason: 'StetCSS writes an alpha modifier as a percentage without float error, `/.07` as `7%`; rc.88 writes `7.000000000000001%`, which a native declaration matcher can also turn down (e0737c40c)',
     match: (difference, renderings) => alphaHasFloatError(difference.className!) &&
       (sameRules(renderings, roundPercentages) ||

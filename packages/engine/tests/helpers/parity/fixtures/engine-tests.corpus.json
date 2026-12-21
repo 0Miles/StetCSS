@@ -6897,6 +6897,15 @@
     "{paint-order:stroke|fill}",
     "{paint-order:stroke}",
     "background:white|red",
+    "top:$(x)",
+    "left:$(x)",
+    "bottom:$(x)",
+    "{top:$(x)}_.a",
+    "top:$(x)_.a",
+    "fg:red:hover:$(x)",
+    "fg:red::(x)",
+    "top:$x",
+    "top:var(--x)",
     "hidden:of(.a,.b)",
     "hidden:hover:of(.a,.b)",
     "hidden:of(.a,.b):hover",
@@ -8131,6 +8140,10 @@
     [
      "top",
      "48"
+    ],
+    [
+     "top",
+     "var(--x)"
     ],
     [
      "touch-action",
