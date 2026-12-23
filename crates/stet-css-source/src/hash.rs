@@ -1,8 +1,8 @@
-//! A fast, unkeyed hasher for the extraction sets and caches, in the style of rustc's `FxHasher`.
+//! A fast, unkeyed hasher for the extraction caches, in the style of rustc's `FxHasher`.
 //! The standard `SipHash` resists hash flooding, which nothing here needs: the keys come from the
 //! project's own source files, and hashing every candidate is a large share of extraction time.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::hash::{BuildHasherDefault, Hasher};
 
 const SEED: u64 = 0x51_7c_c1_b7_27_22_0a_95;
@@ -38,9 +38,9 @@ impl Hasher for FastHasher {
     }
 
     fn finish(&self) -> u64 {
-        self.0
+        // The product's high bits are the mixed ones, and `HashMap` picks its bucket by the low.
+        self.0.rotate_left(26)
     }
 }
 
 pub type FastHashMap<K, V> = HashMap<K, V, BuildHasherDefault<FastHasher>>;
-pub type FastHashSet<T> = HashSet<T, BuildHasherDefault<FastHasher>>;

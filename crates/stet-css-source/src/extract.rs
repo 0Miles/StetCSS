@@ -1,4 +1,4 @@
-//! Text extraction: `packages/source/src/extract-class-candidates.ts`.
+//! Text extraction.
 //!
 //! 1. pre-exclude: strip comments, `<style>` elements, imports, requires and decorators, keeping
 //!    string literals; then replace template placeholders with the strings they hold;
@@ -7,7 +7,7 @@
 //! 4. trim a leading `name=` and trailing punctuation;
 //! 5. drop tokens that look like things other than classes.
 
-use crate::hash::{FastHashMap, FastHashSet};
+use crate::hash::FastHashMap;
 use crate::js::{
     has_line_terminator, is_ascii_whitespace, is_js_whitespace, is_word, replace_first, utf16_len,
 };
@@ -381,7 +381,7 @@ fn is_url(content: &str) -> bool {
     word > 0 && content[word..].starts_with("://")
 }
 
-/// Rejected when any of these hold, in the TS list's order.
+/// Rejected when any of these hold, in this order.
 fn is_rejected(content: &str) -> bool {
     content.ends_with(';')
         || has_tag(content)
@@ -453,8 +453,34 @@ fn check_to_exclude(content: &str) -> bool {
 /// `/["'`]|\/[*/]|<!--|<style|\$\{|import|require|\n(?:export|function|class)/`: text without a
 /// match passes pre-exclude and placeholder removal unchanged.
 fn may_pre_exclude(content: &str) -> bool {
-    // `MAY_PRE_EXCLUDE` in one pass.
     let bytes = content.as_bytes();
+    may_hold_trigger(bytes) && holds_trigger(bytes)
+}
+
+/// Whether `bytes` holds a part of some trigger: a cheap pass that rules out most class lists.
+/// Without branches or an early exit, it compiles to SIMD.
+fn may_hold_trigger(bytes: &[u8]) -> bool {
+    // `q` stands for `require`, and `im` for `import`.
+    let single = bytes.iter().fold(0, |found, &byte| {
+        found
+            | u8::from(byte == b'"')
+            | u8::from(byte == b'\'')
+            | u8::from(byte == b'`')
+            | u8::from(byte == b'<')
+            | u8::from(byte == b'$')
+            | u8::from(byte == b'\n')
+            | u8::from(byte == b'q')
+    });
+    let nexts = bytes.get(1..).unwrap_or_default();
+    let pair = bytes.iter().zip(nexts).fold(0, |found, (&byte, &next)| {
+        found
+            | (u8::from(byte == b'i') & u8::from(next == b'm'))
+            | (u8::from(byte == b'/') & (u8::from(next == b'/') | u8::from(next == b'*')))
+    });
+    single | pair != 0
+}
+
+fn holds_trigger(bytes: &[u8]) -> bool {
     bytes.iter().enumerate().any(|(index, &byte)| {
         let rest = &bytes[index + 1..];
         match byte {
@@ -513,118 +539,121 @@ pub fn extract_block_candidates(block: &str) -> Vec<String> {
     candidates
 }
 
-/// Class candidates in insertion order, without duplicates. A candidate is shared with the
-/// [`BlockCache`] it came from, so adding one copies no text.
-#[derive(Debug, Default, Clone)]
-pub struct ClassCandidates {
-    seen: FastHashSet<Rc<str>>,
-    list: Vec<Rc<str>>,
+/// Text extraction over one file at a time, keeping what the files share. Most text repeats blocks
+/// (the same classes on many elements and in many files), and a block's candidates depend on its
+/// text alone, so each distinct block is read once. Each distinct candidate has an id, so telling
+/// whether the file already has it compares a number instead of hashing its text again.
+#[derive(Debug, Default)]
+pub struct Extractor {
+    /// Each block's candidates, as a range of `block_candidates`.
+    blocks: FastHashMap<Box<str>, (usize, usize)>,
+    block_candidates: Vec<u32>,
+    ids: FastHashMap<Rc<str>, u32>,
+    /// By id: the candidate's text, and the last file that added it.
+    texts: Vec<Rc<str>>,
+    added_in: Vec<u32>,
+    file: u32,
+    /// The current file's candidates in order, without duplicates.
+    candidates: Vec<u32>,
 }
 
-impl ClassCandidates {
+impl Extractor {
+    /// Blocks kept before a new file clears them, which bounds memory in long-running hosts.
+    pub const BLOCK_LIMIT: usize = 50_000;
+
     pub fn new() -> Self {
         Self::default()
     }
 
-    /// Adds `candidate` unless it is already here; a class already here keeps its place.
-    pub fn add(&mut self, candidate: &Rc<str>) {
-        if !self.seen.contains(&**candidate) {
-            self.seen.insert(Rc::clone(candidate));
-            self.list.push(Rc::clone(candidate));
+    /// Starts a file: no candidates yet. What earlier files taught stays, up to the limit; ids are
+    /// in use while a file is read, so only a new file may clear them.
+    pub fn start(&mut self) {
+        if self.blocks.len() >= Self::BLOCK_LIMIT || self.file == u32::MAX {
+            *self = Self::default();
+        }
+        self.file += 1;
+        self.candidates.clear();
+    }
+
+    /// Adds the candidates `content` yields to the current file, in order; one already there keeps
+    /// its place. Splits on ASCII whitespace only, as the DOM splits a class list: a no-break
+    /// space joins classes.
+    pub fn add(&mut self, content: &str) {
+        let excluded;
+        let content = if may_pre_exclude(content) {
+            excluded = remove_template_placeholders(&pre_exclude(content));
+            excluded.as_str()
+        } else {
+            content
+        };
+        let bytes = content.as_bytes();
+        let mut start = 0;
+        for end in 0..=bytes.len() {
+            if end == bytes.len() || is_ascii_whitespace(bytes[end]) {
+                if end > start {
+                    // ASCII whitespace ends every block, so both ends are character boundaries.
+                    self.add_block(&content[start..end]);
+                }
+                start = end + 1;
+            }
         }
     }
 
-    /// Adds `candidate` unless it is already here.
-    pub fn add_str(&mut self, candidate: &str) {
-        if !self.seen.contains(candidate) {
-            self.add(&Rc::from(candidate));
+    fn add_block(&mut self, block: &str) {
+        let (from, to) = match self.blocks.get(block) {
+            Some(&range) => range,
+            None => self.read_block(block),
+        };
+        for &id in &self.block_candidates[from..to] {
+            let added_in = &mut self.added_in[id as usize];
+            if *added_in != self.file {
+                *added_in = self.file;
+                self.candidates.push(id);
+            }
         }
     }
 
-    pub fn iter(&self) -> impl ExactSizeIterator<Item = &str> {
-        self.list.iter().map(|candidate| &**candidate)
+    #[cold]
+    fn read_block(&mut self, block: &str) -> (usize, usize) {
+        let from = self.block_candidates.len();
+        for candidate in extract_block_candidates(block) {
+            let id = match self.ids.get(candidate.as_str()) {
+                Some(&id) => id,
+                None => {
+                    let id = self.texts.len() as u32;
+                    let text: Rc<str> = candidate.into();
+                    self.ids.insert(Rc::clone(&text), id);
+                    self.texts.push(text);
+                    self.added_in.push(0);
+                    id
+                }
+            };
+            self.block_candidates.push(id);
+        }
+        let range = (from, self.block_candidates.len());
+        self.blocks.insert(block.into(), range);
+        range
     }
 
+    /// The current file's candidates, in order and without duplicates.
+    pub fn candidates(&self) -> impl ExactSizeIterator<Item = &str> {
+        self.candidates.iter().map(|&id| &*self.texts[id as usize])
+    }
+
+    /// How many candidates the current file has.
     pub fn len(&self) -> usize {
-        self.list.len()
+        self.candidates.len()
     }
 
     pub fn is_empty(&self) -> bool {
-        self.list.is_empty()
-    }
-
-    pub fn into_vec(self) -> Vec<String> {
-        self.list
-            .iter()
-            .map(|candidate| candidate.to_string())
-            .collect()
-    }
-}
-
-/// Each whitespace-free block's candidates. Most text repeats blocks (the same classes on many
-/// elements and in many files), and a block's candidates depend on its text alone, so they can be
-/// shared across calls. The cache clears when it fills, which bounds memory in long-running hosts.
-#[derive(Debug, Default)]
-pub struct BlockCache {
-    index: FastHashMap<Box<str>, usize>,
-    lists: Vec<Vec<Rc<str>>>,
-}
-
-impl BlockCache {
-    /// Blocks held before the cache clears: `BLOCK_CACHE_LIMIT` in the TS extractor.
-    pub const LIMIT: usize = 50_000;
-
-    pub fn new() -> Self {
-        Self::default()
-    }
-
-    /// The candidates `block` yields, computed once while cached.
-    pub fn candidates(&mut self, block: &str) -> &[Rc<str>] {
-        if let Some(&position) = self.index.get(block) {
-            return &self.lists[position];
-        }
-        if self.index.len() >= Self::LIMIT {
-            self.index.clear();
-            self.lists.clear();
-        }
-        let list = extract_block_candidates(block)
-            .into_iter()
-            .map(Rc::from)
-            .collect();
-        self.index.insert(block.into(), self.lists.len());
-        self.lists.push(list);
-        self.lists.last().unwrap()
-    }
-}
-
-/// Adds the candidates `content` yields to `classes`, in order, caching blocks in `cache`. Splits
-/// on ASCII whitespace only, as the DOM splits a class list: a no-break space joins classes.
-pub fn add_class_candidates(classes: &mut ClassCandidates, cache: &mut BlockCache, content: &str) {
-    let excluded;
-    let content = if may_pre_exclude(content) {
-        excluded = remove_template_placeholders(&pre_exclude(content));
-        excluded.as_str()
-    } else {
-        content
-    };
-    let bytes = content.as_bytes();
-    let mut start = 0;
-    for end in 0..=bytes.len() {
-        if end == bytes.len() || is_ascii_whitespace(bytes[end]) {
-            if end > start {
-                // ASCII whitespace ends every block, so both ends are character boundaries.
-                for candidate in cache.candidates(&content[start..end]) {
-                    classes.add(candidate);
-                }
-            }
-            start = end + 1;
-        }
+        self.candidates.is_empty()
     }
 }
 
 /// Class-like candidates in `content` (HTML, JSX, TS, Vue, Svelte, MDX), unvalidated, in order.
 pub fn extract_class_candidates(content: &str) -> Vec<String> {
-    let mut classes = ClassCandidates::new();
-    add_class_candidates(&mut classes, &mut BlockCache::new(), content);
-    classes.into_vec()
+    let mut extractor = Extractor::new();
+    extractor.start();
+    extractor.add(content);
+    extractor.candidates().map(str::to_string).collect()
 }

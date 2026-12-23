@@ -1,5 +1,4 @@
-//! HTML extraction: a port of `scanHTMLClasses` from `packages/source/src/adapters/html.ts`,
-//! with htmlparser2 12.0.0's `Parser` (`src/Parser.ts`) and `Tokenizer` underneath.
+//! HTML extraction: the class attributes and script text of an HTML file, with htmlparser2 12.0.0's `Parser` (`src/Parser.ts`) and `Tokenizer` underneath.
 //!
 //! Script text goes back to the caller instead of through a JavaScript parser: TS extracts it
 //! with OXC and merges it in at `HtmlScript::at` (`extractHTMLClasses`).
@@ -7,8 +6,7 @@
 mod tokenizer;
 
 use crate::character_reference::decode_html_attribute_value;
-use crate::extract::{BlockCache, ClassCandidates, add_class_candidates};
-use crate::hash::FastHashSet;
+use crate::extract::Extractor;
 use tokenizer::{Callbacks, Tokenizer};
 
 /// The text of a `<script>` element, taken when its outermost one closes.
@@ -27,52 +25,38 @@ pub struct HtmlClasses {
     pub scripts: Vec<HtmlScript>,
 }
 
-/// Reads an HTML file the way `scanHTMLClasses` does: class attributes through
+/// Reads an HTML file: class attributes through
 /// `decode_html_attribute_value` and text extraction, script text as written.
 pub fn scan_html_classes(content: &str) -> HtmlClasses {
-    scan_html_classes_with_cache(content, &mut BlockCache::new())
-}
-
-/// [`scan_html_classes`], with the block cache of text extraction kept by the caller: the TS
-/// extractor shares one cache across every file.
-pub fn scan_html_classes_with_cache(content: &str, cache: &mut BlockCache) -> HtmlClasses {
-    let mut classes = ClassCandidates::new();
-    let scripts = scan_html_classes_into(content, cache, &mut classes);
+    let mut extractor = Extractor::new();
+    let scripts = scan_html_classes_with(content, &mut extractor);
     HtmlClasses {
-        classes: classes.into_vec(),
+        classes: extractor.candidates().map(str::to_string).collect(),
         scripts,
     }
 }
 
-/// [`scan_html_classes_with_cache`], adding the class candidates to `classes`, which should
-/// start empty since `HtmlScript::at` counts it, and returning the scripts. The candidates stay
-/// shared with `cache`, so a caller that encodes them copies their text once.
-pub fn scan_html_classes_into(
-    content: &str,
-    cache: &mut BlockCache,
-    classes: &mut ClassCandidates,
-) -> Vec<HtmlScript> {
-    let mut parser = Parser::new(content, Handler::new(cache, classes));
+/// [`scan_html_classes`] with an extractor the caller keeps across files: `content` is its next
+/// file, whose class candidates it then holds. Returns the scripts.
+pub fn scan_html_classes_with(content: &str, extractor: &mut Extractor) -> Vec<HtmlScript> {
+    extractor.start();
+    let mut parser = Parser::new(content, Handler::new(extractor));
     Tokenizer::new(content).run(&mut parser);
     parser.handler.scripts
 }
 
-/// The `Parser` callbacks `scanHTMLClasses` passes.
+/// What the scan does with each parser event.
 struct Handler<'c> {
-    classes: &'c mut ClassCandidates,
-    cache: &'c mut BlockCache,
-    added_class_strings: FastHashSet<Box<str>>,
+    extractor: &'c mut Extractor,
     script_depth: usize,
     script_content: String,
     scripts: Vec<HtmlScript>,
 }
 
 impl<'c> Handler<'c> {
-    fn new(cache: &'c mut BlockCache, classes: &'c mut ClassCandidates) -> Self {
+    fn new(extractor: &'c mut Extractor) -> Self {
         Self {
-            classes,
-            cache,
-            added_class_strings: FastHashSet::default(),
+            extractor,
             script_depth: 0,
             script_content: String::new(),
             scripts: Vec::new(),
@@ -88,17 +72,10 @@ impl<'c> Handler<'c> {
         let Some(class) = class.filter(|class| !class.is_empty()) else {
             return;
         };
-        let decoded;
-        let value = if class.contains('&') {
-            decoded = decode_html_attribute_value(class);
-            decoded.as_str()
+        if class.contains('&') {
+            self.extractor.add(&decode_html_attribute_value(class));
         } else {
-            class
-        };
-        // `addClassStringOnce`: a value added before adds nothing.
-        if !self.added_class_strings.contains(value) {
-            self.added_class_strings.insert(value.into());
-            add_class_candidates(self.classes, self.cache, value);
+            self.extractor.add(class);
         }
     }
 
@@ -127,7 +104,7 @@ impl<'c> Handler<'c> {
             return;
         }
         self.scripts.push(HtmlScript {
-            at: self.classes.len(),
+            at: self.extractor.len(),
             content: std::mem::take(&mut self.script_content),
         });
     }
@@ -260,7 +237,7 @@ fn to_lower_case(name: &str) -> String {
     }
 }
 
-/// htmlparser2's `Parser` in HTML mode, reduced to the state `scanHTMLClasses` reads: the open
+/// htmlparser2's `Parser` in HTML mode, reduced to the state the scan reads: the open
 /// element stack, the foreign context stack, and each opening tag's first `class` attribute.
 struct Parser<'a, 'c> {
     buffer: &'a str,
@@ -269,11 +246,11 @@ struct Parser<'a, 'c> {
     /// is `class`. No other character lowercases to these ASCII letters, so ASCII case folding
     /// decides it.
     attrib_is_class: bool,
-    /// The value of a `class` attribute the opening tag still reads; other values are not kept.
+    /// The value of the opening tag's first `class`; other values are not kept.
     attrib_value: String,
-    /// `attribs` in TS: `None` when the opening tag reports no `onopentag`; otherwise its first
-    /// `class` value, once seen.
-    attribs: Option<Option<String>>,
+    /// `attribs` in htmlparser2: `None` when the opening tag reports no `onopentag`; otherwise whether it
+    /// has a `class` yet, whose value is `attrib_value`.
+    attribs: Option<bool>,
     /// The open elements; the last is the innermost (`stack[0]` in TS).
     stack: Vec<String>,
     /// The innermost context is last (`foreignContext[0]` in TS).
@@ -297,7 +274,7 @@ impl<'a, 'c> Parser<'a, 'c> {
 
     /// Whether the attribute being read is the opening tag's first `class`.
     fn reads_class(&self) -> bool {
-        self.attrib_is_class && self.attribs == Some(None)
+        self.attrib_is_class && self.attribs == Some(false)
     }
 
     fn current_foreign_context(&self) -> Option<ForeignContext> {
@@ -354,12 +331,14 @@ impl<'a, 'c> Parser<'a, 'c> {
                 self.foreign_context.push(ForeignContext::None);
             }
         }
-        self.attribs = Some(None);
+        self.attribs = Some(false);
+        self.attrib_value.clear();
     }
 
     fn end_open_tag(&mut self) {
         if let Some(class) = self.attribs.take() {
-            self.handler.on_open_tag(&self.tag_name, class.as_deref());
+            self.handler
+                .on_open_tag(&self.tag_name, class.then_some(self.attrib_value.as_str()));
         }
         // A void element closes at once; the handler reads only `script` closes.
         self.tag_name.clear();
@@ -448,7 +427,7 @@ impl Callbacks for Parser<'_, '_> {
     fn on_attrib_end(&mut self) {
         // The first attribute of a name wins; the handler reads only `class`.
         if self.reads_class() {
-            self.attribs = Some(Some(std::mem::take(&mut self.attrib_value)));
+            self.attribs = Some(true);
         }
     }
 
