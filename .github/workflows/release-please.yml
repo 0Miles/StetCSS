@@ -221,8 +221,16 @@ jobs:
       - name: Check release manifest
         run: bun run check:release
 
+      # Building packages/source also builds the binding for this runner.
+      - name: Install Rust toolchain
+        run: rustup toolchain install
+
+      - name: Build the packages
+        run: bun run build
+
       # The addons go into their platform packages and the Wasm module into
-      # the source package; pack refuses a release without all of them.
+      # the source package, over the one the build above wrote, so the release
+      # ships the smoke-tested builds; pack refuses it without all of them.
       - uses: actions/download-artifact@v8
         with:
           pattern: source-binding-*
@@ -231,9 +239,10 @@ jobs:
       - name: Place the source binding builds
         run: node scripts/source-binding-platforms.mjs place "$RUNNER_TEMP/source-binding"
 
-      # Builds, then inspects the same tarballs the next step packs.
+      # Inspects the same tarballs the next step packs. Not `check:packages`,
+      # which would build again.
       - name: Check package contents
-        run: bun run check:packages -- --require-binaries
+        run: node scripts/check-package-contents.mjs --require-binaries
 
       - name: Pack the released packages
         run: node scripts/publish-packages.mjs pack --tag "$RELEASE_TAG" --out "$RUNNER_TEMP/tarballs"

@@ -95,7 +95,7 @@ jobs:
         shell: bash
         run: |
           rustup toolchain install
-          node scripts/build-source-binding.mjs --release --native-only --out binding-out/stet-css-source.node
+          node scripts/build-source-binding.mjs --native-only --out binding-out/stet-css-source.node
           node scripts/smoke-source-binding.mjs --native binding-out/stet-css-source.node
 
       # GitHub runs JavaScript actions in Alpine only on x64, so the musl
@@ -110,7 +110,7 @@ jobs:
             curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
             . "$HOME/.cargo/env"
             rustup toolchain install
-            node scripts/build-source-binding.mjs --release --native-only --out binding-out/stet-css-source.node
+            node scripts/build-source-binding.mjs --native-only --out binding-out/stet-css-source.node
             node scripts/smoke-source-binding.mjs --native binding-out/stet-css-source.node
           '
 
@@ -143,7 +143,7 @@ jobs:
       - name: Build and smoke-test
         run: |
           rustup toolchain install
-          node scripts/build-source-binding.mjs --release --wasm-only --out binding-out/stet-css-source.wasm
+          node scripts/build-source-binding.mjs --wasm-only --out binding-out/stet-css-source.wasm
           node scripts/smoke-source-binding.mjs --wasm binding-out/stet-css-source.wasm
 
       - uses: actions/upload-artifact@v7
@@ -167,6 +167,11 @@ jobs:
 
       - name: Set up toolchain and install dependencies
         uses: ./.github/actions/install
+
+      # The package's build also builds the binding for this runner; the
+      # artifacts placed below replace the Wasm module it writes.
+      - name: Install Rust toolchain
+        run: rustup toolchain install
 
       - name: Build the source package and its dependencies
         run: node scripts/with-typescript-tooling-compat.mjs node_modules/.bin/turbo run build --filter=@stet-css/source

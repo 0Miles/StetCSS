@@ -9,7 +9,7 @@ import {
   extractSvelteClasses,
   extractVueClasses
 } from '../src'
-import { scanHTMLClasses } from '../src/adapters/html'
+import { getSourceBinding } from '../src/binding'
 
 interface CorpusInput {
   fn: 'text' | 'source' | 'html' | 'oxc' | 'astro' | 'vue' | 'svelte'
@@ -55,7 +55,7 @@ test('records the script candidates HTML extraction merges in', async () => {
   const scripts = []
   for (const [index, input] of inputs.entries()) {
     if (input.fn !== 'html') continue
-    for (const { at, content } of scanHTMLClasses(input.content).scripts) {
+    for (const { at, content } of getSourceBinding().scanHTMLClasses(input.content).scripts) {
       scripts.push({ index, at, content, candidates: extractOxcClasses(`${input.source}.js`, content) })
     }
   }

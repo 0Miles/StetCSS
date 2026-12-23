@@ -10,7 +10,7 @@ import { extractAstroClasses, extractClassCandidates, extractOxcClasses, extract
  */
 describe('template literal placeholders', () => {
   /**
-   * Reverse check: skipping the placeholder pass in `extractClassCandidates` turns every test
+   * Reverse check: skipping the placeholder pass (`crates/stet-css-source/src/placeholders.rs`) turns every test
    * here but the unclosed-placeholder one red.
    */
   test('extracts the classes beside a placeholder, not the placeholder', () => {

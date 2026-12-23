@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { decodeHTMLClassScan, loadSourceBinding, nativePackageName } from '../../src/binding'
+import { decodeHTMLClassScan, loadSourceBinding, nativePackageName } from '../src/binding'
 
 /**
  * How `@stet-css/source` picks the Rust extraction (#335): the native addon first, the Wasm
@@ -42,7 +42,7 @@ test('loads at the first extraction, not at import', async () => {
   // An invalid setting throws when read, so importing must not read it.
   vi.stubEnv('STET_CSS_SOURCE_BINDING', 'none')
   vi.resetModules()
-  const { getSourceBinding } = await import('../../src/binding')
+  const { getSourceBinding } = await import('../src/binding')
   expect(() => getSourceBinding()).toThrow('must be "native" or "wasm"')
   vi.stubEnv('STET_CSS_SOURCE_BINDING', 'wasm')
   const binding = getSourceBinding()
