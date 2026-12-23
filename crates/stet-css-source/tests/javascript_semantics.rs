@@ -1,5 +1,5 @@
-//! JavaScript behaviour the TS extractor inherits and the port must keep, beyond the TS tests and
-//! the corpus. Expected values are the TS extractor's output.
+//! JavaScript behaviour the TS extractor had and the port must keep, beyond the other tests and
+//! the corpus. Expected values are the output of the TS extractor #337 removed.
 
 use stet_css_source::extract_class_candidates;
 

@@ -1,4 +1,5 @@
-//! Template-literal placeholders in text extraction: `packages/source/src/template-placeholders.ts`.
+//! Template-literal placeholders in text extraction. Parsed template literals
+//! follow the same fragment rule in `packages/source/src/template-placeholders.ts`.
 
 use crate::js::{is_ascii_whitespace, is_line_terminator};
 use std::collections::HashSet;

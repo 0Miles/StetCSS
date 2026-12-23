@@ -1,6 +1,6 @@
-//! JavaScript string and regex semantics the TS extractor relies on, over UTF-8 byte indices.
+//! JavaScript string and regex semantics the extraction rules were written against, over UTF-8 byte indices.
 //!
-//! The TS code indexes UTF-16 code units; every delimiter it searches for is ASCII or a whole
+//! JavaScript indexes UTF-16 code units; every delimiter the rules search for is ASCII or a whole
 //! character, so byte indices slice at the same places.
 
 /// JavaScript `\s`.

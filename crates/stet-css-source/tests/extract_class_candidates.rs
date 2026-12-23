@@ -1,10 +1,10 @@
 //! The cases of `packages/source/tests/extract-class-candidates.test.ts`.
 
-use stet_css_source::extract_class_candidates;
 use stet_css_source::scans::{
     get_group_body, has_brace_group, has_parenthesized_arrow, remove_decorators,
     remove_import_calls, remove_imports_from, remove_require_calls, trim_trailing,
 };
+use stet_css_source::{Extractor, extract_class_candidates};
 
 #[test]
 fn extracts_class_candidates_from_mixed_source_strings() {
@@ -33,13 +33,23 @@ fn extracts_class_candidates_from_mixed_source_strings() {
 /// pre-exclude passes (#319). Each case holds exactly one of those, so the pass it needs still runs.
 #[test]
 fn runs_the_pre_exclude_pass_for_text_with_each_trigger() {
-    let cases: [(&str, &str, &[&str]); 10] = [
+    let cases: [(&str, &str, &[&str]); 12] = [
         ("a block comment", "a /* b */ c", &["a", "c"]),
         ("a line comment", "a // b\nc", &["a", "c"]),
         ("an HTML comment", "a <!-- b --> c", &["a", "c"]),
         ("a style element", "a <style> b </style> c", &["a", "c"]),
         // Restoring protected strings puts the first string where sentinel-like text stood.
         ("a quote", "a COMPLETE-STRING--0-- b 'x'", &["a", "x", "b"]),
+        (
+            "a double quote",
+            "a COMPLETE-STRING--0-- b \"x\"",
+            &["a", "x", "b"],
+        ),
+        (
+            "a backtick",
+            "a COMPLETE-STRING--0-- b `x`",
+            &["a", "x", "b"],
+        ),
         ("a placeholder", "a ${b} grid-${c} d", &["a", "d"]),
         ("an import call", "a import(b) c", &["a", "c"]),
         ("a require call", "a require(b) c", &["a", "c"]),
@@ -49,6 +59,35 @@ fn runs_the_pre_exclude_pass_for_text_with_each_trigger() {
     for (name, content, candidates) in cases {
         assert_eq!(extract_class_candidates(content), candidates, "{name}");
     }
+}
+
+/// One `Extractor` reads many files: what it keeps from one must never reach the next one's
+/// candidates, and clearing it when it is full must not change them either.
+#[test]
+fn an_extractor_gives_each_file_only_its_own_candidates() {
+    let mut extractor = Extractor::new();
+    let mut read = |texts: &[&str]| {
+        extractor.start();
+        for text in texts {
+            extractor.add(text);
+        }
+        extractor
+            .candidates()
+            .map(str::to_string)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        read(&["m:1 p:2 m:1", "p:2 fg:red"]),
+        ["m:1", "p:2", "fg:red"]
+    );
+    assert_eq!(read(&["fg:red m:1"]), ["fg:red", "m:1"]);
+    assert!(read(&[]).is_empty());
+
+    let many: Vec<String> = (0..Extractor::BLOCK_LIMIT)
+        .map(|index| format!("w:{index}"))
+        .collect();
+    assert_eq!(read(&[&many.join(" "), "m:1"]).len(), many.len() + 1);
+    assert_eq!(read(&["m:1 w:7 m:1"]), ["m:1", "w:7"]);
 }
 
 #[test]
@@ -103,7 +142,7 @@ fn drops_trailing_punctuation_and_rejects_parenthesized_arrows() {
 }
 
 /// One token per keep and reject rule of `needExclude`, each followed by ` ok`. Expected values
-/// are the TS extractor's output: `http://x` loses `//x ok` as a line comment first, and a `{…}`
+/// are the output of the TS extractor #337 removed: `http://x` loses `//x ok` as a line comment first, and a `{…}`
 /// group is judged by its body.
 #[test]
 fn keeps_and_rejects_one_token_per_rule() {

@@ -1,6 +1,6 @@
 //! `packages/source/tests/html-scan/cases.json` locks how htmlparser2 reads class attributes and
-//! script text, one case per rule; `tests/html-scan.test.ts` runs the same cases against
-//! `scanHTMLClasses`.
+//! script text, one case per rule; `tests/binding.test.ts` runs the same cases through the
+//! Node binding.
 
 use serde_json::Value;
 use std::path::PathBuf;

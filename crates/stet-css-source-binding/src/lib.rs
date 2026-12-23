@@ -14,29 +14,28 @@ pub mod napi;
 pub mod wasm;
 
 use std::cell::RefCell;
-use stet_css_source::{BlockCache, ClassCandidates, add_class_candidates, scan_html_classes_into};
+use stet_css_source::{Extractor, scan_html_classes_with};
 
 thread_local! {
-    /// One block cache for every call on this thread, as the TS extractor keeps one module-wide.
-    static CACHE: RefCell<BlockCache> = RefCell::new(BlockCache::new());
+    /// One extractor for every call on this thread, so files share the blocks they repeat.
+    static EXTRACTOR: RefCell<Extractor> = RefCell::new(Extractor::new());
 }
 
 /// Text extraction, encoded by [`encode::candidates`].
 pub fn extract_class_candidates(content: &str) -> String {
-    CACHE.with_borrow_mut(|cache| {
-        let mut classes = ClassCandidates::new();
-        add_class_candidates(&mut classes, cache, content);
+    EXTRACTOR.with_borrow_mut(|extractor| {
+        extractor.start();
+        extractor.add(content);
         let mut out = String::new();
-        encode::candidates(&mut out, classes.iter());
+        encode::candidates(&mut out, extractor.candidates());
         out
     })
 }
 
 /// The HTML scan, encoded by [`encode::html_classes`].
 pub fn scan_html_classes(content: &str) -> String {
-    CACHE.with_borrow_mut(|cache| {
-        let mut classes = ClassCandidates::new();
-        let scripts = scan_html_classes_into(content, cache, &mut classes);
-        encode::html_classes(&classes, &scripts)
+    EXTRACTOR.with_borrow_mut(|extractor| {
+        let scripts = scan_html_classes_with(content, extractor);
+        encode::html_classes(extractor.candidates(), &scripts)
     })
 }

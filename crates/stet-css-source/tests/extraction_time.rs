@@ -1,12 +1,12 @@
 //! Linear time: the shapes of `packages/source/tests/extraction-time.test.ts` (runs 20,000 long
 //! without whitespace) and of `packages/source/tests/deep-nesting.test.ts` (JS nested past what
-//! OXC parses, which falls back to text extraction) finish within the TS budget and keep `block`.
+//! OXC parses, which falls back to text extraction) finish within a second and keep `block`.
 
 use std::time::{Duration, Instant};
 use stet_css_source::extract_class_candidates;
 
 const DEPTH: usize = 20_000;
-/// The TS budget: far above the linear cost, which stays clear of loaded CI machines.
+/// Far above the linear cost, which stays clear of loaded CI machines.
 const BUDGET: Duration = Duration::from_secs(1);
 
 fn assert_linear(name: &str, content: &str) {
@@ -101,7 +101,7 @@ fn runs_20000_long_without_whitespace_finish_within_a_second() {
             "unclosed placeholders in template literals",
             format!("x='block' {}", "${`".repeat(d)),
         ),
-        // Not in the TS list: an unclosed string whose escaped quotes the scan steps over to the end.
+        // Not in the Node list: an unclosed string whose escaped quotes the scan steps over to the end.
         (
             "an unclosed string of escaped quotes",
             format!("x='block' \"{}", "\\\"a".repeat(d)),

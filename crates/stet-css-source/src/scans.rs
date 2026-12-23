@@ -1,4 +1,4 @@
-//! Single-pass scans behind text extraction: `packages/source/src/extraction-scans.ts`. Each one
+//! Single-pass scans behind text extraction. Each one
 //! gives exactly the result of the backtracking regex named in its docblock, in linear time.
 
 use crate::js::whitespace_len;

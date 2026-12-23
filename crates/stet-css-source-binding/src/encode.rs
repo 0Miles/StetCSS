@@ -1,6 +1,6 @@
 //! The strings the binding returns; `packages/source/src/binding.ts` decodes them.
 
-use stet_css_source::{ClassCandidates, HtmlScript};
+use stet_css_source::HtmlScript;
 
 /// Candidates joined by `\n`, appended to `out`. A candidate never holds ASCII whitespace, since
 /// text extraction splits on it, so `split('\n')` gives them back; no candidates add nothing.
@@ -16,7 +16,10 @@ pub fn candidates<'a>(out: &mut String, list: impl IntoIterator<Item = &'a str>)
 /// The script count, then each script's `at` and the UTF-16 length of its text, each ended by
 /// `\n`, followed by the text itself; then the class candidates as [`candidates`] writes them.
 /// Script text can hold anything, so it is read by length.
-pub fn html_classes(classes: &ClassCandidates, scripts: &[HtmlScript]) -> String {
+pub fn html_classes<'a>(
+    classes: impl IntoIterator<Item = &'a str>,
+    scripts: &[HtmlScript],
+) -> String {
     let mut out = String::new();
     out.push_str(&scripts.len().to_string());
     out.push('\n');
@@ -27,7 +30,7 @@ pub fn html_classes(classes: &ClassCandidates, scripts: &[HtmlScript]) -> String
         out.push('\n');
         out.push_str(&script.content);
     }
-    candidates(&mut out, classes.iter());
+    candidates(&mut out, classes);
     out
 }
 
@@ -37,9 +40,6 @@ mod tests {
 
     #[test]
     fn writes_scripts_by_length_then_candidates() {
-        let mut classes = ClassCandidates::new();
-        classes.add_str("a");
-        classes.add_str("b:1");
         let scripts = [
             HtmlScript {
                 at: 0,
@@ -51,10 +51,10 @@ mod tests {
             },
         ];
         assert_eq!(
-            html_classes(&classes, &scripts),
+            html_classes(["a", "b:1"], &scripts),
             "2\n0\n4\nx\n😀2\n1\nya\nb:1"
         );
-        assert_eq!(html_classes(&ClassCandidates::new(), &[]), "0\n");
+        assert_eq!(html_classes([], &[]), "0\n");
         let mut out = String::new();
         candidates(&mut out, []);
         assert_eq!(out, "");
