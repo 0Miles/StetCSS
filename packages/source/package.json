@@ -4,11 +4,11 @@
   "type": "module",
   "scripts": {
     "build": "tsdown --config ../../shared/tsdown-package.config.ts",
+    "build:binding": "node ../../scripts/build-source-binding.mjs",
     "dev": "tsdown --config ../../shared/tsdown-package.config.ts --watch",
     "lint": "eslint",
     "type-check": "tsc -b tsconfig.typecheck.json",
-    "test": "vitest",
-    "test:binding": "vitest run --config vitest.binding.config.ts"
+    "test": "vitest"
   },
   "license": "MIT",
   "description": "Source class extraction helpers for StetCSS tooling",
@@ -92,7 +92,6 @@
   },
   "dependencies": {
     "@stet-css/lexer": "workspace:^",
-    "htmlparser2": "^12.0.0",
     "oxc-parser": "^0.137.0"
   },
   "optionalDependencies": {

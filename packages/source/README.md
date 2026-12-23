@@ -52,3 +52,9 @@ import { htmlAdapter, oxcAdapter } from '@stet-css/source/adapters'
 | --- | --- |
 | `htmlAdapter` | Extracts class candidates from HTML-like sources. |
 | `oxcAdapter` | Extracts class candidates from JavaScript and TypeScript sources through OXC parsing. |
+
+### Rust extraction
+
+Text and HTML extraction run in Rust. Your package manager installs the addon for your platform as an optional dependency (`@stet-css/source-<platform>`, for macOS, Linux with glibc or musl, and Windows, on x64 and arm64). Anywhere else, or when optional dependencies are turned off, extraction uses the Wasm module in this package and gives the same candidates, a little slower.
+
+Set `STET_CSS_SOURCE_BINDING` to `native` or `wasm` to allow only one of them.

@@ -30,20 +30,9 @@ const shapes: [name: string, nest: (depth: number) => string][] = [
  * Guards: text extraction scans a token once per character, not once per
  * character pair, so a 20,000-long run without whitespace no longer stalls a
  * build or dev server for seconds to minutes. The budget is far above the
- * linear cost (a few milliseconds) to stay clear of loaded CI machines. Reverse check, putting
- * back one replaced regex at a time (`src/extraction-scans.ts`):
- * `KEEP_TOKEN`'s brace alternative turns the JSX, parentheses, arrays, style
- * and comment cases red; `trimTrailing` the trailing-punctuation case;
- * `hasParenthesizedArrow` the require and import call cases; `getGroupBody`
- * the unclosed-brace and object-argument cases; `hasObjectArgument` the
- * object-argument case; each pre-exclusion scan the case named after what it
- * strips. The braces, parentheses-before-a-colon and at-sign cases exceed the
- * budget only with several of them back; the class-attribute case pins the
- * input the deep-nesting tests hand to text extraction. In
- * `src/template-placeholders.ts`, walking on past a `${` in placeholder code
- * or scanning back for the fragment before every unclosed `${` turns the
- * unclosed-placeholder case red, and re-walking the `${` left open inside an
- * unclosed placeholder the template-literal case.
+ * linear cost (a few milliseconds) to stay clear of loaded CI machines.
+ * `crates/stet-css-source/tests/extraction_time.rs` runs the same shapes in
+ * Rust; here they also cross the binding.
  */
 describe('text extraction of runs 20,000 long without whitespace', () => {
   test.each(shapes)('%s finish within a second and keep their classes', (_, nest) => {

@@ -5,8 +5,7 @@ import type { HTMLClassScan, HTMLScript } from './adapters/html'
 
 /**
  * The Rust extraction of `crates/stet-css-source` (#335), loaded as a napi addon for this
- * platform or, failing that, as a Wasm module. Results match `extractClassCandidates` and
- * `scanHTMLClasses`: the extraction corpus is the contract on both sides.
+ * platform or, failing that, as a Wasm module. The extraction corpus is its contract.
  */
 export interface SourceBinding {
   readonly kind: 'native' | 'wasm'

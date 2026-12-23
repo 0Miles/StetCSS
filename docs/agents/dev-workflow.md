@@ -14,8 +14,8 @@
 - **單跑一支測試**：`bun run --filter <套件名> test -- --run <相對套件目錄的測試檔>`，例如 `bun run --filter @stet-css/lexer test -- --run tests/class.test.ts`。
 - **單一套件的 lint**：`bun run --filter <套件名> lint`。
 - **單一套件的型別檢查**：`bun run --filter <套件名> type-check`。
-- **Rust**：`bun run check:rust` 跑整個 Cargo workspace（`crates/`）的 `cargo fmt --check`、`cargo clippy -D warnings`（binding 另跑一次 wasm32）與 `cargo test`，再用 `bun run build:source-binding` 建出 `@stet-css/source` 的 napi addon 與 Wasm 模組，跑 `packages/source` 的 `test:binding`；單一 crate 用 `cargo test -p <crate>`。量速度時用 `bun run build:source-binding --release`。
-- **建置**：`--filter` 單跑不會先建置。turbo 的 `test` 和 `lint` 依賴 `build`（見 `turbo.json`），所以單跑結果和 `bun run check` 不一致時，先跑 `bun run build` 再試一次。
+- **Rust**：`bun run check:rust` 跑整個 Cargo workspace（`crates/`）的 `cargo fmt --check`、`cargo clippy -D warnings`（binding 另跑一次 wasm32）與 `cargo test`；單一 crate 用 `cargo test -p <crate>`。
+- **建置**：`--filter` 單跑不會先建置。turbo 的 `test` 和 `lint` 依賴 `build`（見 `turbo.json`），所以單跑結果和 `bun run check` 不一致時，先跑 `bun run build` 再試一次。`@stet-css/source` 的建置會先從 `crates/` 編出 napi addon 與 Wasm 模組（turbo task `build:binding`，也就是 `bun run build:source-binding`），所以建置任何用到它的套件都需要 Rust；`crates/` 有改動時，turbo 會重編並重跑下游的測試。
 
 **結束前的全套**
 
@@ -167,7 +167,7 @@ release-please 曾經只替部分套件建立 tag 與 GitHub release 而沒有�
 同一個 workflow 在 release-please 建立 release 之後，接著跑兩個 job。沒有建立 release 的執行不會發佈。
 
 - `source-binding`：在 `pack` 之前呼叫 `.github/workflows/source-binding.yml`，用 release 的 tag 在 8 個平台各自的 runner 上建出 `@stet-css/source` 的 napi addon，另外建一份 Wasm 模組，每一份都先跑 smoke test 再上傳（#336）。平台清單在 `scripts/source-binding-platforms.mjs`。CI 的每個 PR 也跑同一個 workflow。
-- `pack`：checkout release 的 tag，安裝、跑 `check:release`，把 `source-binding` 的產物放進各平台套件與 `packages/source/wasm/`，跑 `check:packages -- --require-binaries`（含建置），再用 `bun pm pack` 把每個要發佈的套件打包成 tarball。缺任何一份 addon 或 Wasm、或套件版號和 tag 的版號不同時直接失敗，所以 `0.0.0` 發不出去。打包後用 npm 從這些 tarball 安裝 `@stet-css/source`，確認 npm 只裝 runner 平台的套件、binding 載入它，刪掉它之後改走 Wasm（`scripts/check-source-binding-install.mjs`）。
+- `pack`：checkout release 的 tag，安裝、跑 `check:release`、建置，再把 `source-binding` 的產物放進各平台套件與 `packages/source/wasm/`（蓋掉建置時在本機編的 Wasm），用 `check-package-contents.mjs --require-binaries` 檢查，再用 `bun pm pack` 把每個要發佈的套件打包成 tarball。缺任何一份 addon 或 Wasm、或套件版號和 tag 的版號不同時直接失敗，所以 `0.0.0` 發不出去。打包後用 npm 從這些 tarball 安裝 `@stet-css/source`，確認 npm 只裝 runner 平台的套件、binding 載入它，刪掉它之後改走 Wasm（`scripts/check-source-binding-install.mjs`）。
 - `publish`：只下載 tarball，確認每個都是 `@stet-css/*`、版號和 tag 相同，再用 `npm publish <tarball> --access public --provenance --ignore-scripts` 上傳。`--ignore-scripts` 讓 npm 不跑任何 lifecycle script，tarball 原樣上傳。只有這個 job 有 `id-token: write`，它不安裝依賴。
 - 用 npm 上傳而不是 `bun publish`：Bun 1.4.4 的 `bun publish` 不支援 npm trusted publishing（OIDC），也產生不了 provenance；`bun pm pack` 負責把 `workspace:^` 改寫成實際版號。
 - 順序與中斷：npm 沒有跨套件的交易。腳本（`scripts/publish-packages.mjs`）先問 registry 每個版號在不在，再照依賴順序上傳缺的，已經在 npm 上的跳過，任何一個失敗就停。先發被依賴的套件，所以中斷時 npm 上不會有套件依賴還沒發佈的版號。
