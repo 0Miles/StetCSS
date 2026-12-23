@@ -171,9 +171,10 @@ release-please 曾經只替部分套件建立 tag 與 GitHub release 而沒有�
 - `publish`：只下載 tarball，確認每個都是 `@stet-css/*`、版號和 tag 相同，再用 `npm publish <tarball> --access public --provenance --ignore-scripts` 上傳。`--ignore-scripts` 讓 npm 不跑任何 lifecycle script，tarball 原樣上傳。只有這個 job 有 `id-token: write`，它不安裝依賴。
 - 用 npm 上傳而不是 `bun publish`：Bun 1.4.4 的 `bun publish` 不支援 npm trusted publishing（OIDC），也產生不了 provenance；`bun pm pack` 負責把 `workspace:^` 改寫成實際版號。
 - 順序與中斷：npm 沒有跨套件的交易。腳本（`scripts/publish-packages.mjs`）先問 registry 每個版號在不在，再照依賴順序上傳缺的，已經在 npm 上的跳過，任何一個失敗就停。先發被依賴的套件，所以中斷時 npm 上不會有套件依賴還沒發佈的版號。
-- 中斷後補發，兩種都只補還沒發佈的套件：
+- 中斷後補發，都只補還沒發佈的套件：
   - `publish` 失敗後 7 天內：在那次執行只重跑 `publish` 這個 job（在 job 上按「Re-run job」，或 `gh run rerun <run-id> --job <publish 的 job id>`，job id 用 `gh run view <run-id> --json jobs` 查）。它沿用同一次執行的 `pack` 結果與 tarball。tarball 的 artifact 只留 7 天，過期後這個做法會在下載 artifact 時失敗。
   - 不要按「Re-run failed jobs」：tag 檢查讓 `release-please` job 也紅時，它會連 `release-please` 一起重跑，第二次不會回報建立了 release，`pack`、`publish` 被跳過，npm 仍缺套件，執行卻變綠。
+  - `source-binding` 沒有成功（例如 GitHub 沒有可用的 runner，結果是 `abandoned`）：`pack`、`publish` 會被跳過，npm 上什麼都沒發。`release-please` 是綠燈時按「Re-run failed jobs」，它會重跑沒成功的平台和後面被跳過的 job；`release-please` 也是紅燈時照下一項手動執行。
   - 其他情況：從 main 手動執行 workflow（`workflow_dispatch`），`tag` 填那次 release 的任一個 tag，例如 `core-v0.1.0`。包括 artifact 過期、`pack` 回報 release-please 沒有給 tag、release-please 建立 release 到一半就失敗。從其他分支執行會被拒絕。
   - 「Re-run all jobs」沒有用：release 已經存在，release-please 第二次不會回報建立了 release，`pack` 會被跳過。
 - 開關：repo 變數 `NPM_PUBLISH_ENABLED` 是 `true` 才會跑，沒設時兩個 job 都跳過。首次發佈（#96）前保持不設。

@@ -176,15 +176,16 @@ jobs:
     name: pack
     needs: [release-please, source-binding]
     # !cancelled() lets a manual run through, where release-please is skipped;
-    # it would also let pack run after a failed source-binding, so that is
-    # checked here.
+    # it would also let pack run after an unsuccessful source-binding, so that
+    # is checked here. The accepted results are listed, because GitHub reports
+    # more than `failure` and `cancelled`: a job no runner picked up made it
+    # `abandoned`. `skipped` means there is no tag, which pack reports.
     if: >-
       ${{
         !cancelled() &&
         vars.NPM_PUBLISH_ENABLED == 'true' &&
         (github.event_name == 'workflow_dispatch' || needs.release-please.outputs.releases_created == 'true') &&
-        needs.source-binding.result != 'failure' &&
-        needs.source-binding.result != 'cancelled'
+        (needs.source-binding.result == 'success' || needs.source-binding.result == 'skipped')
       }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
