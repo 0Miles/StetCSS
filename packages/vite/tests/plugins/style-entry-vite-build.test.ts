@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
+import { StetCSS } from '@stet-css/core'
 import stetCSS from '../../src/core'
 import { buildProject, cssLayerOrder } from '../plugin-test-helper'
 
@@ -276,6 +277,31 @@ describe('StyleEntryPlugin Vite build integration', () => {
     expect(await buildCSSFiles('block')).toEqual(first)
     expect(await buildCSSFiles('block pt:41px')).not.toEqual(first)
     expect(await buildCSSFiles('block', '.card { color: red; }')).not.toEqual(first)
+  })
+
+  /**
+   * Guards build time: naming the CSS asset takes the generated CSS while the stylesheet is
+   * transformed and again in `generateBundle`, next to the CSS spliced in. Generating it each time
+   * made builds of large projects about a quarter slower. This counts engine work instead of
+   * checking the output, which is the same either way; a time limit would be flaky.
+   * Reverse check: calling `renderCompiledManifestCSS` directly in `createExtractedCSSResult`
+   * reds only this test in this package.
+   */
+  test('generates the rules of each class once per build', async () => {
+    const generate = vi.spyOn(StetCSS.prototype, 'ensureClassRules')
+    try {
+      const { css } = await buildProject({
+        appClass: 'pt:41px',
+        plugins: [stetCSS()],
+        prefix: 'stet-css-vite-render-once-',
+        styleCSS: '@import "@stet-css/core";\n@theme { --color-brand: red; }\n'
+      })
+
+      expect(css).toContain('.pt\\:41px{padding-top:41px}')
+      expect(generate.mock.calls.filter((classNames) => classNames.includes('pt:41px'))).toHaveLength(1)
+    } finally {
+      generate.mockRestore()
+    }
   })
 
   /**
