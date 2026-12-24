@@ -20,6 +20,7 @@ import type { StetCSSEmittedGlobals } from '@stet-css/core'
 import type { createCSSWithNativeDeclarations } from '@stet-css/validator/native-declaration'
 import type { StetCSSManifest } from '@stet-css/schema/manifest'
 import { renderCompiledManifestCSS, type RenderCompiledManifestCSSResult } from './render'
+import { renderCompiledManifestCSSOnce } from './render-cache'
 import { scopeVueGeneratedCSS } from './vue-scoped-style'
 import { globalizeCSSModuleGeneratedCSS } from './css-module-style'
 import {
@@ -1162,7 +1163,7 @@ export async function createExtractedCSSResult(options: CreateExtractedCSSOption
         .filter(Boolean)
       : [])
   ]
-  const renderedCSS = renderCompiledManifestCSS({
+  const renderedCSS = renderCompiledManifestCSSOnce(scanner, {
     manifest: mergedPlan,
     nativeCSS,
     classNames: classes,
