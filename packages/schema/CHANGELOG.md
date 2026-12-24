@@ -1,5 +1,87 @@
 # Changelog
 
+## [0.6.0](https://github.com/0Miles/StetCSS/compare/schema-v0.5.1...schema-v0.6.0) (2026-12-24)
+
+
+### ⚠ BREAKING CHANGES
+
+* **engine:** x is no longer a spacing unit and @settings base-unit is removed. Write spacing as a length: p:4x -> p:1rem (each x was 0.25rem by default; with base-unit: 4px, p:4x -> p:16px). Delete @settings base-unit. Leftover spacing x classes silently generate no CSS, and the default lint config does not report them (only disallowUnknownClass does, as an unknown class), so search the markup for spacing values matching \d+x (for example p:4x, m:-1x, gap:2.5x) and rewrite each one. settings.baseUnit in a manifest is ignored. Callers of normalizeStetCSSNumericValue(css, value) call normalizeStetCSSNumericValue(value).
+* **schema:** renamed names (old -> new):
+    - MASTER_CSS_RUNTIME_STYLE_ID -> STET_CSS_RUNTIME_STYLE_ID
+    - MasterCSSManifest -> StetCSSManifest
+    - MasterCSSManifestAnimationOptions -> StetCSSManifestAnimationOptions
+    - MasterCSSManifestAnimations -> StetCSSManifestAnimations
+    - MasterCSSManifestCSSDeclarationPrimitive -> StetCSSManifestCSSDeclarationPrimitive
+    - MasterCSSManifestCSSDeclarations -> StetCSSManifestCSSDeclarations
+    - MasterCSSManifestCondition -> StetCSSManifestCondition
+    - MasterCSSManifestConditionBooleanNode -> StetCSSManifestConditionBooleanNode
+    - MasterCSSManifestConditionComparisonOperatorNode -> StetCSSManifestConditionComparisonOperatorNode
+    - MasterCSSManifestConditionGroupNode -> StetCSSManifestConditionGroupNode
+    - MasterCSSManifestConditionIdentifier -> StetCSSManifestConditionIdentifier
+    - MasterCSSManifestConditionLogicalOperatorNode -> StetCSSManifestConditionLogicalOperatorNode
+    - MasterCSSManifestConditionNode -> StetCSSManifestConditionNode
+    - MasterCSSManifestConditionNumberNode -> StetCSSManifestConditionNumberNode
+    - MasterCSSManifestConditionOperatorNode -> StetCSSManifestConditionOperatorNode
+    - MasterCSSManifestConditionStringNode -> StetCSSManifestConditionStringNode
+    - MasterCSSManifestConditionValueNode -> StetCSSManifestConditionValueNode
+    - MasterCSSManifestConditions -> StetCSSManifestConditions
+    - MasterCSSManifestDefaultMode -> StetCSSManifestDefaultMode
+    - MasterCSSManifestKeyframes -> StetCSSManifestKeyframes
+    - MasterCSSManifestModeTrigger -> StetCSSManifestModeTrigger
+    - MasterCSSManifestSelectorCombinatorNode -> StetCSSManifestSelectorCombinatorNode
+    - MasterCSSManifestSelectorLiteralNode -> StetCSSManifestSelectorLiteralNode
+    - MasterCSSManifestSelectorNode -> StetCSSManifestSelectorNode
+    - MasterCSSManifestSelectorSeparatorNode -> StetCSSManifestSelectorSeparatorNode
+    - MasterCSSManifestSelectors -> StetCSSManifestSelectors
+    - MasterCSSManifestSettings -> StetCSSManifestSettings
+    - MasterCSSManifestUtilities -> StetCSSManifestUtilities
+    - MasterCSSManifestUtility -> StetCSSManifestUtility
+    - MasterCSSManifestUtilityEmit -> StetCSSManifestUtilityEmit
+    - MasterCSSManifestUtilityKind -> StetCSSManifestUtilityKind
+    - MasterCSSManifestUtilityLayerName -> StetCSSManifestUtilityLayerName
+    - MasterCSSManifestUtilityMatcher -> StetCSSManifestUtilityMatcher
+    - MasterCSSManifestUtilityMatcherValueSegments -> StetCSSManifestUtilityMatcherValueSegments
+    - MasterCSSManifestUtilityRule -> StetCSSManifestUtilityRule
+    - MasterCSSManifestVariable -> StetCSSManifestVariable
+    - MasterCSSManifestVariableAlias -> StetCSSManifestVariableAlias
+    - MasterCSSManifestVariableAliasSet -> StetCSSManifestVariableAliasSet
+    - MasterCSSManifestVariableEntry -> StetCSSManifestVariableEntry
+    - MasterCSSManifestVariableNumericValue -> StetCSSManifestVariableNumericValue
+    - MasterCSSManifestVariableType -> StetCSSManifestVariableType
+    - MasterCSSManifestVariableValue -> StetCSSManifestVariableValue
+    - MasterCSSManifestVariables -> StetCSSManifestVariables
+    - MasterCSSManifestVariant -> StetCSSManifestVariant
+    - MasterCSSManifestVariantBranch -> StetCSSManifestVariantBranch
+    - MasterCSSManifestVariantToken -> StetCSSManifestVariantToken
+    - MasterCSSManifestVariants -> StetCSSManifestVariants
+    - flattenMasterCSSManifestVariables -> flattenStetCSSManifestVariables
+    - getMasterCSSManifestVariableName -> getStetCSSManifestVariableName
+    - groupMasterCSSManifestVariables -> groupStetCSSManifestVariables
+    - normalizeMasterCSSManifestForJSON -> normalizeStetCSSManifestForJSON
+    - stringifyMasterCSSManifestJSON -> stringifyStetCSSManifestJSON
+* **runtime:** the runtime's own <style> element id and its two global names change; pages or scripts reading the old names no longer find them. Generated CSS rules are unchanged.
+* **schema:** remove the hydration-manifest subpath
+* **runtime:** stop reading or adopting rules already on the page
+
+### Features
+
+* **engine:** keep x as the native resolution unit and remove base-unit ([afb96e5](https://github.com/0Miles/StetCSS/commit/afb96e545904cd7879422a727fc286430ee37e58)), refs [#162](https://github.com/0Miles/StetCSS/issues/162)
+* **runtime:** rename the style element id and globals to Stet ([5ec8012](https://github.com/0Miles/StetCSS/commit/5ec801255f8916c155ab32da7c7a7915afbcc393)), refs [#92](https://github.com/0Miles/StetCSS/issues/92)
+* **runtime:** stop reading or adopting rules already on the page ([b3a8ec5](https://github.com/0Miles/StetCSS/commit/b3a8ec572b6b57210e22205b485fe502534de648)), refs [#62](https://github.com/0Miles/StetCSS/issues/62)
+
+
+### Bug Fixes
+
+* **compiler:** keep fallback declarations in rules lowered by [@compose](https://github.com/compose) ([#242](https://github.com/0Miles/StetCSS/issues/242)) ([5e70c1e](https://github.com/0Miles/StetCSS/commit/5e70c1e8d7c346a8dfa879547c4e9891af5e51d0))
+* name StetCSS in messages, logs and comments ([f132d89](https://github.com/0Miles/StetCSS/commit/f132d89762bc95ebe2af75e5e31e67d9409b4945)), refs [#95](https://github.com/0Miles/StetCSS/issues/95)
+* **schema:** let a string condition node carry a comparison operator ([3350d89](https://github.com/0Miles/StetCSS/commit/3350d897d6e818664b454b1bf9ad0fa573708746)), refs [#184](https://github.com/0Miles/StetCSS/issues/184)
+
+
+### Code Refactoring
+
+* **schema:** remove the hydration-manifest subpath ([9dc4089](https://github.com/0Miles/StetCSS/commit/9dc408942ca8338c90418675d2b8f53340122da9)), refs [#62](https://github.com/0Miles/StetCSS/issues/62)
+* **schema:** rename MasterCSS manifest types, constants and helpers to StetCSS ([e1c755a](https://github.com/0Miles/StetCSS/commit/e1c755a7f6537952b8117def00b5946cd06b8db8))
+
 ## [0.5.1](https://github.com/0Miles/StetCSS/compare/schema-v0.5.0...schema-v0.5.1) (2026-12-21)
 
 

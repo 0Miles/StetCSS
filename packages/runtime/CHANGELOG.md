@@ -1,5 +1,126 @@
 # Changelog
 
+## [0.6.0](https://github.com/0Miles/StetCSS/compare/runtime-v0.5.1...runtime-v0.6.0) (2026-12-24)
+
+
+### ⚠ BREAKING CHANGES
+
+* **engine:** x is no longer a spacing unit and @settings base-unit is removed. Write spacing as a length: p:4x -> p:1rem (each x was 0.25rem by default; with base-unit: 4px, p:4x -> p:16px). Delete @settings base-unit. Leftover spacing x classes silently generate no CSS, and the default lint config does not report them (only disallowUnknownClass does, as an unknown class), so search the markup for spacing values matching \d+x (for example p:4x, m:-1x, gap:2.5x) and rewrite each one. settings.baseUnit in a manifest is ignored. Callers of normalizeStetCSSNumericValue(css, value) call normalizeStetCSSNumericValue(value).
+* **diagnostics:** renamed names (old -> new):
+    - CreateMasterCSSInspectionReportOptions -> CreateStetCSSInspectionReportOptions
+    - MASTER_CSS_INSPECTION_REPORT_VERSION -> STET_CSS_INSPECTION_REPORT_VERSION
+    - MasterCSSInspectionDiagnostic -> StetCSSInspectionDiagnostic
+    - MasterCSSInspectionDiagnosticCode -> StetCSSInspectionDiagnosticCode
+    - MasterCSSInspectionDiagnosticSeverity -> StetCSSInspectionDiagnosticSeverity
+    - MasterCSSInspectionDiagnosticSourceKind -> StetCSSInspectionDiagnosticSourceKind
+    - MasterCSSInspectionReport -> StetCSSInspectionReport
+    - MasterCSSMissingCSSResult -> StetCSSMissingCSSResult
+    - MasterCSSSourceInspection -> StetCSSSourceInspection
+    - MasterCSSStylesheetError -> StetCSSStylesheetError
+    - MasterCSSStylesheetInspection -> StetCSSStylesheetInspection
+    - createMasterCSSInspectionReport -> createStetCSSInspectionReport
+* **engine:** renamed names (old -> new):
+    - MasterCSS -> StetCSS
+    - MasterCSSCreateOptions -> StetCSSCreateOptions
+    - MasterCSSBuiltinKeyAliases -> StetCSSBuiltinKeyAliases
+    - MasterCSSBuiltinNamespace -> StetCSSBuiltinNamespace
+    - MasterCSSBuiltinNamespaceRef -> StetCSSBuiltinNamespaceRef
+    - MasterCSSBuiltinNativeValueNamespace -> StetCSSBuiltinNativeValueNamespace
+    - MasterCSSBuiltinNativeValueNamespaces -> StetCSSBuiltinNativeValueNamespaces
+    - MasterCSSBuiltinSelectorAliases -> StetCSSBuiltinSelectorAliases
+    - MasterCSSClassInspection -> StetCSSClassInspection
+    - MasterCSSEmittedGlobals -> StetCSSEmittedGlobals
+    - MasterCSSInspectedClassVariable -> StetCSSInspectedClassVariable
+    - MasterCSSNormalizedNumericValue -> StetCSSNormalizedNumericValue
+    - MasterCSSOptions -> StetCSSOptions
+    - assertMasterCSSManifest -> assertStetCSSManifest
+    - inspectMasterCSSClass -> inspectStetCSSClass
+    - normalizeMasterCSSNumericValue -> normalizeStetCSSNumericValue
+* **schema:** renamed names (old -> new):
+    - MASTER_CSS_RUNTIME_STYLE_ID -> STET_CSS_RUNTIME_STYLE_ID
+    - MasterCSSManifest -> StetCSSManifest
+    - MasterCSSManifestAnimationOptions -> StetCSSManifestAnimationOptions
+    - MasterCSSManifestAnimations -> StetCSSManifestAnimations
+    - MasterCSSManifestCSSDeclarationPrimitive -> StetCSSManifestCSSDeclarationPrimitive
+    - MasterCSSManifestCSSDeclarations -> StetCSSManifestCSSDeclarations
+    - MasterCSSManifestCondition -> StetCSSManifestCondition
+    - MasterCSSManifestConditionBooleanNode -> StetCSSManifestConditionBooleanNode
+    - MasterCSSManifestConditionComparisonOperatorNode -> StetCSSManifestConditionComparisonOperatorNode
+    - MasterCSSManifestConditionGroupNode -> StetCSSManifestConditionGroupNode
+    - MasterCSSManifestConditionIdentifier -> StetCSSManifestConditionIdentifier
+    - MasterCSSManifestConditionLogicalOperatorNode -> StetCSSManifestConditionLogicalOperatorNode
+    - MasterCSSManifestConditionNode -> StetCSSManifestConditionNode
+    - MasterCSSManifestConditionNumberNode -> StetCSSManifestConditionNumberNode
+    - MasterCSSManifestConditionOperatorNode -> StetCSSManifestConditionOperatorNode
+    - MasterCSSManifestConditionStringNode -> StetCSSManifestConditionStringNode
+    - MasterCSSManifestConditionValueNode -> StetCSSManifestConditionValueNode
+    - MasterCSSManifestConditions -> StetCSSManifestConditions
+    - MasterCSSManifestDefaultMode -> StetCSSManifestDefaultMode
+    - MasterCSSManifestKeyframes -> StetCSSManifestKeyframes
+    - MasterCSSManifestModeTrigger -> StetCSSManifestModeTrigger
+    - MasterCSSManifestSelectorCombinatorNode -> StetCSSManifestSelectorCombinatorNode
+    - MasterCSSManifestSelectorLiteralNode -> StetCSSManifestSelectorLiteralNode
+    - MasterCSSManifestSelectorNode -> StetCSSManifestSelectorNode
+    - MasterCSSManifestSelectorSeparatorNode -> StetCSSManifestSelectorSeparatorNode
+    - MasterCSSManifestSelectors -> StetCSSManifestSelectors
+    - MasterCSSManifestSettings -> StetCSSManifestSettings
+    - MasterCSSManifestUtilities -> StetCSSManifestUtilities
+    - MasterCSSManifestUtility -> StetCSSManifestUtility
+    - MasterCSSManifestUtilityEmit -> StetCSSManifestUtilityEmit
+    - MasterCSSManifestUtilityKind -> StetCSSManifestUtilityKind
+    - MasterCSSManifestUtilityLayerName -> StetCSSManifestUtilityLayerName
+    - MasterCSSManifestUtilityMatcher -> StetCSSManifestUtilityMatcher
+    - MasterCSSManifestUtilityMatcherValueSegments -> StetCSSManifestUtilityMatcherValueSegments
+    - MasterCSSManifestUtilityRule -> StetCSSManifestUtilityRule
+    - MasterCSSManifestVariable -> StetCSSManifestVariable
+    - MasterCSSManifestVariableAlias -> StetCSSManifestVariableAlias
+    - MasterCSSManifestVariableAliasSet -> StetCSSManifestVariableAliasSet
+    - MasterCSSManifestVariableEntry -> StetCSSManifestVariableEntry
+    - MasterCSSManifestVariableNumericValue -> StetCSSManifestVariableNumericValue
+    - MasterCSSManifestVariableType -> StetCSSManifestVariableType
+    - MasterCSSManifestVariableValue -> StetCSSManifestVariableValue
+    - MasterCSSManifestVariables -> StetCSSManifestVariables
+    - MasterCSSManifestVariant -> StetCSSManifestVariant
+    - MasterCSSManifestVariantBranch -> StetCSSManifestVariantBranch
+    - MasterCSSManifestVariantToken -> StetCSSManifestVariantToken
+    - MasterCSSManifestVariants -> StetCSSManifestVariants
+    - flattenMasterCSSManifestVariables -> flattenStetCSSManifestVariables
+    - getMasterCSSManifestVariableName -> getStetCSSManifestVariableName
+    - groupMasterCSSManifestVariables -> groupStetCSSManifestVariables
+    - normalizeMasterCSSManifestForJSON -> normalizeStetCSSManifestForJSON
+    - stringifyMasterCSSManifestJSON -> stringifyStetCSSManifestJSON
+* **runtime:** the runtime's own <style> element id and its two global names change; pages or scripts reading the old names no longer find them. Generated CSS rules are unchanged.
+* **integration:** imports of the old virtual ids and query no longer resolve; there is no alias because nothing has been published yet. client.d.ts declares only the new ids. Generated CSS is unchanged.
+* **runtime:** make theme-layer bucket helpers private
+* **runtime:** stop reading or adopting rules already on the page
+
+### Features
+
+* **engine:** keep x as the native resolution unit and remove base-unit ([afb96e5](https://github.com/0Miles/StetCSS/commit/afb96e545904cd7879422a727fc286430ee37e58)), refs [#162](https://github.com/0Miles/StetCSS/issues/162)
+* **integration:** rename virtual module ids to stet-css ([ae4478b](https://github.com/0Miles/StetCSS/commit/ae4478ba7e6e76e05a818c496fdde982f5a206e1)), refs [#92](https://github.com/0Miles/StetCSS/issues/92)
+* **runtime:** rename the style element id and globals to Stet ([5ec8012](https://github.com/0Miles/StetCSS/commit/5ec801255f8916c155ab32da7c7a7915afbcc393)), refs [#92](https://github.com/0Miles/StetCSS/issues/92)
+* **runtime:** stop reading or adopting rules already on the page ([b3a8ec5](https://github.com/0Miles/StetCSS/commit/b3a8ec572b6b57210e22205b485fe502534de648)), refs [#62](https://github.com/0Miles/StetCSS/issues/62)
+
+
+### Bug Fixes
+
+* **engine:** escape the mode name in class and host mode selectors ([#249](https://github.com/0Miles/StetCSS/issues/249)) ([c33532a](https://github.com/0Miles/StetCSS/commit/c33532ac0740ecb06446ffb82bfd351ea0391cb3))
+* name StetCSS in messages, logs and comments ([f132d89](https://github.com/0Miles/StetCSS/commit/f132d89762bc95ebe2af75e5e31e67d9409b4945)), refs [#95](https://github.com/0Miles/StetCSS/issues/95)
+* **runtime:** append a layer block of unknown name, as engine text sorts it last ([20b23f8](https://github.com/0Miles/StetCSS/commit/20b23f8ca39837398fc2bc306946bb0b0f2aa781))
+* **runtime:** emit theme tokens reached through an inline variable ([60018c2](https://github.com/0Miles/StetCSS/commit/60018c2107566a024354e41637bf8d2c39222c05)), refs [#185](https://github.com/0Miles/StetCSS/issues/185)
+* **runtime:** keep runtime layer blocks in cascade layer order ([da96739](https://github.com/0Miles/StetCSS/commit/da96739de7b50071a7339992ed9a752555f3022f))
+* **runtime:** put theme variables on :host in a shadow root ([b05a312](https://github.com/0Miles/StetCSS/commit/b05a312c29c5a2a6a97575e10da406f968964b62)), refs [#177](https://github.com/0Miles/StetCSS/issues/177)
+* **runtime:** reveal a hidden page when the runtime fails to start ([fe231bd](https://github.com/0Miles/StetCSS/commit/fe231bd61ee33248ad6fa9086c5e0fe421e745d1)), refs [#90](https://github.com/0Miles/StetCSS/issues/90)
+* **runtime:** reveal on the next task when the CDN bundle fails to load ([22c37f5](https://github.com/0Miles/StetCSS/commit/22c37f530cecf2c87549a47d9d70a5edb4a06321)), refs [#90](https://github.com/0Miles/StetCSS/issues/90)
+
+
+### Code Refactoring
+
+* **diagnostics:** rename MasterCSS inspection report types to StetCSS ([9c18772](https://github.com/0Miles/StetCSS/commit/9c1877219d2aa313f5f14f9d618723aee18d6f7a))
+* **engine:** rename the MasterCSS engine class, options and inspection types to StetCSS ([2a1c5d5](https://github.com/0Miles/StetCSS/commit/2a1c5d5aaa1e61163645afafab2fe98064313e95))
+* **runtime:** make theme-layer bucket helpers private ([ed3c7f8](https://github.com/0Miles/StetCSS/commit/ed3c7f82d8d801d55e9c1e9a0dba506df6421cdb)), refs [#62](https://github.com/0Miles/StetCSS/issues/62)
+* **schema:** rename MasterCSS manifest types, constants and helpers to StetCSS ([e1c755a](https://github.com/0Miles/StetCSS/commit/e1c755a7f6537952b8117def00b5946cd06b8db8))
+
 ## [0.5.1](https://github.com/0Miles/StetCSS/compare/runtime-v0.5.0...runtime-v0.5.1) (2026-12-21)
 
 

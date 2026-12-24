@@ -1,6 +1,6 @@
 {
   "name": "@stet-css/source-linux-arm64-musl",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "The linux-arm64-musl native addon of @stet-css/source. Install @stet-css/source, which depends on it.",
   "license": "MIT",
   "author": "Miles",
