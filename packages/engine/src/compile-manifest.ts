@@ -377,10 +377,39 @@ function createVariableAliasRefResolver(variables: Map<string, Variable>) {
   }
 }
 
+type UtilityVariablesResolver = (utility: StetCSSManifestUtility) => Map<string, Variable> | undefined
+
+/**
+ * Resolves the variables a utility's values can name. Hundreds of native properties draw on the
+ * same few namespaces, so utilities that name only `variableAliasRefs` share one map per list of
+ * refs; the maps are never changed after they are built.
+ */
+function createUtilityVariablesResolver(variables: Map<string, Variable>): UtilityVariablesResolver {
+  const resolveAliasRef = createVariableAliasRefResolver(variables)
+  const sharedVariables = new Map<string, Map<string, Variable> | undefined>()
+
+  const resolve = (aliases: StetCSSManifestVariableAliasSet) => {
+    if (!aliases.length) return
+    const resolved = new Map<string, Variable>()
+    for (const [variableKey, variableName] of aliases) {
+      if (resolved.has(variableKey)) continue
+      const variable = variables.get(variableName)
+      if (variable) resolved.set(variableKey, variable)
+    }
+    return resolved
+  }
+
+  return ({ variableAliases = [], variableAliasRefs = [] }) => {
+    if (variableAliases.length) return resolve([...variableAliases, ...variableAliasRefs.flatMap(resolveAliasRef)])
+    const refs = variableAliasRefs.join('\n')
+    if (!sharedVariables.has(refs)) sharedVariables.set(refs, resolve(variableAliasRefs.flatMap(resolveAliasRef)))
+    return sharedVariables.get(refs)
+  }
+}
+
 function compileUtilityDefinition(
   utility: StetCSSManifestUtility,
-  variables: Map<string, Variable>,
-  resolveAliasRef: (ref: string) => StetCSSManifestVariableAliasSet,
+  resolveVariables: UtilityVariablesResolver,
   index = 0,
   count = 1
 ): CompiledUtility {
@@ -392,18 +421,8 @@ function compileUtilityDefinition(
     matchers: utility.matchers.map((matcher: StetCSSManifestUtilityMatcher) => ({ ...matcher }))
   } as CompiledUtility
 
-  const variableAliases = [
-    ...(utility.variableAliases || []),
-    ...(utility.variableAliasRefs || []).flatMap(resolveAliasRef)
-  ]
-  if (variableAliases.length) {
-    definedUtility.variables = new Map()
-    for (const [variableKey, variableName] of variableAliases) {
-      if (definedUtility.variables.has(variableKey)) continue
-      const variable = variables.get(variableName)
-      if (variable) definedUtility.variables.set(variableKey, variable)
-    }
-  }
+  const variables = resolveVariables(utility)
+  if (variables) definedUtility.variables = variables
 
   deriveUtilityMetadata(definedUtility)
   return definedUtility
@@ -432,10 +451,7 @@ function createNativeValueNamespaceUtility(
   }
 }
 
-function compileNativeValueNamespaces(
-  variables: Map<string, Variable>,
-  resolveAliasRef: (ref: string) => StetCSSManifestVariableAliasSet
-) {
+function compileNativeValueNamespaces(resolveVariables: UtilityVariablesResolver) {
   const nativeValueNamespaceUtilities = new Map<string, CompiledUtility>()
   for (const namespace of builtinNativeValueNamespaces) {
     if (!namespace.properties?.length || !namespace.variableAliasRefs?.length) continue
@@ -443,8 +459,7 @@ function compileNativeValueNamespaces(
       if (!property || nativeValueNamespaceUtilities.has(property)) continue
       const utility = compileUtilityDefinition(
         createNativeValueNamespaceUtility(property, namespace),
-        variables,
-        resolveAliasRef
+        resolveVariables
       )
       nativeValueNamespaceUtilities.set(property, utility)
     }
@@ -505,8 +520,7 @@ function registerUtilityMatcherBuckets(
 
 function compileUtilities(
   manifest: StetCSSManifest,
-  variables: Map<string, Variable>,
-  resolveAliasRef: (ref: string) => StetCSSManifestVariableAliasSet
+  resolveVariables: UtilityVariablesResolver
 ) {
   const definedUtilities: CompiledUtility[] = []
   const variableMatcherUtilities: CompiledUtility[] = []
@@ -519,7 +533,7 @@ function compileUtilities(
   const manifestUtilities = manifest.utilities || []
   for (let index = 0; index < manifestUtilities.length; index++) {
     const utility = manifestUtilities[index]
-    const definedUtility = compileUtilityDefinition(utility, variables, resolveAliasRef, index, manifestUtilities.length)
+    const definedUtility = compileUtilityDefinition(utility, resolveVariables, index, manifestUtilities.length)
     registerNativeDeclarationFastPathPolicy(nativeDeclarationFastPathBlockedProperties, definedUtility)
     definedUtilities.push(definedUtility)
     registerUtilityMatcherBuckets(definedUtility, {
@@ -557,9 +571,9 @@ export function compileManifest(manifest: StetCSSManifest): CompiledManifest {
   const variables = compileVariables(manifest)
   const animations = compileAnimations(manifest)
   const { selectors, variants } = compileVariantAliases(manifest)
-  const resolveAliasRef = createVariableAliasRefResolver(variables)
-  const nativeValueNamespaceUtilities = compileNativeValueNamespaces(variables, resolveAliasRef)
-  const utilities = compileUtilities(manifest, variables, resolveAliasRef)
+  const resolveVariables = createUtilityVariablesResolver(variables)
+  const nativeValueNamespaceUtilities = compileNativeValueNamespaces(resolveVariables)
+  const utilities = compileUtilities(manifest, resolveVariables)
 
   return {
     manifest,
