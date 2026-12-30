@@ -487,6 +487,51 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
   })
 
   /**
+   * Guards CSS that another plugin adds to a stylesheet, wherever the project lists that plugin:
+   * its layer blocks need the names of the stylesheet's own ones, or they join those of another
+   * file (review of #352, F23).
+   * Reverse check: leaving `LayerScopePlugin` where the project lists it reds only the minified run
+   * with the plugin listed after `stetCSS()`, and the one of the test below.
+   */
+  test.each(['before', 'after'])('keeps layer blocks that a plugin listed %s StetCSS adds in order', async (place) => {
+    const late: Plugin = {
+      name: 'late-css',
+      transform(code, id) {
+        const color = /\/([ab])\.css$/.exec(id)?.[1]
+        if (color) return { code: `${code}\n@layer base { .t { --at-t: ${color === 'a' ? 2 : 4}; } }`, map: null }
+      }
+    }
+    const { css } = await buildFiles({
+      'style.css': ENTRY,
+      'a.css': '@layer base { .t { --at-t: 1; } }',
+      'b.css': '@layer base { .t { --at-t: 3; } }'
+    }, minify, place === 'before' ? { before: [late] } : { plugins: [late] })
+
+    expect(readMarks(css, 'base').at(-1)).toBe(4)
+  })
+
+  /**
+   * Guards against shipping the rule that keeps layers apart, when a plugin such as Vue's extends
+   * every selector of a stylesheet (review of #352, F24). `buildFiles` checks for what is left.
+   * Reverse check: as in the test above.
+   */
+  test.each(['before', 'after'])('leaves no rule of its own behind with a plugin listed %s StetCSS that scopes selectors', async (place) => {
+    const scoped: Plugin = {
+      name: 'scoped-styles',
+      transform(code, id) {
+        if (id.endsWith('/scoped.css')) return { code: code.replace(/([#.][\w-]+)(?=\s*\{)/g, '$1[data-v-1]'), map: null }
+      }
+    }
+    const { css } = await buildFiles({
+      'style.css': ENTRY,
+      'scoped.css': '.x { color: red; }'
+    }, minify, place === 'before' ? { before: [scoped] } : { plugins: [scoped] })
+
+    expect(css).toMatch(/\.x\[data-v-1\]\s*\{/)
+    expect(css).not.toContain('--at')
+  })
+
+  /**
    * Guards builds against failing on `@namespace`, which CSS only allows ahead of other rules: a
    * layer block added before it stopped the build, in the main asset and in a lazily loaded one
    * (review of #352, F11).
