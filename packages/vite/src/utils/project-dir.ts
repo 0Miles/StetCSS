@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs'
-import { relative, resolve } from 'node:path'
+import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import type { PluginContext } from '../core'
 import { normalizeFilePath } from './path'
 
@@ -16,11 +16,28 @@ export function getProjectDir(context: PluginContext) {
  */
 export function getProjectPath(context: PluginContext, id: string) {
   const [, path, query] = /^([^?]*)([^]*)$/.exec(id)!
-  const projectDir = getProjectDir(context) ?? process.cwd()
-  let name = path
-  if (existsSync(path)) name = toRelativePath(normalizeFilePath(projectDir), normalizeFilePath(path))
-  else if (sharesTopDirectory(resolve(projectDir), path)) name = toRelativePath(resolve(projectDir), path)
-  return name + query
+  return getRelativePath(getProjectDir(context) ?? process.cwd(), path) + query
+}
+
+/** The project can be reached through a symlink, and `path` can go through it or not. */
+function getRelativePath(projectDir: string, path: string) {
+  const root = normalizeFilePath(projectDir)
+  if (existsSync(path)) return toRelativePath(root, normalizeFilePath(path))
+  if (!isAbsolute(path)) return path
+  const inside = [root, resolve(projectDir)]
+    .map((from) => toRelativePath(from, path))
+    .find((name) => !isAbsolute(name) && !name.startsWith('../'))
+  if (inside !== undefined) return inside
+  const realPath = resolveMissingPath(path)
+  return sharesTopDirectory(root, realPath) ? toRelativePath(root, realPath) : path
+}
+
+/** The real path of a file that may not exist: that of the closest directory that does, and the rest. */
+function resolveMissingPath(path: string): string {
+  const directory = dirname(path)
+  return existsSync(path) || directory === path
+    ? normalizeFilePath(path)
+    : join(resolveMissingPath(directory), basename(path))
 }
 
 function toRelativePath(root: string, path: string) {
