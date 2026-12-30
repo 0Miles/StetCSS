@@ -1,107 +1,74 @@
+import { type CSSStatement, readLayerNames, readStatement, skipTrivia } from './css-statements'
+
 /**
  * A host source declares the layers written before its kept `@import` statements in `@layer`
  * statements ahead of them. Vite's build finalizes each CSS asset by hoisting every `@import` to
- * its start, past those statements, which declares the imports' layers first. These helpers record
- * the statements a build host source leads with and move them back ahead of the hoisted imports.
+ * its start, past those statements, which declares the imports' layers first. These helpers mark
+ * the statements a build host source leads with and declare their layers ahead of the hoisted
+ * imports again.
+ *
+ * The mark is a layer name of its own, listed first: a CSS minifier folds the statement's other
+ * names into the blocks of the same layers, so the statement itself may not survive.
  */
+const HOST_LAYER_PREFIX = 'stet-css-host-'
 
-/** Names of a `@layer` statement, normalized so the written and the minified form compare equal. */
-function normalizeLayerNames(prelude: string) {
-  return prelude.split(',').map((name) => name.trim()).filter(Boolean).join(',')
-}
-
-function skipTrivia(css: string, index: number) {
-  for (;;) {
-    while (/\s/.test(css[index] || '')) index++
-    if (!css.startsWith('/*', index)) return index
-    const end = css.indexOf('*/', index + 2)
-    index = end === -1 ? css.length : end + 2
-  }
-}
-
-/** The index just past the `;` that ends the at-rule statement starting at `start`, or -1. */
-function findStatementEnd(css: string, start: number) {
-  let depth = 0
-  for (let index = start; index < css.length; index++) {
-    const char = css[index]
-    if (char === '"' || char === '\'') {
-      for (index++; index < css.length && css[index] !== char; index++) {
-        if (css[index] === '\\') index++
-      }
-    } else if (char === '(') {
-      depth++
-    } else if (char === ')') {
-      depth--
-    } else if (char === '{' || char === '}') {
-      return -1
-    } else if (char === ';' && depth === 0) {
-      return index + 1
-    }
-  }
-  return -1
-}
-
-interface LayerStatement {
-  start: number
-  end: number
-  names: string
-}
-
-function readStatement(css: string, index: number, keyword: '@charset' | '@import' | '@layer') {
-  if (!css.startsWith(keyword, index) || !/[\s"'u]/.test(css[index + keyword.length] || '')) return
-  const end = findStatementEnd(css, index)
-  return end === -1 ? undefined : { start: index, end, prelude: css.slice(index + keyword.length, end - 1) }
-}
-
-function readLayerStatements(css: string, index: number) {
-  const statements: LayerStatement[] = []
-  for (let statement = readStatement(css, index, '@layer'); statement; statement = readStatement(css, index, '@layer')) {
-    statements.push({ start: statement.start, end: statement.end, names: normalizeLayerNames(statement.prelude) })
-    index = skipTrivia(css, statement.end)
-  }
-  return { statements, end: index }
-}
-
-/** The `@layer` statements a host source declares ahead of a kept `@import`, by their names. */
-export function collectLayerStatementsBeforeImports(hostSource: string) {
-  const { statements, end } = readLayerStatements(hostSource, skipTrivia(hostSource, 0))
-  return readStatement(hostSource, end, '@import') ? statements.map((statement) => statement.names) : []
+function isLayerStatement(statement: CSSStatement | undefined): statement is CSSStatement {
+  return statement?.name === 'layer' && statement.body === undefined
 }
 
 /**
- * Moves the `@layer` statements that directly follow the hoisted `@import` statements at the start
- * of a built CSS asset back ahead of them, when they are statements a host source led with
- * (`hostStatements`, from `collectLayerStatementsBeforeImports`). Other CSS is left as it is.
+ * Marks the `@layer` statements a host source declares ahead of a kept `@import` as those of
+ * `entryKey`, and records the layers they declare in `hostLayers`. Other sources stay as they are.
+ */
+export function markHostLayers(hostSource: string, entryKey: string, hostLayers: Map<string, string[]>) {
+  const start = skipTrivia(hostSource, 0)
+  const names: string[] = []
+  let end = start
+  for (let statement = readStatement(hostSource, end); isLayerStatement(statement); statement = readStatement(hostSource, end)) {
+    names.push(...readLayerNames(statement.prelude))
+    end = skipTrivia(hostSource, statement.end)
+  }
+  if (!names.length || readStatement(hostSource, end)?.name !== 'import') return hostSource
+  const mark = HOST_LAYER_PREFIX + entryKey
+  hostLayers.set(mark, [...new Set(names)])
+  return `${hostSource.slice(0, start)}@layer ${mark}, ${names.join(', ')};\n${hostSource.slice(end)}`
+}
+
+/**
+ * Declares the layers of the host source that directly follows the hoisted `@import` statements at
+ * the start of a built CSS asset ahead of them, and removes every mark. When another stylesheet's
+ * CSS precedes the host source, the imports' layers still come first.
  *
  * `leadingLayers`, the layers every entry wrote before `@import '@stet-css/core'`, are declared
- * first in the first statement moved: a host source lists only its own entry's layers, while the
- * CSS spliced in after the imports leads with every entry's (#250).
+ * first: a host source lists only its own entry's layers, while the CSS spliced in after the
+ * imports leads with every entry's (#250).
  */
-export function restoreLayerStatementsBeforeImports(
-  css: string,
-  hostStatements: ReadonlySet<string>,
-  leadingLayers: readonly string[] = []
-) {
-  if (!hostStatements.size) return css
+export function restoreHostLayers(css: string, hostLayers: ReadonlyMap<string, string[]>, leadingLayers: readonly string[] = []) {
+  if (!hostLayers.size || !css.includes(HOST_LAYER_PREFIX)) return css
   let index = skipTrivia(css, 0)
-  const charset = readStatement(css, index, '@charset')
-  if (charset) index = skipTrivia(css, charset.end)
+  const charset = readStatement(css, index)
+  if (charset?.name === 'charset') index = skipTrivia(css, charset.end)
   const importsStart = index
-  for (let statement = readStatement(css, index, '@import'); statement; statement = readStatement(css, index, '@import')) {
+  for (let statement = readStatement(css, index); statement?.name === 'import'; statement = readStatement(css, index)) {
     index = skipTrivia(css, statement.end)
   }
-  if (index === importsStart) return css
-  const importsEnd = index
-  const moved = readLayerStatements(css, importsEnd).statements
-  const hostCount = moved.findIndex((statement) => !hostStatements.has(statement.names))
-  const restored = hostCount === -1 ? moved : moved.slice(0, hostCount)
-  if (!restored.length) return css
-  const restoredEnd = restored[restored.length - 1].end
-  const [first, ...rest] = restored
-  const firstNames = [...new Set([...leadingLayers, ...first.names.split(',')])].join(',')
-  return css.slice(0, importsStart)
-    + (firstNames === first.names ? css.slice(first.start, first.end) : `@layer ${firstNames};`)
-    + rest.map((statement) => css.slice(statement.start, statement.end)).join('')
-    + css.slice(importsStart, importsEnd)
-    + css.slice(restoredEnd)
+  const following = index === importsStart ? undefined : readStatement(css, index)
+  if (isLayerStatement(following)) {
+    const [mark, ...names] = readLayerNames(following.prelude)
+    const layers = hostLayers.get(mark)
+    if (layers) {
+      const declared = [...new Set([...leadingLayers, ...layers])]
+      const others = names.filter((name) => !declared.includes(name))
+      css = css.slice(0, importsStart)
+        + `@layer ${declared.join(',')};`
+        + css.slice(importsStart, index)
+        + (others.length ? `@layer ${others.join(',')};` : '')
+        + css.slice(skipTrivia(css, following.end))
+    }
+  }
+  return css.replace(/@layer\s+([^{};]*);/g, (statement, prelude: string) => {
+    if (!prelude.includes(HOST_LAYER_PREFIX)) return statement
+    const names = readLayerNames(prelude).filter((name) => !name.startsWith(HOST_LAYER_PREFIX))
+    return names.length ? `@layer ${names.join(',')};` : ''
+  })
 }

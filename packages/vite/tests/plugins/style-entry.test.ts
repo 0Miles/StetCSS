@@ -3,18 +3,17 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import StyleEntryPlugin from '../../src/plugins/style-entry'
 import { VIRTUAL_CSS_ID } from '@stet-css/integration/style-module'
-import { createBuildDigest } from '../../src/utils/build-digest'
+import { createBuildPlaceholder } from '../../src/utils/build-digest'
 import getExtractedCSS from '../../src/utils/extracted-css'
-import { createSlotCSSRule } from '../../src/utils/slot'
 import { createDevServerStub, createProjectContext, cssLayerOrder, removeProjects, SLOT_CSS_RULE as SLOT } from '../plugin-test-helper'
 
 const RESOLVED_VIRTUAL_CSS_ID = '\0' + VIRTUAL_CSS_ID
 
 afterEach(removeProjects)
 
-/** The build placeholder for the context's current build digest. */
-async function slotFor(context: any) {
-  return createSlotCSSRule(SLOT, await createBuildDigest(context))
+/** The build placeholder of the entry `id` for the context's current build digest. */
+async function slotFor(context: any, id: string) {
+  return (await createBuildPlaceholder(context, id)).placeholder
 }
 
 /** A project whose only source file uses `fg:red`. */
@@ -30,7 +29,7 @@ describe('StyleEntryPlugin', () => {
     expect((plugin as any).resolveId(VIRTUAL_CSS_ID)).toBe(RESOLVED_VIRTUAL_CSS_ID)
     const result = await (plugin as any).load.call({}, RESOLVED_VIRTUAL_CSS_ID)
 
-    expect(result).toBe(await slotFor(context))
+    expect(result).toBe(await slotFor(context, RESOLVED_VIRTUAL_CSS_ID))
     expect(context.virtualCSSImporters).toEqual(new Set([RESOLVED_VIRTUAL_CSS_ID]))
     expect(context.virtualCSSPlaceholderEnvironments).toEqual(new Set(['client']))
   })
@@ -56,7 +55,7 @@ describe('StyleEntryPlugin', () => {
       '/project/src/style.css'
     )
 
-    expect(result.code).toBe(await slotFor(context))
+    expect(result.code).toBe(await slotFor(context, '/project/src/style.css'))
     expect(context.styleCSSSources.get('/project/src/style.css')).toMatchObject({
       source: expect.stringContaining('.card')
     })
@@ -77,7 +76,10 @@ describe('StyleEntryPlugin', () => {
 
     // The spliced CSS declares the preset layers after the import; the host declares them first,
     // where `@import '@stet-css/core'` put them (#183).
-    expect(result.code).toBe('@layer theme, base, defaults, components, utilities;\n@import "@fontsource/fira-mono";\n' + await slotFor(context))
+    // The first name marks the statement for generateBundle, which removes it.
+    const [statement, ...rest] = result.code.split('\n')
+    expect(statement).toMatch(/^@layer stet-css-host-\w+, theme, base, defaults, components, utilities;$/)
+    expect(rest.join('\n')).toBe('@import "@fontsource/fira-mono";\n' + await slotFor(context, '/project/src/style.css'))
     expect(context.styleCSSSources.get('/project/src/style.css')).toMatchObject({
       source: expect.stringContaining('.card')
     })

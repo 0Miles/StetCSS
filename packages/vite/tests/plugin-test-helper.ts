@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { build, type BuildOptions, type Plugin, type PluginOption, type Rollup } from 'vite'
 import defaultManifestJSON from '@stet-css/preset/default-manifest.json' with { type: 'json' }
+import { readStatements } from '../src/utils/css-statements'
 import { normalizeFilePath } from '../src/utils/path'
 
 export const SLOT_CSS_RULE = '#stet-css-slot{--slot:0}'
@@ -82,6 +83,14 @@ export function createDevServerStub(files: string[]) {
 export function cssLayerOrder(css: string) {
   return [...new Set([...css.matchAll(/@layer\s+([^{;]+)[{;]|@import[^;]*\slayer\(([^)]+)\)/g)]
     .flatMap((match) => (match[1] ?? match[2]).split(',').map((name) => name.trim())))]
+}
+
+/** What the top-level `@layer <name>` blocks of `css` hold, in source order. */
+export function cssLayerContent(css: string, name: string) {
+  return [...readStatements(css)]
+    .filter((statement) => statement.name === 'layer' && statement.prelude === name)
+    .map((statement) => statement.body ?? '')
+    .join('\n')
 }
 
 export interface BuildProjectOptions {
