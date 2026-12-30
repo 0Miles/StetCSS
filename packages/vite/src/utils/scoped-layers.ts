@@ -65,3 +65,9 @@ export function restoreLayerNames(text: string) {
 export function restoreScopedLayers(text: string) {
   return restoreLayerNames(text.replace(BOUNDARY_PATTERN, ''))
 }
+
+/** The same for a script, where spaces take the place of what goes, so its source map stays right. */
+export function blankScopedLayers(code: string) {
+  const blank = (match: string) => match.replace(/./g, ' ')
+  return code.replace(BOUNDARY_PATTERN, blank).replace(SCOPE_PATTERN, blank)
+}

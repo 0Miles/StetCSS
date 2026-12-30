@@ -2,7 +2,7 @@ import type { Plugin, Rollup } from 'vite'
 import type { PluginContext } from '../core'
 import { createFileKey } from '../utils/file-key'
 import { getScanner } from '../utils/scanner-context'
-import { restoreScopedLayers, scopeLayers } from '../utils/scoped-layers'
+import { blankScopedLayers, restoreScopedLayers, scopeLayers } from '../utils/scoped-layers'
 import { getSlotSelector } from '../utils/slot'
 
 const PLUGIN_NAME = 'stet-css:layer-scope'
@@ -50,7 +50,7 @@ export default function LayerScopePlugin(context: PluginContext): Plugin {
       handler(_options, bundle) {
         for (const output of Object.values(bundle)) {
           if (output.type === 'chunk') {
-            const code = restoreScopedLayers(output.code)
+            const code = blankScopedLayers(output.code)
             if (code !== output.code) output.code = code
           } else if (/\.(?:css|html)$/.test(output.fileName)) {
             const source = String(output.source)

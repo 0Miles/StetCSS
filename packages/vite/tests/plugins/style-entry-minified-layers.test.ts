@@ -1,4 +1,5 @@
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { SourceMap } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { build, createBuilder, type BuildOptions, type Plugin, type Rollup } from 'vite'
@@ -1129,6 +1130,51 @@ test.each<[string, BuildOptions]>([
 
     expect(text).toMatch(/@layer project\s*\{/)
     expect(text).not.toMatch(/stet-css-(?:file|boundary)/)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+/**
+ * Guards the source map of a script that holds the CSS: undoing the layer names shifted all code
+ * behind the CSS on its line, so an error there pointed to a wrong place or to none (review of #352,
+ * F26). Terser puts everything on one line. A stylesheet without a layer gets a boundary too.
+ * Reverse check: removing the names from a script, instead of blanking them out, reds only this
+ * test.
+ */
+test.each([
+  ['with', '@layer base { .x { color: red; } }'],
+  ['without', '.x { color: red; }']
+])('keeps the source map of a script that holds CSS %s a layer', async (_name, source) => {
+  const root = mkdtempSync(join(tmpdir(), 'stet-css-vite-source-map-'))
+  try {
+    const main = 'import "./app.css"\nexport function boom() { throw new Error("boom-marker") }\n'
+    writeFileSync(join(root, 'main.js'), main)
+    writeFileSync(join(root, 'app.css'), source)
+    await build({
+      root,
+      configFile: false,
+      logLevel: 'silent',
+      plugins: [stetCSS()],
+      build: {
+        sourcemap: true,
+        minify: 'terser',
+        cssCodeSplit: true,
+        lib: { entry: join(root, 'main.js'), formats: ['iife'], name: 'Library', fileName: () => 'library.js' }
+      }
+    })
+    const lines = readFileSync(join(root, 'dist/library.js'), 'utf8').split('\n')
+    const map = new SourceMap(JSON.parse(readFileSync(join(root, 'dist/library.js.map'), 'utf8')))
+    const line = lines.findIndex((text) => text.includes('boom-marker'))
+    const origin = map.findEntry(line, lines[line].indexOf('"boom-marker"'))
+
+    expect(lines[line]).toMatch(/\.x\s*\{\s*color:\s*red/)
+    expect(lines[line]).not.toMatch(/stet-css-(?:file|boundary)/)
+    expect(origin).toMatchObject({
+      originalSource: expect.stringMatching(/main\.js$/),
+      originalLine: 1,
+      originalColumn: main.split('\n')[1].indexOf('"boom-marker"')
+    })
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
