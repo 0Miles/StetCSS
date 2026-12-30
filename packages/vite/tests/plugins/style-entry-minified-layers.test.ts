@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { build, createBuilder, type BuildOptions, type Plugin, type Rollup } from 'vite'
@@ -715,7 +715,7 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
  * second one is an entry, which the build digest covers too, and the third has the ID of a file in
  * the project that does not exist, as compilers of CSS in scripts give.
  * Reverse check: always taking a relative path in `getProjectPath`, never taking one for a missing
- * file, or taking one in `createBuildDigest`, reds only this test.
+ * file, or taking one in `createBuildDigest`, reds only this test and the one below.
  */
 test('names assets with virtual stylesheets alike at any depth', async () => {
   const top = mkdtempSync(join(tmpdir(), 'stet-css-vite-depth-'))
@@ -749,6 +749,79 @@ test('names assets with virtual stylesheets alike at any depth', async () => {
     expect(builds).toHaveLength(2)
     expect(builds[0].source).toContain('geometricprecision')
     expect(builds[1]).toEqual(builds[0])
+  } finally {
+    rmSync(top, { recursive: true, force: true })
+  }
+})
+
+/**
+ * Guards the same for a project reached through a symlink, as deploy tools with a `current` link
+ * do: Vite resolves the files it finds, so a virtual stylesheet can have the ID of a real path or
+ * of one through the link (review of #352, F21). Each build has a file, virtual stylesheets in the
+ * project, in a directory it links to and in a sibling package, a virtual entry and an ID outside
+ * the project.
+ * The links are junctions on Windows, which need no privilege there.
+ * Reverse check: looking for a missing file inside only the real or only the given root in
+ * `getProjectPath`, or comparing its path outside them without resolving it, reds only this test.
+ */
+test('names assets of a project behind a symlink like those of the project itself', async () => {
+  // The name of the directory itself may go through a symlink too, as on macOS.
+  const top = mkdtempSync(join(tmpdir(), 'stet-css-vite-symlink-'))
+  try {
+    const builds: { from: string, fileName: string, source: string }[] = []
+    for (const depth of ['', 'a/b/c']) {
+      const repo = join(top, depth, 'repo')
+      const repoLink = join(top, depth, 'repo-link')
+      const appLink = join(top, depth, 'app-link')
+      mkdirSync(join(repo, 'app'), { recursive: true })
+      mkdirSync(join(repo, 'shared'))
+      writeFileSync(join(repo, 'app/file.css'), '@layer base { .file { color: red; } }')
+      mkdirSync(join(top, 'outside'), { recursive: true })
+      symlinkSync(join(top, 'outside'), join(repo, 'app/linked'), 'junction')
+      symlinkSync(repo, repoLink, 'junction')
+      symlinkSync(join(repo, 'app'), appLink, 'junction')
+
+      const realRepo = realpathSync.native(repo)
+      for (const [root, app, shared] of [
+        [join(repo, 'app'), join(realRepo, 'app'), join(realRepo, 'shared')],
+        [join(repo, 'app'), join(repo, 'app'), join(repo, 'shared')],
+        [join(repoLink, 'app'), join(realRepo, 'app'), join(realRepo, 'shared')],
+        [join(repoLink, 'app'), join(repoLink, 'app'), join(repoLink, 'shared')],
+        [appLink, join(realRepo, 'app'), join(realRepo, 'shared')],
+        [appLink, appLink, join(repo, 'shared')]
+      ]) {
+        const sources: Record<string, string> = {
+          [join(app, 'entry.js.css')]: `${ENTRY}@layer base { .entry { color: red; } }`,
+          [join(app, 'button.js.css')]: '@layer base { .button { color: red; } }',
+          [join(app, 'linked/icon.js.css')]: '@layer base { .icon { color: red; } }',
+          [join(shared, 'card.js.css')]: '@layer base { .card { color: red; } }',
+          '/__x.css': '@layer base { .x { color: red; } }'
+        }
+        const { output } = await build({
+          root,
+          configFile: false,
+          logLevel: 'silent',
+          plugins: [stetCSS(), {
+            name: 'virtual-styles',
+            enforce: 'pre',
+            resolveId: (id) => id in sources || id === 'virtual-main' ? id : undefined,
+            load: (id) => id === 'virtual-main'
+              ? [join(app, 'file.css'), ...Object.keys(sources)].map((file) => `import ${JSON.stringify(file)}\n`).join('')
+              : sources[id]
+          }],
+          build: { write: false, rollupOptions: { input: 'virtual-main' } }
+        }) as Rollup.RollupOutput
+        for (const file of output) {
+          if (file.type === 'asset' && file.fileName.endsWith('.css')) {
+            builds.push({ from: `${root} with ${app}`, fileName: file.fileName, source: String(file.source) })
+          }
+        }
+      }
+    }
+
+    expect(builds).toHaveLength(12)
+    expectInOrder(builds[0].source, ['.file', 'geometricprecision', '.entry', '.button', '.icon', '.card', '.x'])
+    expect(builds).toEqual(builds.map(({ from }) => ({ ...builds[0], from })))
   } finally {
     rmSync(top, { recursive: true, force: true })
   }
