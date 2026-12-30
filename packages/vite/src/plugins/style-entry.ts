@@ -108,9 +108,7 @@ export default function StyleEntryPlugin(context: PluginContext): Plugin {
       })
       if (!isServe) {
         // Vite hoists the kept imports past these statements; generateBundle moves them back.
-        for (const statement of collectLayerStatementsBeforeImports(hostSource)) {
-          (context.hostLayerStatements ??= new Set()).add(statement)
-        }
+        (context.hostLayerStatements ??= new Map()).set(id, collectLayerStatementsBeforeImports(hostSource))
       }
       return {
         code: hostSource,

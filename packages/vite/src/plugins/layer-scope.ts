@@ -1,7 +1,6 @@
 import type { Plugin, Rollup } from 'vite'
 import type { PluginContext } from '../core'
 import { createFileKey } from '../utils/file-key'
-import { readLeadingLayerNames } from '../utils/layer-order'
 import { getScanner } from '../utils/scanner-context'
 import { restoreScopedLayers, scopeLayers } from '../utils/scoped-layers'
 import { getSlotSelector } from '../utils/slot'
@@ -33,8 +32,6 @@ export default function LayerScopePlugin(context: PluginContext): Plugin {
     transform(code, id) {
       if (!CSS_REQUEST_RE.test(id) || NO_ASSET_QUERY_RE.test(id)) return
       if (!isMinifiedByLightningCSS(this)) return
-      const leadingLayerNames = readLeadingLayerNames(code)
-      if (leadingLayerNames !== undefined) (context.leadingLayerNames ??= new Map()).set(id, leadingLayerNames)
       const scoped = scopeLayers(code, createFileKey(context, id), getSlotSelector(getScanner(context).slotCSSRule))
       return scoped === code ? undefined : { code: scoped, map: null }
     },

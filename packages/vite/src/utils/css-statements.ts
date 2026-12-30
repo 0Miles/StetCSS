@@ -8,7 +8,10 @@ export function skipTrivia(css: string, index: number) {
   }
 }
 
-/** The index past the escape, string or comment that starts at `index`, or `index` when none does. */
+/** An unquoted URL up to its `)`: one token, in which quotes and `/*` mean nothing. */
+const UNQUOTED_URL_PATTERN = /url\(\s*(?!["'\s])[^\\)]*(?:\\[^][^\\)]*)*\)/iy
+
+/** The index past the escape, string, comment or unquoted URL that starts at `index`, or `index` when none does. */
 function skipOpaque(css: string, index: number) {
   const char = css[index]
   if (char === '\\') return index + 2
@@ -21,6 +24,10 @@ function skipOpaque(css: string, index: number) {
   if (char === '/' && css[index + 1] === '*') {
     const end = css.indexOf('*/', index + 2)
     return end === -1 ? css.length : end + 2
+  }
+  if ((char === 'u' || char === 'U') && !/[\w-]/.test(css[index - 1] || '')) {
+    UNQUOTED_URL_PATTERN.lastIndex = index
+    if (UNQUOTED_URL_PATTERN.test(css)) return UNQUOTED_URL_PATTERN.lastIndex
   }
   return index
 }
