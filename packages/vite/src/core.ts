@@ -46,6 +46,8 @@ export interface PluginContext {
   virtualCSSPlaceholderEnvironments?: Set<string>
   /** Names of the `@layer` statements build host sources lead their kept `@import` statements with. */
   hostLayerStatements?: Set<string>
+  /** What `readLeadingLayerNames` returns for each stylesheet Lightning CSS minifies, by module ID. */
+  leadingLayerNames?: Map<string, string>
   styleCSSSources?: StyleCSSSources
   emittedGlobals?: StetCSSEmittedGlobals
   /** The last extracted CSS, compared on source file changes to skip no-op HMR updates. */

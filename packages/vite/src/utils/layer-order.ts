@@ -1,4 +1,4 @@
-import { skipTrivia } from './css-statements'
+import { readStatements, skipTrivia } from './css-statements'
 
 /**
  * A host source declares the layers written before its kept `@import` statements in `@layer`
@@ -59,6 +59,17 @@ function readLayerStatements(css: string, index: number) {
 export function collectLayerStatementsBeforeImports(hostSource: string) {
   const { statements, end } = readLayerStatements(hostSource, skipTrivia(hostSource, 0))
   return readStatement(hostSource, end, '@import') ? statements.map((statement) => statement.names) : []
+}
+
+/**
+ * The layers of the `@layer` statement `css` starts with once Vite hoisted its `@import` and
+ * `@charset` rules, `''` when it starts with something else, `undefined` when nothing is left.
+ */
+export function readLeadingLayerNames(css: string) {
+  for (const { name, prelude, body } of readStatements(css)) {
+    if (name === 'import' || name === 'charset') continue
+    return name === 'layer' && body === undefined ? normalizeLayerNames(prelude) : ''
+  }
 }
 
 /**
