@@ -11,6 +11,7 @@ import LocalComposePlugin from './plugins/local-compose'
 import StyleEntryPlugin from './plugins/style-entry'
 import StyleEntryHMRPlugin from './plugins/style-entry-hmr'
 import StyleEntryBuildPlugin from './plugins/style-entry-build'
+import LayerScopePlugin from './plugins/layer-scope'
 import type { PluginOptions } from './options'
 
 /**
@@ -43,8 +44,8 @@ export interface PluginContext {
   virtualCSSImporters?: Set<string>
   /** Vite environments whose managed CSS imports emitted the slot placeholder. */
   virtualCSSPlaceholderEnvironments?: Set<string>
-  /** The layers build host sources declare ahead of their kept `@import` statements, by their mark. */
-  hostLayers?: Map<string, string[]>
+  /** Names of the `@layer` statements build host sources lead their kept `@import` statements with. */
+  hostLayerStatements?: Set<string>
   styleCSSSources?: StyleCSSSources
   emittedGlobals?: StetCSSEmittedGlobals
   /** The last extracted CSS, compared on source file changes to skip no-op HMR updates. */
@@ -67,6 +68,7 @@ export default function stetCSS(options: PluginOptions = {}, host?: PluginHost):
     LocalComposePlugin(context),
     StyleEntryPlugin(context),
     StyleEntryHMRPlugin(context),
-    StyleEntryBuildPlugin(context)
+    StyleEntryBuildPlugin(context),
+    LayerScopePlugin(context)
   ]
 }

@@ -11,10 +11,13 @@ import {
   resolveStetStyleSource
 } from '@stet-css/stylesheet'
 import { updateStyleCSSSource } from '../utils/register-style-source'
+import { getScanner } from '../utils/scanner-context'
 import { getEnvironmentName } from '../utils/environment'
 import { getProjectDir } from '../utils/project-dir'
-import { markHostLayers } from '../utils/layer-order'
-import { createBuildPlaceholder } from '../utils/build-digest'
+import { createSlotCSSRule } from '../utils/slot'
+import { collectLayerStatementsBeforeImports } from '../utils/layer-order'
+import { createBuildDigest } from '../utils/build-digest'
+import { createFileKey } from '../utils/file-key'
 import { invalidateEmittedGlobalsModule } from '../utils/emitted-globals-module'
 
 const RESOLVED_VIRTUAL_CSS_ID = '\0' + VIRTUAL_CSS_ID
@@ -22,6 +25,12 @@ const RESOLVED_VIRTUAL_CSS_ID = '\0' + VIRTUAL_CSS_ID
 function markPlaceholderEmitted(context: PluginContext, pluginContext: unknown) {
   context.virtualCSSPlaceholderEnvironments ??= new Set()
   context.virtualCSSPlaceholderEnvironments.add(getEnvironmentName(pluginContext))
+}
+
+/** The generated CSS in dev; in a build, the placeholder `generateBundle` swaps it into. */
+async function createStetSource(context: PluginContext, id: string) {
+  if (context.config?.command === 'serve') return await getExtractedCSS(context)
+  return createSlotCSSRule(getScanner(context).slotCSSRule, await createBuildDigest(context), createFileKey(context, id))
 }
 
 export default function StyleEntryPlugin(context: PluginContext): Plugin {
@@ -39,10 +48,9 @@ export default function StyleEntryPlugin(context: PluginContext): Plugin {
       context.virtualCSSImporters ??= new Set()
       context.virtualCSSImporters.add(RESOLVED_VIRTUAL_CSS_ID)
 
-      if (context.config?.command === 'serve') return await getExtractedCSS(context)
-      const { placeholder } = await createBuildPlaceholder(context, id)
-      markPlaceholderEmitted(context, this)
-      return placeholder
+      const stetSource = await createStetSource(context, id)
+      if (context.config?.command !== 'serve') markPlaceholderEmitted(context, this)
+      return stetSource
     },
     async transform(code, id) {
       if (id.startsWith('\0')) return
@@ -79,30 +87,33 @@ export default function StyleEntryPlugin(context: PluginContext): Plugin {
         this.addWatchFile?.(dependency)
       }
 
+      const stetSource = await createStetSource(context, id)
+
       if (context.config?.command === 'serve') {
-        const stetSource = await getExtractedCSS(context)
         context.virtualCSSImporters ??= new Set()
         context.virtualCSSImporters.add(id)
         // A first registration, or an edit the hot-update hook did not register already: the
         // entry's theme and directives decide the emitted variables.
         if (registrationChanged) invalidateEmittedGlobalsModule(context.server)
-        return { code: createStyleCSSHostSource(code, { stetSource }), map: null }
+      } else {
+        markPlaceholderEmitted(context, this)
       }
 
-      const { entryKey, slotRule, placeholder } = await createBuildPlaceholder(context, id)
-      markPlaceholderEmitted(context, this)
-      // generateBundle splices the CSS into the placeholder later; its layers come from the entry,
-      // and generateBundle adds the other entries' leading layers once all of them registered. The
-      // placeholder's own layer blocks go in afterwards: they include layers of other entries,
-      // which must not be declared ahead of a kept import.
+      const isServe = context.config?.command === 'serve'
       const hostSource = createStyleCSSHostSource(code, {
-        stetSource: slotRule,
-        stetLayerSource: resolvedStyleSource.source
-      }).replace(slotRule, () => placeholder)
+        stetSource,
+        // A build splices the CSS into the placeholder later; its layers come from the entry, and
+        // generateBundle adds the other entries' leading layers once all of them registered.
+        ...(isServe ? {} : { stetLayerSource: resolvedStyleSource.source })
+      })
+      if (!isServe) {
+        // Vite hoists the kept imports past these statements; generateBundle moves them back.
+        for (const statement of collectLayerStatementsBeforeImports(hostSource)) {
+          (context.hostLayerStatements ??= new Set()).add(statement)
+        }
+      }
       return {
-        // Vite hoists the kept imports past the layers declared ahead of them; generateBundle
-        // declares those first again.
-        code: markHostLayers(hostSource, entryKey, context.hostLayers ??= new Map()),
+        code: hostSource,
         map: null
       }
     }

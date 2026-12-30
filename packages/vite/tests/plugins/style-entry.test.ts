@@ -3,8 +3,10 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import StyleEntryPlugin from '../../src/plugins/style-entry'
 import { VIRTUAL_CSS_ID } from '@stet-css/integration/style-module'
-import { createBuildPlaceholder } from '../../src/utils/build-digest'
+import { createBuildDigest } from '../../src/utils/build-digest'
+import { createFileKey } from '../../src/utils/file-key'
 import getExtractedCSS from '../../src/utils/extracted-css'
+import { createSlotCSSRule } from '../../src/utils/slot'
 import { createDevServerStub, createProjectContext, cssLayerOrder, removeProjects, SLOT_CSS_RULE as SLOT } from '../plugin-test-helper'
 
 const RESOLVED_VIRTUAL_CSS_ID = '\0' + VIRTUAL_CSS_ID
@@ -12,8 +14,8 @@ const RESOLVED_VIRTUAL_CSS_ID = '\0' + VIRTUAL_CSS_ID
 afterEach(removeProjects)
 
 /** The build placeholder of the entry `id` for the context's current build digest. */
-async function slotFor(context: any, id: string) {
-  return (await createBuildPlaceholder(context, id)).placeholder
+async function slotFor(context: any, id = '/project/src/style.css') {
+  return createSlotCSSRule(SLOT, await createBuildDigest(context), createFileKey(context, id))
 }
 
 /** A project whose only source file uses `fg:red`. */
@@ -55,7 +57,7 @@ describe('StyleEntryPlugin', () => {
       '/project/src/style.css'
     )
 
-    expect(result.code).toBe(await slotFor(context, '/project/src/style.css'))
+    expect(result.code).toBe(await slotFor(context))
     expect(context.styleCSSSources.get('/project/src/style.css')).toMatchObject({
       source: expect.stringContaining('.card')
     })
@@ -76,10 +78,7 @@ describe('StyleEntryPlugin', () => {
 
     // The spliced CSS declares the preset layers after the import; the host declares them first,
     // where `@import '@stet-css/core'` put them (#183).
-    // The first name marks the statement for generateBundle, which removes it.
-    const [statement, ...rest] = result.code.split('\n')
-    expect(statement).toMatch(/^@layer stet-css-host-\w+, theme, base, defaults, components, utilities;$/)
-    expect(rest.join('\n')).toBe('@import "@fontsource/fira-mono";\n' + await slotFor(context, '/project/src/style.css'))
+    expect(result.code).toBe('@layer theme, base, defaults, components, utilities;\n@import "@fontsource/fira-mono";\n' + await slotFor(context))
     expect(context.styleCSSSources.get('/project/src/style.css')).toMatchObject({
       source: expect.stringContaining('.card')
     })
