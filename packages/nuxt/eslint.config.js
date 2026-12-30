@@ -4,9 +4,10 @@ export default [
   ...common,
   {
     ignores: [
-      '.nuxt/**',
+      // The root .gitignore's `packages/nuxt/**/.nuxt` does not match from this directory.
+      // Tests write builds to `tests/fixtures/*/.nuxt` while lint runs.
+      '**/.nuxt/**',
       'dist/**',
-      'playground/.nuxt/**',
       'playground/.output/**'
     ]
   }
