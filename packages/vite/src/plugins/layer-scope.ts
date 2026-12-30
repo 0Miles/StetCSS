@@ -35,7 +35,7 @@ export default function LayerScopePlugin(context: PluginContext): Plugin {
       const plugins = config.plugins as Plugin[]
       const from = plugins.findIndex(({ name }) => name === PLUGIN_NAME)
       const to = plugins.findIndex(({ name }) => name === 'vite:css-post')
-      if (from < to) plugins.splice(to - 1, 0, ...plugins.splice(from, 1))
+      if (from !== -1 && from < to) plugins.splice(to - 1, 0, ...plugins.splice(from, 1))
     },
     transform(code, id) {
       if (!CSS_REQUEST_RE.test(id) || NO_ASSET_QUERY_RE.test(id)) return
