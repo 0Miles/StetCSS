@@ -4,22 +4,9 @@ import type { PluginContext } from '../core'
 import getExtractedCSS, { getStylesheetSourceContext } from '../utils/extracted-css'
 import { getScanner } from '../utils/scanner-context'
 import { getEnvironmentName } from '../utils/environment'
-import { createSlotCSSRulePattern, getSlotSelector } from '../utils/slot'
+import { getSlotSelector, spliceGeneratedCSS } from '../utils/slot'
 import { createBuildDigest } from '../utils/build-digest'
-import { restoreLayerStatementsBeforeImports } from '../utils/layer-order'
-
-/**
- * Puts the generated CSS where the first placeholder was and drops the others; `digests` are
- * the digests the placeholders carried, which named the asset.
- */
-function replaceSlotCSSRules(source: string, slotPattern: RegExp, realCSS: string) {
-  const digests: string[] = []
-  const nextSource = source.replace(slotPattern, (_, digest: string) => {
-    digests.push(digest)
-    return digests.length === 1 ? realCSS : ''
-  })
-  return { source: nextSource, digests }
-}
+import { restoreHostLayers } from '../utils/layer-order'
 
 export const NO_STYLE_ENTRY_WARNING =
   '[stet-css.vite] No stylesheet in this build imports StetCSS, so no StetCSS rules ' +
@@ -42,7 +29,6 @@ export default function StyleEntryBuildPlugin(context: PluginContext): Plugin {
         this.warn(NO_STYLE_ENTRY_WARNING)
       }
       const slotCSSRule = getScanner(context).slotCSSRule
-      const slotPattern = createSlotCSSRulePattern(slotCSSRule)
       const realCSS = await getExtractedCSS(context)
       // Every entry the build imports has registered by now; the spliced CSS leads with these.
       const leadingLayers = collectStyleCSSLeadingLayers(getStylesheetSourceContext(context).styleCSSSources)
@@ -53,10 +39,9 @@ export default function StyleEntryBuildPlugin(context: PluginContext): Plugin {
       for (const eachCssFileName of cssFileNames) {
         const chunk = bundle[eachCssFileName]
         if (chunk.type === 'asset') {
-          const oldSource = String(chunk.source)
-          const result = replaceSlotCSSRules(oldSource, slotPattern, realCSS)
+          const result = spliceGeneratedCSS(String(chunk.source), slotCSSRule, realCSS)
           if (!result.digests.length) continue
-          chunk.source = restoreLayerStatementsBeforeImports(result.source, context.hostLayerStatements ?? new Set(), leadingLayers)
+          chunk.source = restoreHostLayers(result.source, context.hostLayers ?? new Map(), leadingLayers)
           replacedAny = true
           if (!result.digests.includes(buildDigest)) staleFileNames.push(eachCssFileName)
         }
