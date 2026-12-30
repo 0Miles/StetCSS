@@ -27,7 +27,7 @@ async function buildFiles(files: Record<string, string>, minify: boolean, { othe
       for (const [file, source] of Object.entries({ ...files, ...others })) writeFileSync(join(root, 'src', file), source)
     }
   })
-  expect(css).not.toMatch(/stet-css-(?:slot|file)/)
+  expect(css).not.toMatch(/stet-css-(?:slot|file|boundary)/)
   return { css, warnings: warnings.map((warning) => warning.message) }
 }
 
@@ -142,6 +142,63 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
     }, minify)
 
     expect(cssLayerOrder(css)).toEqual(['utilities', 'project', 'base', 'theme', 'defaults', 'components'])
+  })
+
+  /**
+   * Guards the layers a statement after the entry declares: the minifier joined it with a statement
+   * ahead of the entry or of a kept import, so the preset, or an imported stylesheet, beat the
+   * project's layer (review of #352, F9). The order below decides which rule wins.
+   * Reverse check: leaving out the boundary `scopeLayers` starts a stylesheet with reds the minified
+   * runs of these four tests and of the next one, and nothing else.
+   */
+  test.each<[string, Record<string, string>, string[]]>([
+    ['a layer of the project behind a statement ahead of the entry', {
+      'order.css': '@layer reset;',
+      'style.css': ENTRY,
+      'app.css': '@layer project;',
+      'proj.css': '@layer project { body { line-height: 9; } }'
+    }, ['reset', ...PRESET_LAYERS, 'project']],
+    ['a layer of the project behind a kept import', {
+      'style.css': `${ENTRY}@import url("https://example.com/b.css") layer(b);`,
+      'app.css': '@layer project;',
+      'proj.css': '@layer project { main { color: red; } }'
+    }, [...PRESET_LAYERS, 'b', 'project']],
+    ['preset layers behind a kept import', {
+      'style.css': `${ENTRY}@import url("https://example.com/b.css") layer(b);`,
+      'app.css': '@layer components, utilities;'
+    }, [...PRESET_LAYERS, 'b']],
+    ['preset layers behind a statement ahead of the entry', {
+      'order.css': '@layer reset;',
+      'style.css': ENTRY,
+      'app.css': '@layer components, utilities;'
+    }, ['reset', ...PRESET_LAYERS]]
+  ])('keeps a statement after the entry in place: %s', async (_name, files, order) => {
+    const { css } = await buildFiles(files, minify)
+
+    expect(cssLayerOrder(css)).toEqual(order)
+  })
+
+  /**
+   * Guards the same between two files ahead of the entry: the minifier also joins statements past
+   * a layer block inside `@media`, and drops a stylesheet whose rules a later one overrides, after
+   * which the entry's own statement looked like the first thing in the asset.
+   * Reverse check: having `restoreLayerNames` drop every boundary reds only the minified run of
+   * this test.
+   */
+  test('keeps layer rules of files ahead of the entry apart', async () => {
+    const statement = await buildFiles({
+      'order.css': '@layer reset;\n@media screen { @layer print { .m { color: red; } } }',
+      'late.css': '@layer late;',
+      'style.css': ENTRY
+    }, minify)
+    expect(cssLayerOrder(statement.css)).toEqual(['reset', 'print', 'late', ...PRESET_LAYERS])
+
+    const overridden = await buildFiles({
+      'vendor.css': '.v { color: red; }',
+      'style.css': `${ENTRY}@import url("https://example.com/b.css") layer(b);`,
+      'app.css': '.v { color: blue; }'
+    }, minify)
+    expect(cssLayerOrder(overridden.css)).toEqual(['b', ...PRESET_LAYERS])
   })
 
   /**
@@ -330,7 +387,7 @@ test.each<[string, BuildOptions]>([
     const text = output.map((file) => file.type === 'chunk' ? file.code : String(file.source)).join('\n')
 
     expect(text).toMatch(/@layer project\s*\{/)
-    expect(text).not.toContain('stet-css-file')
+    expect(text).not.toMatch(/stet-css-(?:file|boundary)/)
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
