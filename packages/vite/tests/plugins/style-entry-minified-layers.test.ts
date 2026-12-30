@@ -491,8 +491,8 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
 
   /**
    * Guards one file's layer rules around a condition, which the minifier reordered as well.
-   * Reverse check: leaving out the boundary behind a rule with layers inside, or not starting a
-   * section there, reds only the minified run of this test.
+   * Reverse check: leaving out the boundary behind a rule with layers inside in `scopeLayers` reds
+   * only the minified run of this test.
    */
   test('keeps the blocks of one file in order around a condition', async () => {
     const { css } = await buildFiles({
@@ -692,7 +692,7 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
   /**
    * Guards the order a statement declares for nested layers around the entry (review F8).
    * Reverse check: dropping top-level layer blocks that hold no rule in `restoreLayerNames` reds
-   * only the minified run of this test.
+   * only this test.
    */
   test('keeps the order declared for nested layers', async () => {
     const order = '@layer outer { @layer b, a; }'
