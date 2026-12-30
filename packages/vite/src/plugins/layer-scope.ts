@@ -9,7 +9,7 @@ const CSS_REQUEST_RE = /\.(?:css|less|sass|scss|styl|stylus|pcss|postcss|sss)(?:
 const NO_ASSET_QUERY_RE = /[?&](?:inline|inline-css|raw|url|worker|sharedworker|commonjs-proxy)\b/
 
 /**
- * Keeps the CSS minifier from moving `@layer` blocks across the placeholder (`scoped-layers.ts`).
+ * Keeps the CSS minifier from moving `@layer` rules across the placeholder (`scoped-layers.ts`).
  * A plugin without `enforce` transforms a stylesheet after Vite and the project's PostCSS plugins
  * compiled it, which therefore see the names as written, and before Vite collects it.
  */
@@ -18,7 +18,7 @@ export default function LayerScopePlugin(context: PluginContext): Plugin {
     name: 'stet-css:layer-scope',
     apply: 'build',
     transform(code, id) {
-      if (!code.includes('@layer') || !CSS_REQUEST_RE.test(id) || NO_ASSET_QUERY_RE.test(id)) return
+      if (!CSS_REQUEST_RE.test(id) || NO_ASSET_QUERY_RE.test(id)) return
       return { code: scopeLayers(code, createFileKey(context, id)), map: null }
     },
     generateBundle: {
