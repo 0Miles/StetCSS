@@ -714,8 +714,8 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
  * outside the project, and a path from there would count its depth (review of #352, F17). The
  * second one is an entry, which the build digest covers too, and the third has the ID of a file in
  * the project that does not exist, as compilers of CSS in scripts give.
- * Reverse check: always taking a relative path in `getProjectPath`, never taking one for a missing
- * file, or taking one in `createBuildDigest`, reds only this test and the one below.
+ * Reverse check: always taking a relative path in `getProjectPath` reds this test and the next one,
+ * besides rows of the path table (`tests/utils/project-dir.test.ts`).
  */
 test('names assets with virtual stylesheets alike at any depth', async () => {
   const top = mkdtempSync(join(tmpdir(), 'stet-css-vite-depth-'))
@@ -761,8 +761,8 @@ test('names assets with virtual stylesheets alike at any depth', async () => {
  * project, in a directory it links to and in a sibling package, a virtual entry and an ID outside
  * the project.
  * The links are junctions on Windows, which need no privilege there.
- * Reverse check: looking for a missing file inside only the real or only the given root in
- * `getProjectPath`, or comparing its path outside them without resolving it, reds only this test.
+ * Reverse check: not resolving the project root, or not the directory of an ID that holds it, in
+ * `getProjectPath` reds this test and its two neighbours, besides rows of the path table.
  */
 test('names assets of a project behind a symlink like those of the project itself', async () => {
   // The name of the directory itself may go through a symlink too, as on macOS.
@@ -822,6 +822,53 @@ test('names assets of a project behind a symlink like those of the project itsel
     expect(builds).toHaveLength(12)
     expectInOrder(builds[0].source, ['.file', 'geometricprecision', '.entry', '.button', '.icon', '.card', '.x'])
     expect(builds).toEqual(builds.map(({ from }) => ({ ...builds[0], from })))
+  } finally {
+    rmSync(top, { recursive: true, force: true })
+  }
+})
+
+/**
+ * Guards the same for a directory of the repository that is a link out of it, in a project that
+ * keeps symlinks unresolved: the IDs then lie in the checkout, and where the link leads is no part
+ * of their names (review of #352, F22). One stylesheet is a file, the other a virtual one.
+ * Reverse check: resolving all of an ID's directory in `getProjectPath` reds this test and the one
+ * above, whose project holds such a link too, besides rows of the path table.
+ */
+test('names assets of a project with a directory linked out of the checkout alike at any depth', async () => {
+  const top = mkdtempSync(join(tmpdir(), 'stet-css-vite-linked-out-'))
+  try {
+    const outside = join(top, 'outside')
+    mkdirSync(outside)
+    writeFileSync(join(outside, 'button.js'), 'import "./button.js.css"\nimport "./file.css"\n')
+    writeFileSync(join(outside, 'file.css'), '@layer base { .file { color: red; } }')
+    const builds: { fileName: string, source: string }[] = []
+    for (const repo of [join(top, 'repo'), join(top, 'a/b/repo')]) {
+      const root = join(repo, 'app')
+      mkdirSync(root, { recursive: true })
+      symlinkSync(outside, join(repo, 'shared'), 'junction')
+      writeFileSync(join(root, 'style.css'), ENTRY)
+      writeFileSync(join(root, 'main.js'), 'import "./style.css"\nimport "../shared/button.js"\n')
+      const { output } = await build({
+        root,
+        configFile: false,
+        logLevel: 'silent',
+        resolve: { preserveSymlinks: true },
+        plugins: [stetCSS(), {
+          name: 'virtual-styles',
+          enforce: 'pre',
+          resolveId: (id, importer) => id === './button.js.css' ? `${importer}.css` : undefined,
+          load: (id) => id.endsWith('button.js.css') ? '@layer base { .button { color: red; } }' : undefined
+        }],
+        build: { write: false, rollupOptions: { input: join(root, 'main.js') } }
+      }) as Rollup.RollupOutput
+      builds.push(...output.flatMap((file) => file.type === 'asset' && file.fileName.endsWith('.css')
+        ? [{ fileName: file.fileName, source: String(file.source) }]
+        : []))
+    }
+
+    expect(builds).toHaveLength(2)
+    expectInOrder(builds[0].source, ['geometricprecision', '.button', '.file'])
+    expect(builds[1]).toEqual(builds[0])
   } finally {
     rmSync(top, { recursive: true, force: true })
   }
