@@ -28,9 +28,9 @@ function markPlaceholderEmitted(context: PluginContext, pluginContext: unknown) 
 }
 
 /** The generated CSS in dev; in a build, the placeholder `generateBundle` swaps it into. */
-async function createStetSource(context: PluginContext, id: string) {
+async function createStetSource(context: PluginContext, id: string, code = '') {
   if (context.config?.command === 'serve') return await getExtractedCSS(context)
-  return createSlotCSSRule(getScanner(context).slotCSSRule, await createBuildDigest(context), createFileKey(context, id))
+  return createSlotCSSRule(getScanner(context).slotCSSRule, await createBuildDigest(context), createFileKey(context, id, code))
 }
 
 export default function StyleEntryPlugin(context: PluginContext): Plugin {
@@ -87,7 +87,7 @@ export default function StyleEntryPlugin(context: PluginContext): Plugin {
         this.addWatchFile?.(dependency)
       }
 
-      const stetSource = await createStetSource(context, id)
+      const stetSource = await createStetSource(context, id, code)
 
       if (context.config?.command === 'serve') {
         context.virtualCSSImporters ??= new Set()

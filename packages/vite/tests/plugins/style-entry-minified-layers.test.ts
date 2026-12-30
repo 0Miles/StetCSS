@@ -12,14 +12,17 @@ interface BuildFilesOptions {
   others?: Record<string, string>
   /** Replaces the scripts that import `files` in order. */
   mainTS?: string
+  /** Plugins listed after `stetCSS()`. */
   plugins?: Plugin[]
+  /** Plugins listed before it. */
+  before?: Plugin[]
 }
 
 /** Builds a page that imports `files` in order, minified as by default or not at all. */
-async function buildFiles(files: Record<string, string>, minify: boolean, { others, mainTS, plugins = [] }: BuildFilesOptions = {}) {
+async function buildFiles(files: Record<string, string>, minify: boolean, { others, mainTS, plugins = [], before = [] }: BuildFilesOptions = {}) {
   const { css, cssFiles, warnings } = await buildProject({
     appClass: 'fg:blue',
-    plugins: [stetCSS(), ...plugins],
+    plugins: [...before, stetCSS(), ...plugins],
     prefix: 'stet-css-vite-minified-layers-',
     mainTS: mainTS ?? Object.keys(files).map((file) => `import "./${file}"\n`).join(''),
     build: minify ? {} : { minify: false },
@@ -412,9 +415,10 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
   /**
    * Guards the layer rules behind CSS the scanner could misread: an unquoted URL with the start of
    * a comment (review of #352, F18), and a comment with a quote or a brace (F19). Reading on in the
-   * wrong place leaves the rest of the file unscoped, which is the ticket's fault again.
-   * Reverse check: not skipping unquoted URLs, or comments, in `skipOpaque` reds only the tests of
-   * that kind.
+   * wrong place leaves the rest of the file unscoped, which is the ticket's fault again. An escaped
+   * quote starts no string (review 7, F27) and ends none (F28).
+   * Reverse check: not skipping unquoted URLs, comments, the character behind an escape, or that in
+   * a string, in `skipOpaque` reds only the tests of that kind.
    */
   test.each([
     ['an unquoted URL with /*', (at: number) => `.x${at} { background: url(https://example.com/*.png?1); }\n@layer base { .v${at} { --at-v${at}: ${at}; } }`],
@@ -443,8 +447,8 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
   /**
    * Guards the style blocks of one component, which are modules of one path that differ in the
    * query: each needs layer names of its own (review of #352, F20).
-   * Reverse check: leaving the query out of `getProjectPath` reds only the minified run of this
-   * test.
+   * Reverse check: leaving the layer names as written in `scopeLayers` reds the minified run, as in
+   * the first test.
    */
   test('keeps the style blocks of one component in order', async () => {
     const blocks = ['@layer base { .v1 { color: red; } }', ENTRY, '@layer base { .v3 { color: red; } }']
@@ -462,6 +466,24 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
     })
 
     expectInOrder(cssLayerContent(css, 'base'), ['.v1', 'geometricprecision', '.v3'])
+  })
+
+  /**
+   * Guards files of one content, whose keys come from it: with one key for both, the later one's
+   * block would join the first's, past the file between them.
+   * Reverse check: leaving the counter out of `createFileKey` reds only the minified run of this
+   * test.
+   */
+  test('keeps files of one content in order around another', async () => {
+    const { css } = await buildFiles({
+      'style.css': ENTRY,
+      'a.css': '@layer base { .t { --at-t: 1; } .a { color: red; } }',
+      'b.css': '@layer base { .t { --at-t: 2; } }',
+      'c.css': '@layer base { .t { --at-t: 1; } .a { color: red; } }'
+    }, minify)
+
+    expect(readMarks(css, 'base').at(-1)).toBe(1)
+    expect(readMarks(css, 'base')).toContain(2)
   })
 
   /**
@@ -714,8 +736,8 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
  * outside the project, and a path from there would count its depth (review of #352, F17). The
  * second one is an entry, which the build digest covers too, and the third has the ID of a file in
  * the project that does not exist, as compilers of CSS in scripts give.
- * Reverse check: always taking a relative path in `getProjectPath` reds this test and the next one,
- * besides rows of the path table (`tests/utils/project-dir.test.ts`).
+ * Reverse check: always taking a relative path in `getProjectPath`, which the digest reads for the
+ * virtual entry, reds this test, besides rows of the path table (`tests/utils/project-dir.test.ts`).
  */
 test('names assets with virtual stylesheets alike at any depth', async () => {
   const top = mkdtempSync(join(tmpdir(), 'stet-css-vite-depth-'))
@@ -761,8 +783,9 @@ test('names assets with virtual stylesheets alike at any depth', async () => {
  * project, in a directory it links to and in a sibling package, a virtual entry and an ID outside
  * the project.
  * The links are junctions on Windows, which need no privilege there.
- * Reverse check: not resolving the project root, or not the directory of an ID that holds it, in
- * `getProjectPath` reds this test and its two neighbours, besides rows of the path table.
+ * Reverse check: comparing the directories of an entry with the project as written in
+ * `getProjectPath` reds only this test, besides rows of the path table; hashing the ID in
+ * `createFileKey` reds the tests about names around it too.
  */
 test('names assets of a project behind a symlink like those of the project itself', async () => {
   // The name of the directory itself may go through a symlink too, as on macOS.
@@ -831,8 +854,8 @@ test('names assets of a project behind a symlink like those of the project itsel
  * Guards the same for a directory of the repository that is a link out of it, in a project that
  * keeps symlinks unresolved: the IDs then lie in the checkout, and where the link leads is no part
  * of their names (review of #352, F22). One stylesheet is a file, the other a virtual one.
- * Reverse check: resolving all of an ID's directory in `getProjectPath` reds this test and the one
- * above, whose project holds such a link too, besides rows of the path table.
+ * Reverse check: hashing the ID in `createFileKey` as well reds this test, with the others about
+ * names.
  */
 test('names assets of a project with a directory linked out of the checkout alike at any depth', async () => {
   const top = mkdtempSync(join(tmpdir(), 'stet-css-vite-linked-out-'))
@@ -869,6 +892,58 @@ test('names assets of a project with a directory linked out of the checkout alik
     expect(builds).toHaveLength(2)
     expectInOrder(builds[0].source, ['geometricprecision', '.button', '.file'])
     expect(builds[1]).toEqual(builds[0])
+  } finally {
+    rmSync(top, { recursive: true, force: true })
+  }
+})
+
+/**
+ * Guards the names of assets against what a build knows of a stylesheet besides its CSS: an ID can
+ * hold the path of the checkout in any form a plugin likes, in Nuxt's case URL-encoded, and so can a
+ * comment, which the minifier drops (review of #352, F25); a checkout on Windows can have line ends
+ * of its own. Two images of one name are there for the IDs Vite writes until it knows their URLs,
+ * which follow the order it reads them in.
+ * Reverse check: hashing the ID in `createFileKey` as well, or keeping Vite's IDs, reds this test in
+ * several cases; keeping comments, or whitespace, reds only the case of that name.
+ */
+test.each<[string, (root: string) => string, ((root: string) => string)?]>([
+  ['its path behind a prefix', (root) => `virtual:styles:${root}/button.css`],
+  ['its path behind the mark of virtual modules', (root) => `\0styles:${root}/button.css`],
+  ['its path in the query', (root) => `/button.css?from=${root}/button.js`],
+  ['its path URL-encoded', (root) => `virtual:nuxt:${encodeURIComponent(join(root, 'button.css'))}`],
+  ['its path in a comment', () => '/button.css', (root) => `/* from ${root}/button.js */`],
+  ['line ends of its own', () => '/button.css', (root) => root.endsWith('other') ? '\r\n' : '\n']
+])('names assets alike in every checkout with %s', async (_name, getID, getStart) => {
+  const top = mkdtempSync(join(tmpdir(), 'stet-css-vite-checkout-'))
+  try {
+    const builds: { fileName: string, source: string }[] = []
+    for (const root of [join(top, 'app'), join(top, 'other'), join(top, 'a/b/app')]) {
+      const id = getID(root)
+      mkdirSync(join(root, 'icons'), { recursive: true })
+      for (const name of ['icon.svg', 'icons/icon.svg']) writeFileSync(join(root, name), `<svg><!--${name.repeat(1000)}--></svg>`)
+      writeFileSync(join(root, 'image.css'), '@layer base { .image { background: url("./icon.svg"); } .more { background: url("./icons/icon.svg"); } }')
+      writeFileSync(join(root, 'style.css'), ENTRY)
+      writeFileSync(join(root, 'main.js'), 'import "./style.css"\nimport "./image.css"\nimport "button"\n')
+      const { output } = await build({
+        root,
+        configFile: false,
+        logLevel: 'silent',
+        plugins: [stetCSS(), {
+          name: 'virtual-styles',
+          enforce: 'pre',
+          resolveId: (source) => source === 'button' ? id : undefined,
+          load: (source) => source === id ? `${getStart?.(root) ?? ''}@layer base { .button { color: red; } }` : undefined
+        }],
+        build: { write: false, rollupOptions: { input: join(root, 'main.js') } }
+      }) as Rollup.RollupOutput
+      builds.push(...output.flatMap((file) => file.type === 'asset' && file.fileName.endsWith('.css')
+        ? [{ fileName: file.fileName, source: String(file.source) }]
+        : []))
+    }
+
+    expect(builds).toHaveLength(3)
+    expectInOrder(builds[0].source, ['geometricprecision', '.image', '.button'])
+    expect(builds).toEqual(builds.map(() => builds[0]))
   } finally {
     rmSync(top, { recursive: true, force: true })
   }
