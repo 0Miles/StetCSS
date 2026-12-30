@@ -17,7 +17,7 @@ const SCOPE_PREFIX = '--stet-css-file-'
 const BOUNDARY_ID = '#stet-css-boundary'
 /** Anonymous, since the minifier joins blocks of one name and keeps every anonymous one. */
 const BOUNDARY = `@layer{${BOUNDARY_ID}{--at:0}}`
-const SCOPE_PATTERN = new RegExp(`${SCOPE_PREFIX}[0-9a-f]{8}-\\d+`, 'g')
+const SCOPE_PATTERN = new RegExp(`${SCOPE_PREFIX}[0-9a-f]{8}\\d+-\\d+`, 'g')
 /** Matches a boundary; a script holds an unminified one with escaped line breaks. */
 export const BOUNDARY_SOURCE = `@layer { ${BOUNDARY_ID} { --at : 0 ;? } }`.replace(/ /g, String.raw`(?:\s|\\n)*`)
 const BOUNDARY_PATTERN = new RegExp(BOUNDARY_SOURCE, 'g')

@@ -46,6 +46,8 @@ export interface PluginContext {
   virtualCSSPlaceholderEnvironments?: Set<string>
   /** The layers each build host source declares ahead of its kept `@import` statements, by module ID. */
   hostLayers?: Map<string, string | undefined>
+  /** The numbers of the stylesheets that share a content, by its hash and their module ID. */
+  fileKeys?: Map<string, Map<string, number>>
   styleCSSSources?: StyleCSSSources
   emittedGlobals?: StetCSSEmittedGlobals
   /** The last extracted CSS, compared on source file changes to skip no-op HMR updates. */

@@ -32,7 +32,7 @@ export default function LayerScopePlugin(context: PluginContext): Plugin {
     transform(code, id) {
       if (!CSS_REQUEST_RE.test(id) || NO_ASSET_QUERY_RE.test(id)) return
       if (!isMinifiedByLightningCSS(this)) return
-      const scoped = scopeLayers(code, createFileKey(context, id), getSlotSelector(getScanner(context).slotCSSRule))
+      const scoped = scopeLayers(code, createFileKey(context, id, code), getSlotSelector(getScanner(context).slotCSSRule))
       return scoped === code ? undefined : { code: scoped, map: null }
     },
     generateBundle: {

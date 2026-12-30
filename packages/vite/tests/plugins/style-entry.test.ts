@@ -13,9 +13,9 @@ const RESOLVED_VIRTUAL_CSS_ID = '\0' + VIRTUAL_CSS_ID
 
 afterEach(removeProjects)
 
-/** The build placeholder of the entry `id` for the context's current build digest. */
-async function slotFor(context: any, id = '/project/src/style.css') {
-  return createSlotCSSRule(SLOT, await createBuildDigest(context), createFileKey(context, id))
+/** The build placeholder of the entry `id` with the source `css` for the context's current build digest. */
+async function slotFor(context: any, css: string, id = '/project/src/style.css') {
+  return createSlotCSSRule(SLOT, await createBuildDigest(context), createFileKey(context, id, css))
 }
 
 /** A project whose only source file uses `fg:red`. */
@@ -31,7 +31,7 @@ describe('StyleEntryPlugin', () => {
     expect((plugin as any).resolveId(VIRTUAL_CSS_ID)).toBe(RESOLVED_VIRTUAL_CSS_ID)
     const result = await (plugin as any).load.call({}, RESOLVED_VIRTUAL_CSS_ID)
 
-    expect(result).toBe(await slotFor(context, RESOLVED_VIRTUAL_CSS_ID))
+    expect(result).toBe(await slotFor(context, '', RESOLVED_VIRTUAL_CSS_ID))
     expect(context.virtualCSSImporters).toEqual(new Set([RESOLVED_VIRTUAL_CSS_ID]))
     expect(context.virtualCSSPlaceholderEnvironments).toEqual(new Set(['client']))
   })
@@ -51,13 +51,11 @@ describe('StyleEntryPlugin', () => {
     const context = makeContext('build')
     const plugin = StyleEntryPlugin(context)
 
-    const result = await (plugin as any).transform.call(
-      {},
-      '@import "@stet-css/core";\n.card{color:red}',
-      '/project/src/style.css'
-    )
+    const source = '@import "@stet-css/core";\n.card{color:red}'
 
-    expect(result.code).toBe(await slotFor(context))
+    const result = await (plugin as any).transform.call({}, source, '/project/src/style.css')
+
+    expect(result.code).toBe(await slotFor(context, source))
     expect(context.styleCSSSources.get('/project/src/style.css')).toMatchObject({
       source: expect.stringContaining('.card')
     })
@@ -70,15 +68,13 @@ describe('StyleEntryPlugin', () => {
     const context = makeContext('build')
     const plugin = StyleEntryPlugin(context)
 
-    const result = await (plugin as any).transform.call(
-      {},
-      '@import "@stet-css/core";\n@import "@fontsource/fira-mono";\n.card{color:red}',
-      '/project/src/style.css'
-    )
+    const source = '@import "@stet-css/core";\n@import "@fontsource/fira-mono";\n.card{color:red}'
+
+    const result = await (plugin as any).transform.call({}, source, '/project/src/style.css')
 
     // The spliced CSS declares the preset layers after the import; the host declares them first,
     // where `@import '@stet-css/core'` put them (#183).
-    expect(result.code).toBe('@layer theme, base, defaults, components, utilities;\n@import "@fontsource/fira-mono";\n' + await slotFor(context))
+    expect(result.code).toBe('@layer theme, base, defaults, components, utilities;\n@import "@fontsource/fira-mono";\n' + await slotFor(context, source))
     expect(context.styleCSSSources.get('/project/src/style.css')).toMatchObject({
       source: expect.stringContaining('.card')
     })
