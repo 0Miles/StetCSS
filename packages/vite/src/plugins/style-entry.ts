@@ -15,7 +15,7 @@ import { getScanner } from '../utils/scanner-context'
 import { getEnvironmentName } from '../utils/environment'
 import { getProjectDir } from '../utils/project-dir'
 import { createSlotCSSRule } from '../utils/slot'
-import { collectLayerStatementsBeforeImports } from '../utils/layer-order'
+import { collectLayersBeforeImports } from '../utils/layer-order'
 import { createBuildDigest } from '../utils/build-digest'
 import { createFileKey } from '../utils/file-key'
 import { invalidateEmittedGlobalsModule } from '../utils/emitted-globals-module'
@@ -108,7 +108,7 @@ export default function StyleEntryPlugin(context: PluginContext): Plugin {
       })
       if (!isServe) {
         // Vite hoists the kept imports past these statements; generateBundle moves them back.
-        (context.hostLayerStatements ??= new Map()).set(id, collectLayerStatementsBeforeImports(hostSource))
+        (context.hostLayers ??= new Map()).set(id, collectLayersBeforeImports(hostSource))
       }
       return {
         code: hostSource,

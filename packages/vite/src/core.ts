@@ -44,8 +44,8 @@ export interface PluginContext {
   virtualCSSImporters?: Set<string>
   /** Vite environments whose managed CSS imports emitted the slot placeholder. */
   virtualCSSPlaceholderEnvironments?: Set<string>
-  /** Names of the `@layer` statements each build host source leads its kept `@import` statements with, by module ID. */
-  hostLayerStatements?: Map<string, string[]>
+  /** The layers each build host source declares ahead of its kept `@import` statements, by module ID. */
+  hostLayers?: Map<string, string | undefined>
   styleCSSSources?: StyleCSSSources
   emittedGlobals?: StetCSSEmittedGlobals
   /** The last extracted CSS, compared on source file changes to skip no-op HMR updates. */

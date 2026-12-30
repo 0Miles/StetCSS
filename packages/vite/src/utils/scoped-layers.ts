@@ -14,12 +14,10 @@ import { readStatements } from './css-statements'
  * that rule was, and it cannot make a later `@namespace` invalid. Both are undone afterwards.
  */
 const SCOPE_PREFIX = '--stet-css-file-'
-const SCOPE_SOURCE = `${SCOPE_PREFIX}[0-9a-f]{8}-\\d+`
 const BOUNDARY_ID = '#stet-css-boundary'
 /** Anonymous, since the minifier joins blocks of one name and keeps every anonymous one. */
 const BOUNDARY = `@layer{${BOUNDARY_ID}{--at:0}}`
-const SCOPE_PATTERN = new RegExp(SCOPE_SOURCE, 'g')
-const SCOPED_STATEMENT_PATTERN = new RegExp(`(@layer\\s+)([^{};]*${SCOPE_SOURCE})(?=\\s*;)`, 'g')
+const SCOPE_PATTERN = new RegExp(`${SCOPE_PREFIX}[0-9a-f]{8}-\\d+`, 'g')
 /** Matches a boundary; a script holds an unminified one with escaped line breaks. */
 export const BOUNDARY_SOURCE = `@layer { ${BOUNDARY_ID} { --at : 0 ;? } }`.replace(/ /g, String.raw`(?:\s|\\n)*`)
 const BOUNDARY_PATTERN = new RegExp(BOUNDARY_SOURCE, 'g')
@@ -55,20 +53,15 @@ export function scopeLayers(css: string, fileKey: string, slotSelector: string) 
   return scoped + css.slice(offset)
 }
 
-/** Restores the layer names `scopeLayers` changed, in any text a build emits. */
+/**
+ * Restores the layer names `scopeLayers` changed, in any text a build emits. A statement joined
+ * from several files can name a layer more than once then, where only the first counts.
+ */
 export function restoreLayerNames(text: string) {
-  if (!text.includes(SCOPE_PREFIX)) return text
-  return text
-    // A statement joined from several files can name a layer more than once.
-    .replace(SCOPED_STATEMENT_PATTERN, (statement, keyword: string, scopedNames: string) => {
-      const names = scopedNames.split(SCOPE_PATTERN).slice(0, -1).map((name) => name.replace(/^\s*,\s*/, ''))
-      const uniqueNames = new Set(names)
-      return uniqueNames.size === names.length ? statement : keyword + [...uniqueNames].join(',')
-    })
-    .replace(SCOPE_PATTERN, '')
+  return text.replace(SCOPE_PATTERN, '')
 }
 
 /** Undoes `scopeLayers` completely, in any text a build emits. */
 export function restoreScopedLayers(text: string) {
-  return restoreLayerNames(text.includes(BOUNDARY_ID) ? text.replace(BOUNDARY_PATTERN, '') : text)
+  return restoreLayerNames(text.replace(BOUNDARY_PATTERN, ''))
 }

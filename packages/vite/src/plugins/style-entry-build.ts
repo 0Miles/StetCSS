@@ -46,7 +46,7 @@ export default function StyleEntryBuildPlugin(context: PluginContext): Plugin {
       const slotCSSRule = getScanner(context).slotCSSRule
       const slotRuleSource = getSlotCSSRuleSource(slotCSSRule)
       const placeholderPattern = new RegExp(`${slotRuleSource}\\s*(?:${BOUNDARY_SOURCE})?`, 'y')
-      const hostLayerStatements = new Set([...context.hostLayerStatements?.values() ?? []].flat())
+      const hostLayers = new Set([...context.hostLayers?.values() ?? []].filter((layers) => layers !== undefined))
       const realCSS = await getExtractedCSS(context)
       // Every entry the build imports has registered by now; the spliced CSS leads with these.
       const leadingLayers = collectStyleCSSLeadingLayers(getStylesheetSourceContext(context).styleCSSSources)
@@ -62,7 +62,7 @@ export default function StyleEntryBuildPlugin(context: PluginContext): Plugin {
           // ahead of an entry where the minifier dropped every rule of theirs. Only the text Vite
           // named the asset after may decide its content, or one name stands for several.
           const source = restoreScopedLayers(restoreLayerStatementsBeforeImports(
-            restoreLayerNames(builtSource), hostLayerStatements, placeholderPattern, leadingLayers
+            restoreLayerNames(builtSource), hostLayers, placeholderPattern, leadingLayers
           ))
           const result = replaceSlotCSSRules(source, slotRuleSource, realCSS)
           if (!result.digests.length) {

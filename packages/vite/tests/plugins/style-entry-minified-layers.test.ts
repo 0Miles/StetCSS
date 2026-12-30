@@ -143,8 +143,8 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
   /**
    * Guards a project that orders the layers itself ahead of the entry: the minifier folds blocks
    * into that statement, and the generated CSS must not change the order it declares.
-   * Reverse check: dropping the names of the statements `restoreLayerNames` rewrites reds the
-   * minified run of this test and of the others that declare layers.
+   * Reverse check: dropping the `@layer` statements with changed names in `restoreLayerNames`
+   * reds the minified run of this test and of the others that declare layers.
    */
   test('keeps the layer order a statement ahead of the entry declares', async () => {
     const { css } = await buildFiles({
@@ -220,8 +220,7 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
    * in the asset: whatever the build adds for them must not hide that the entry's statement comes
    * first, or the import's layer is declared first and loses to the preset (review of #352, F10).
    * Reverse check: starting every stylesheet with a boundary in `scopeLayers` reds the minified run
-   * of this test and of the others that expect the entry's statement first. Keeping repeated names
-   * in `restoreLayerNames` reds only the last of these.
+   * of this test and of the others that expect the entry's statement first.
    */
   test.each([
     ['only an import', '@import url("https://example.com/fonts.css");'],
@@ -315,6 +314,21 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
 
     expect(cssLayerOrder(css)).toEqual([...PRESET_LAYERS, 'b'])
     expect(css.match(/geometricprecision/g)).toHaveLength(1)
+  })
+
+  /**
+   * Guards the same behind a file that declares the entry's own first layers: the minifier joins
+   * both statements in one, and the order must not depend on that.
+   * Reverse check: comparing only the first of several statements in `readLayerStatements` reds
+   * the unminified run of this test.
+   */
+  test('keeps the preset layers ahead of a kept import behind a statement with the entry\'s first layer', async () => {
+    const { css } = await buildFiles({
+      'order.css': '@layer reset;',
+      'style.css': `@layer reset;\n${KEPT_ENTRY}`
+    }, minify)
+
+    expect(cssLayerOrder(css)).toEqual(['reset', ...PRESET_LAYERS, 'b'])
   })
 
   /**
