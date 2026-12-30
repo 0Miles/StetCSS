@@ -7,7 +7,7 @@ import { getEnvironmentName } from '../utils/environment'
 import { createSlotCSSRulePattern, getSlotSelector } from '../utils/slot'
 import { createBuildDigest } from '../utils/build-digest'
 import { restoreLayerStatementsBeforeImports } from '../utils/layer-order'
-import { restoreScopedLayers } from '../utils/scoped-layers'
+import { restoreLayerNames, restoreScopedLayers } from '../utils/scoped-layers'
 
 /**
  * Puts the generated CSS where the first placeholder was and drops the others; `digests` are
@@ -55,13 +55,15 @@ export default function StyleEntryBuildPlugin(context: PluginContext): Plugin {
         const chunk = bundle[eachCssFileName]
         if (chunk.type === 'asset') {
           const builtSource = String(chunk.source)
-          const oldSource = restoreScopedLayers(builtSource)
+          const oldSource = restoreLayerNames(builtSource)
           // Also in an asset without the placeholder: a framework may inline it in its own
           // `generateBundle`, before the layer scope plugin's last pass.
-          if (oldSource !== builtSource) chunk.source = oldSource
+          if (oldSource !== builtSource) chunk.source = restoreScopedLayers(oldSource)
           const result = replaceSlotCSSRules(oldSource, slotPattern, realCSS)
           if (!result.digests.length) continue
-          chunk.source = restoreLayerStatementsBeforeImports(result.source, context.hostLayerStatements ?? new Set(), leadingLayers)
+          chunk.source = restoreScopedLayers(
+            restoreLayerStatementsBeforeImports(result.source, context.hostLayerStatements ?? new Set(), leadingLayers)
+          )
           replacedAny = true
           if (!result.digests.includes(buildDigest)) staleFileNames.push(eachCssFileName)
         }
