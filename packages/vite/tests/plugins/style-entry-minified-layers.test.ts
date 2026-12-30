@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { build, createBuilder, type BuildOptions, type Plugin, type Rollup } from 'vite'
@@ -17,7 +17,7 @@ interface BuildFilesOptions {
 
 /** Builds a page that imports `files` in order, minified as by default or not at all. */
 async function buildFiles(files: Record<string, string>, minify: boolean, { others, mainTS, plugins = [] }: BuildFilesOptions = {}) {
-  const { css, warnings } = await buildProject({
+  const { css, cssFiles, warnings } = await buildProject({
     appClass: 'fg:blue',
     plugins: [stetCSS(), ...plugins],
     prefix: 'stet-css-vite-minified-layers-',
@@ -28,10 +28,12 @@ async function buildFiles(files: Record<string, string>, minify: boolean, { othe
     }
   })
   expect(css).not.toMatch(/stet-css-(?:slot|file|boundary)/)
-  return { css, warnings: warnings.map((warning) => warning.message) }
+  return { css, cssFiles, warnings: warnings.map((warning) => warning.message) }
 }
 
 const ENTRY = '@import "@stet-css/core";\n'
+/** An entry with a kept import behind the StetCSS one, whose layer comes last as written. */
+const KEPT_ENTRY = `${ENTRY}@import url("https://example.com/b.css") layer(b);\n`
 const PRESET_LAYERS = ['theme', 'base', 'defaults', 'components', 'utilities']
 
 /** Expects each of `texts` in `css` once, in this order. */
@@ -77,6 +79,8 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
   /**
    * Guards every other layer the generated CSS writes to, not only the preset's `base`: the
    * preset's `utilities`, a layer of the entry's own, and one nested in another.
+   * Reverse check: leaving the layer names as written in `scopeLayers` reds the minified run, as in
+   * the test above.
    */
   test('keeps blocks of the entry\'s other layers in source order', async () => {
     const blocks = (at: number) => `
@@ -101,7 +105,9 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
   /**
    * Guards pages with several entries: all generated CSS goes where the first one stands, so its
    * placeholder has to survive the second entry's, which a minifier takes for an override.
-   * Reverse check: leaving the entry key out of the placeholder in `createStetSource` reds only the minified run of this test, besides the placeholder's own tests.
+   * Reverse check: leaving the entry key out of the placeholder in `createStetSource` reds the
+   * minified run of this test and of the one with a kept import of a later entry, besides the
+   * placeholder's own tests.
    */
   test('puts the CSS of every entry where the first entry stands', async () => {
     const { css } = await buildFiles({
@@ -116,7 +122,11 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
     expect(cssLayerOrder(css)).toEqual(['late', 'theme', 'base', 'defaults', 'components', 'utilities', 'own', 'mid'])
   })
 
-  /** Guards #183 together with #352: a kept import and a later block of a preset layer. */
+  /**
+   * Guards #183 together with #352: a kept import and a later block of a preset layer.
+   * Reverse check: returning `css` unchanged from `restoreLayerStatementsBeforeImports` reds this
+   * test and the others with a kept import.
+   */
   test('keeps the preset layers ahead of a kept import', async () => {
     const { css } = await buildFiles({
       'style.css': '@import "@stet-css/core";\n@import url("https://example.com/b.css") layer(b);',
@@ -133,6 +143,8 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
   /**
    * Guards a project that orders the layers itself ahead of the entry: the minifier folds blocks
    * into that statement, and the generated CSS must not change the order it declares.
+   * Reverse check: dropping the names of the statements `restoreLayerNames` rewrites reds the
+   * minified run of this test and of the others that declare layers.
    */
   test('keeps the layer order a statement ahead of the entry declares', async () => {
     const { css } = await buildFiles({
@@ -148,8 +160,8 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
    * Guards the layers a statement after the entry declares: the minifier joined it with a statement
    * ahead of the entry or of a kept import, so the preset, or an imported stylesheet, beat the
    * project's layer (review of #352, F9). The order below decides which rule wins.
-   * Reverse check: leaving out the boundary `scopeLayers` puts after the placeholder reds only the
-   * minified runs of the first, second and fourth of these tests; the third repeats names the
+   * Reverse check: leaving out the boundaries `scopeLayers` adds, except behind a condition, reds
+   * the minified runs of the first, second and fourth of these tests; the third repeats names the
    * joined statement has already.
    */
   test.each<[string, Record<string, string>, string[]]>([
@@ -160,12 +172,12 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
       'proj.css': '@layer project { body { line-height: 9; } }'
     }, ['reset', ...PRESET_LAYERS, 'project']],
     ['a layer of the project behind a kept import', {
-      'style.css': `${ENTRY}@import url("https://example.com/b.css") layer(b);`,
+      'style.css': KEPT_ENTRY,
       'app.css': '@layer project;',
       'proj.css': '@layer project { main { color: red; } }'
     }, [...PRESET_LAYERS, 'b', 'project']],
     ['preset layers behind a kept import', {
-      'style.css': `${ENTRY}@import url("https://example.com/b.css") layer(b);`,
+      'style.css': KEPT_ENTRY,
       'app.css': '@layer components, utilities;'
     }, [...PRESET_LAYERS, 'b']],
     ['preset layers behind a statement ahead of the entry', {
@@ -180,11 +192,12 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
   })
 
   /**
-   * Guards the same between two files ahead of the entry: the minifier also joins statements past
-   * a layer block inside `@media`, and drops a stylesheet whose rules a later one overrides, after
+   * Guards the same between two files ahead of the entry: the minifier also joins statements past a
+   * layer block inside `@media`, and drops a stylesheet whose rules a later one overrides, after
    * which the entry's own statement looked like the first thing in the asset.
-   * Reverse check: leaving out the boundary after `@media`, or having `startsWithHostStatement`
-   * return `true`, reds the minified run of this test and of nothing else.
+   * Reverse check: leaving out the boundary behind the last rule with a block in `scopeLayers`, or
+   * dropping the boundaries before the host statements move, reds the minified run of this test and
+   * of the one on file names, and nothing else.
    */
   test('keeps layer rules of files ahead of the entry apart', async () => {
     const statement = await buildFiles({
@@ -196,7 +209,7 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
 
     const overridden = await buildFiles({
       'vendor.css': '.v { color: red; }',
-      'style.css': `${ENTRY}@import url("https://example.com/b.css") layer(b);`,
+      'style.css': KEPT_ENTRY,
       'app.css': '.v { color: blue; }'
     }, minify)
     expect(cssLayerOrder(overridden.css)).toEqual(['b', ...PRESET_LAYERS])
@@ -206,6 +219,9 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
    * Guards the preset layers ahead of a kept import when the files before the entry leave no rule
    * in the asset: whatever the build adds for them must not hide that the entry's statement comes
    * first, or the import's layer is declared first and loses to the preset (review of #352, F10).
+   * Reverse check: starting every stylesheet with a boundary in `scopeLayers` reds the minified run
+   * of this test and of the others that expect the entry's statement first. Keeping repeated names
+   * in `restoreLayerNames` reds only the last of these.
    */
   test.each([
     ['only an import', '@import url("https://example.com/fonts.css");'],
@@ -216,7 +232,7 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
   ])('keeps the preset layers ahead of a kept import behind a file with %s', async (_name, first) => {
     const { css } = await buildFiles({
       'first.css': first,
-      'style.css': `${ENTRY}@import url("https://example.com/b.css") layer(b);`
+      'style.css': KEPT_ENTRY
     }, minify)
 
     expect(cssLayerOrder(css)).toEqual([...PRESET_LAYERS, 'b'])
@@ -226,11 +242,12 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
   /**
    * Guards the same when Vite leaves the style of an unused component out of the asset, as it does
    * for a scoped Vue style: the entry then comes first.
-   * Reverse check: ignoring `cssScopeTo` in `startsWithHostStatement` reds only the minified run of this test.
+   * Reverse check: starting every stylesheet with a boundary in `scopeLayers` reds the minified run
+   * of this test and of the others that expect the entry's statement first.
    */
   test('keeps the preset layers ahead of a kept import behind an unused component', async () => {
     const { css } = await buildFiles({
-      'style.css': `${ENTRY}@import url("https://example.com/b.css") layer(b);`
+      'style.css': KEPT_ENTRY
     }, minify, {
       others: {
         // This package's own, which the project would read otherwise, has no side effects.
@@ -256,12 +273,13 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
   /**
    * Guards the same for an entry in a lazily loaded chunk, whose asset has nothing to do with the
    * rules the main asset starts with.
-   * Reverse check: having `startsWithHostStatement` take the bundle's first chunk reds only the minified run of this test.
+   * Reverse check: starting every stylesheet with a boundary in `scopeLayers` reds the minified run
+   * of this test and of the others that expect the entry's statement first.
    */
   test('keeps the preset layers ahead of a kept import in a lazily loaded asset', async () => {
     const { css } = await buildFiles({
       'main.css': '.main { color: red; }',
-      'style.css': `${ENTRY}@import url("https://example.com/b.css") layer(b);`
+      'style.css': KEPT_ENTRY
     }, minify, {
       others: { 'lazy.ts': 'import "./style.css"\nconsole.log("lazy")\n' },
       mainTS: 'import "./main.css"\nimport("./lazy")\n'
@@ -272,9 +290,172 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
   })
 
   /**
+   * Guards the same behind a stylesheet Vite ships as a file of its own, `./u.css?url`, whose
+   * module is part of the chunk but not of the asset (review of #352, F13).
+   * Reverse check: starting every stylesheet with a boundary in `scopeLayers` reds the minified run
+   * of this test and of the others that expect the entry's statement first.
+   */
+  test('keeps the preset layers ahead of a kept import behind a stylesheet imported by URL', async () => {
+    const { css } = await buildFiles({ 'style.css': KEPT_ENTRY }, minify, {
+      others: { 'u.css': '.u { color: red; }' },
+      mainTS: 'import u from "./u.css?url"\nimport "./style.css"\nconsole.log(u)\n'
+    })
+
+    expect(cssLayerOrder(css)).toEqual([...PRESET_LAYERS, 'b'])
+  })
+
+  /**
+   * Guards the same when an entry without a kept import comes first: its placeholder hid the layer
+   * statement of the next entry, so the import's layer lost to the preset (review of #352, F15).
+   * Reverse check: not skipping placeholders in `restoreLayerStatementsBeforeImports` reds only
+   * this test, in both builds.
+   */
+  test('keeps the preset layers ahead of a kept import of a later entry', async () => {
+    const { css } = await buildFiles({ 'style.css': ENTRY, 'second.css': KEPT_ENTRY }, minify)
+
+    expect(cssLayerOrder(css)).toEqual([...PRESET_LAYERS, 'b'])
+    expect(css.match(/geometricprecision/g)).toHaveLength(1)
+  })
+
+  /**
+   * Guards long-lived caches: Vite names the asset before the generated CSS and the kept layer
+   * order are put in, so a file ahead of the entry that changes the result has to change the name,
+   * even when the minifier drops its only rule (review of #352, F14).
+   * Reverse check: leaving out the boundary behind the last rule with a block in `scopeLayers` reds
+   * the minified run of this test and of the one on files ahead of the entry, and nothing else.
+   */
+  test('gives assets with different contents different names', async () => {
+    const rest = { 'style.css': KEPT_ENTRY, 'app.css': '.v { color: blue; }' }
+    const behind = await buildFiles({ 'vendor.css': '.v { color: red; }', ...rest }, minify)
+    const first = await buildFiles(rest, minify)
+
+    expect(cssLayerOrder(behind.css)).toEqual(['b', ...PRESET_LAYERS])
+    expect(cssLayerOrder(first.css)).toEqual([...PRESET_LAYERS, 'b'])
+    expect(behind.cssFiles).not.toEqual(first.cssFiles)
+  })
+
+  /**
+   * Guards projects whose PostCSS plugins rename classes: the placeholder must hold none, or it is
+   * no longer found and the build ships no StetCSS CSS (review of #352, F12).
+   * Reverse check: with the entry key as a class of the placeholder and a pattern that accepts it,
+   * as before the fix, both runs of this test are red.
+   */
+  test('ships the generated CSS when a PostCSS plugin prefixes classes', async () => {
+    const { css, warnings } = await buildFiles({ 'style.css': ENTRY, 'app.css': '.btn { color: red; }' }, minify, {
+      plugins: [{
+        name: 'prefix-classes',
+        config: () => ({
+          css: {
+            postcss: {
+              plugins: [{
+                postcssPlugin: 'prefix-classes',
+                Once(root) {
+                  root.walkRules((rule) => {
+                    rule.selector = rule.selector.replace(/\.(?=[a-z])/g, '.app-')
+                  })
+                }
+              }]
+            }
+          }
+        })
+      }]
+    })
+
+    expect(css).toContain('.app-btn')
+    expect(css).toContain('.fg\\:blue')
+    expect(warnings.filter((warning) => warning.includes('Could not splice'))).toEqual([])
+  })
+
+  /**
+   * Guards projects whose PostCSS plugins add a layer block to every stylesheet: in the entry it
+   * stands behind the placeholder, and the minifier moved it into the entry's own layer statement.
+   * Reverse check: leaving the placeholder out of the rules that start a section in `scopeLayers`
+   * reds only the minified run of this test.
+   */
+  test('keeps a block a PostCSS plugin adds to the entry behind the generated CSS', async () => {
+    const { css } = await buildFiles({ 'style.css': KEPT_ENTRY }, minify, {
+      plugins: [{
+        name: 'append-block',
+        config: () => ({
+          css: {
+            postcss: {
+              plugins: [{
+                postcssPlugin: 'append-block',
+                OnceExit(root) {
+                  root.append('@layer base { .added { color: red; } }')
+                }
+              }]
+            }
+          }
+        })
+      }]
+    })
+
+    expectInOrder(cssLayerContent(css, 'base'), ['geometricprecision', '.added'])
+    expect(cssLayerOrder(css)).toEqual([...PRESET_LAYERS, 'b'])
+  })
+
+  /**
+   * Guards the layer rules behind CSS the scanner could misread: an unquoted URL with the start of
+   * a comment (review of #352, F18), and a comment with a quote or a brace (F19). Reading on in the
+   * wrong place leaves the rest of the file unscoped, which is the ticket's fault again.
+   * Reverse check: not skipping unquoted URLs, or comments, in `skipOpaque` reds only the tests of
+   * that kind.
+   */
+  test.each([
+    ['an unquoted URL with /*', (at: number) => `.x${at} { background: url(https://example.com/*.png?1); }\n@layer base { .v${at} { --at-v${at}: ${at}; } }`],
+    ['an unquoted URL with an escaped parenthesis', (at: number) => `.x${at} { background: URL( a\\)/*.png ); }\n@layer base { .v${at} { --at-v${at}: ${at}; } }`],
+    ['a comment with an apostrophe', (at: number) => `@layer base { /* don't */ .v${at} { --at-v${at}: ${at}; } }`],
+    ['a comment with a brace', (at: number) => `@layer base { /* } { { */ .v${at} { --at-v${at}: ${at}; } }`]
+  ])('keeps blocks in order behind %s', async (_name, source) => {
+    const plugins: Plugin[] = [{
+      // The URLs name no files.
+      name: 'keep-urls',
+      enforce: 'pre',
+      resolveId: (id) => id.includes('*.png') ? { id, external: true } : undefined
+    }]
+    const around = await buildFiles({ 'vendor.css': source(1), 'style.css': ENTRY, 'app.css': source(3) }, minify, { plugins })
+    expectInOrder(cssLayerContent(around.css, 'base'), ['--at-v1', 'geometricprecision', '--at-v3'])
+
+    const behind = await buildFiles({
+      'style.css': ENTRY,
+      'a.css': source(1),
+      'b.css': '@media screen { @layer base { .v2 { --at-v2: 2; } } }',
+      'c.css': source(3)
+    }, minify, { plugins })
+    expectInOrder(behind.css, ['--at-v1', '--at-v2', '--at-v3'])
+  })
+
+  /**
+   * Guards the style blocks of one component, which are modules of one path that differ in the
+   * query: each needs layer names of its own (review of #352, F20).
+   * Reverse check: leaving the query out of `getProjectPath` reds only the minified run of this
+   * test.
+   */
+  test('keeps the style blocks of one component in order', async () => {
+    const blocks = ['@layer base { .v1 { color: red; } }', ENTRY, '@layer base { .v3 { color: red; } }']
+    const { css } = await buildFiles({}, minify, {
+      others: { 'app.component': '' },
+      mainTS: blocks.map((_, index) => `import "./app.component?style&index=${index}&lang.css"\n`).join(''),
+      plugins: [{
+        name: 'component-styles',
+        enforce: 'pre',
+        load(id) {
+          const index = /app\.component\?style&index=(\d)/.exec(id)?.[1]
+          if (index) return blocks[Number(index)]
+        }
+      }]
+    })
+
+    expectInOrder(cssLayerContent(css, 'base'), ['.v1', 'geometricprecision', '.v3'])
+  })
+
+  /**
    * Guards builds against failing on `@namespace`, which CSS only allows ahead of other rules: a
    * layer block added before it stopped the build, in the main asset and in a lazily loaded one
    * (review of #352, F11).
+   * Reverse check: starting every stylesheet with a boundary in `scopeLayers` fails the minified
+   * build of this test.
    */
   test('builds a stylesheet that starts with a namespace', async () => {
     const files = {
@@ -294,7 +475,11 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
     expect(lazy.css).toContain('svg|a')
   })
 
-  /** Guards one file's layer rules around a condition, which the minifier reordered as well. */
+  /**
+   * Guards one file's layer rules around a condition, which the minifier reordered as well.
+   * Reverse check: leaving out the boundary behind a rule with layers inside, or not starting a
+   * section there, reds only the minified run of this test.
+   */
   test('keeps the blocks of one file in order around a condition', async () => {
     const { css } = await buildFiles({
       'style.css': ENTRY,
@@ -308,7 +493,11 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
     expectInOrder(css, ['--at-t1', '--at-t2', '--at-t3'])
   })
 
-  /** Guards layer names that need escapes, which the build's own names must leave as they were. */
+  /**
+   * Guards layer names that need escapes, which the build's own names must leave as they were.
+   * Reverse check: reading names up to the next comma, or adding the scope to comments, in
+   * `scopeLayers` reds only the minified run of this test.
+   */
   test('keeps escaped layer names', async () => {
     const { css } = await buildFiles({
       'order.css': '@layer a\\,b, b /* , c */;',
@@ -324,6 +513,8 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
   /**
    * Guards generated CSS against being lost or doubled where the entry nests one layer in another
    * and the files around it write to the outer one (review of #352, F1).
+   * Reverse check: leaving the layer names as written in `scopeLayers` reds the minified run, as in
+   * the first test.
    */
   test('ships nested layers of the entry once', async () => {
     const base = await buildFiles({
@@ -341,8 +532,10 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
   })
 
   /**
-   * Guards the generated CSS against moving ahead of an earlier block the minifier cannot join,
-   * one inside `@media`: that block then won over the preset and the entry (review of #352, F2).
+   * Guards the generated CSS against moving ahead of an earlier block the minifier cannot join, one
+   * inside `@media`: that block then won over the preset and the entry (review of #352, F2).
+   * Reverse check: putting the generated CSS at the start of the asset reds this test and the
+   * others with rules ahead of the entry.
    */
   test('keeps the generated CSS behind a conditional block ahead of the entry', async () => {
     const base = await buildFiles({
@@ -360,8 +553,10 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
   })
 
   /**
-   * Guards the project's layer order against an entry on disk that the build never imports: a
-   * layer only that entry writes to must not be declared for the project (review of #352, F3).
+   * Guards the project's layer order against an entry on disk that the build never imports: a layer
+   * only that entry writes to must not be declared for the project (review of #352, F3).
+   * Reverse check: extracting from every entry on disk in `extractCSSResult` reds only this test
+   * and the one on leading layers in `style-entry-vite-build.test.ts`.
    */
   test('ignores the layers of an entry the build never imports', async () => {
     const { css } = await buildFiles({
@@ -417,7 +612,11 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
     expect(warnings.filter((warning) => warning.includes('Could not splice'))).toEqual([])
   })
 
-  /** Guards the layer order of an entry imported first, with a later `base` block (review F5). */
+  /**
+   * Guards the layer order of an entry imported first, with a later `base` block (review F5).
+   * Reverse check: dropping the `@layer` statements of the spliced CSS reds this test and the
+   * others whose order the preset's statements decide.
+   */
   test('keeps the preset layer order when the entry comes first', async () => {
     const { css } = await buildFiles({
       'style.css': ENTRY,
@@ -427,7 +626,11 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
     expect(cssLayerOrder(css)).toEqual(PRESET_LAYERS)
   })
 
-  /** Guards the condition around a layer block of the entry when a later file has a block too (review F6). */
+  /**
+   * Guards the condition around a layer block of the entry when a later file has a block too
+   * (review F6).
+   * Reverse check: unwrapping `@media print` in the spliced CSS reds only this test.
+   */
   test('keeps a conditional layer block of the entry in its condition', async () => {
     const { css } = await buildFiles({
       'style.css': `${ENTRY}@layer own { .o { color: red; } }\n@media print { @layer own { .p { color: red; } } }`,
@@ -444,6 +647,8 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
   /**
    * Guards a layer that only an entry discovery cannot find writes to: it lies outside the project
    * root and registers late, behind a chain of modules (review F7).
+   * Reverse check: leaving the layer names as written in `scopeLayers` reds the minified run, as in
+   * the first test.
    */
   test('orders the layer of an entry outside the project that registers late', async () => {
     const outside = mkdtempSync(join(tmpdir(), 'stet-css-vite-outside-'))
@@ -470,7 +675,11 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
     }
   })
 
-  /** Guards the order a statement declares for nested layers around the entry (review F8). */
+  /**
+   * Guards the order a statement declares for nested layers around the entry (review F8).
+   * Reverse check: dropping top-level layer blocks that hold no rule in `restoreLayerNames` reds
+   * only the minified run of this test.
+   */
   test('keeps the order declared for nested layers', async () => {
     const order = '@layer outer { @layer b, a; }'
     const { css } = await buildFiles({
@@ -486,17 +695,101 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
 })
 
 /**
- * Guards stylesheets that need no help against changes: rules of files without layers next to each
- * other are still joined, so nothing was added between them.
+ * Guards file names against the checkout's place: a CI runner that builds the same project deeper
+ * in its file system must name the assets alike. Virtual stylesheets with an ID like `/__x.css` lie
+ * outside the project, and a path from there would count its depth (review of #352, F17). The
+ * second one is an entry, which the build digest covers too, and the third has the ID of a file in
+ * the project that does not exist, as compilers of CSS in scripts give.
+ * Reverse check: always taking a relative path in `getProjectPath`, never taking one for a missing
+ * file, or taking one in `createBuildDigest`, reds only this test.
  */
-test('leaves stylesheets without layers to the minifier', async () => {
-  const { css } = await buildFiles({
-    'style.css': ENTRY,
-    'a.css': '.a { color: red; }',
-    'b.css': '.b { color: red; }'
-  }, true)
+test('names assets with virtual stylesheets alike at any depth', async () => {
+  const top = mkdtempSync(join(tmpdir(), 'stet-css-vite-depth-'))
+  try {
+    const builds: { fileName: string, source: string }[] = []
+    for (const root of [join(top, 'app'), join(top, 'a/b/c/app')]) {
+      const sources: Record<string, string> = {
+        '/__x.css': '@layer base { .x { color: red; } }',
+        '/__entry.css': `${ENTRY}@layer base { .entry { color: red; } }`,
+        [join(root, 'button.js.css')]: '@layer base { .button { color: red; } }'
+      }
+      mkdirSync(root, { recursive: true })
+      writeFileSync(join(root, 'main.js'), Object.keys(sources).map((id) => `import "${id}"\n`).join(''))
+      const { output } = await build({
+        root,
+        configFile: false,
+        logLevel: 'silent',
+        plugins: [stetCSS(), {
+          name: 'virtual-styles',
+          enforce: 'pre',
+          resolveId: (id) => id in sources ? id : undefined,
+          load: (id) => sources[id]
+        }],
+        build: { write: false, rollupOptions: { input: join(root, 'main.js') } }
+      }) as Rollup.RollupOutput
+      builds.push(...output.flatMap((file) => file.type === 'asset' && file.fileName.endsWith('.css')
+        ? [{ fileName: file.fileName, source: String(file.source) }]
+        : []))
+    }
 
-  expect(css).toContain('.a,.b{color:red}')
+    expect(builds).toHaveLength(2)
+    expect(builds[0].source).toContain('geometricprecision')
+    expect(builds[1]).toEqual(builds[0])
+  } finally {
+    rmSync(top, { recursive: true, force: true })
+  }
+})
+
+/**
+ * Guards `vite build --watch`: a rebuild must not order layers by what a stylesheet held before the
+ * edit, a file ahead of the entry (review of #352, F16) or the entry itself.
+ * Reverse check: collecting the host statements of every build, instead of each entry's last ones,
+ * reds only the second case; the first keeps the state of an earlier design out.
+ */
+test.each<[string, Record<string, string>, Record<string, string>, string[]]>([
+  ['a file ahead of the entry is emptied', { 'first.css': '.x { color: red; }', 'style.css': KEPT_ENTRY }, { 'first.css': '' }, [...PRESET_LAYERS, 'b']],
+  ['the entry loses its kept import', {
+    'first.css': `@layer ${PRESET_LAYERS.join(', ')};\n@import url("https://example.com/z.css") layer(z);`,
+    'style.css': KEPT_ENTRY
+  }, { 'style.css': ENTRY }, ['z', ...PRESET_LAYERS]]
+])('orders layers like a fresh build once %s', async (_name, files, edit, order) => {
+  const root = mkdtempSync(join(tmpdir(), 'stet-css-vite-watch-'))
+  const write = (sources: Record<string, string>) => {
+    for (const [file, source] of Object.entries(sources)) writeFileSync(join(root, file), source)
+  }
+  try {
+    write({ ...files, 'main.js': 'import "./first.css"\nimport "./style.css"\n' })
+    const outDir = join(root, 'dist')
+    const options = { root, configFile: false, logLevel: 'silent' } as const
+    const bundle = { outDir, emptyOutDir: true, rollupOptions: { input: join(root, 'main.js') } }
+    const readOrder = () => cssLayerOrder(readdirSync(join(outDir, 'assets'))
+      .filter((file) => file.endsWith('.css'))
+      .map((file) => readFileSync(join(outDir, 'assets', file), 'utf8')).join('\n'))
+    const watcher = await build({ ...options, plugins: [stetCSS()], build: { ...bundle, watch: {} } }) as Rollup.RollupWatcher
+    try {
+      const nextBuild = () => new Promise<void>((resolve, reject) => {
+        const listener = (event: Rollup.RollupWatcherEvent) => {
+          if (event.code === 'ERROR') reject(event.error)
+          if (event.code !== 'END') return
+          watcher.off('event', listener)
+          resolve()
+        }
+        watcher.on('event', listener)
+      })
+      await nextBuild()
+      const rebuilt = nextBuild()
+      write(edit)
+      await rebuilt
+      expect(readOrder()).toEqual(order)
+    } finally {
+      await watcher.close()
+    }
+
+    await build({ ...options, plugins: [stetCSS()], build: bundle })
+    expect(readOrder()).toEqual(order)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
 })
 
 /**
@@ -530,6 +823,33 @@ test.each([true, 'lightningcss'] as const)('keeps layer order with an environmen
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
+})
+
+/**
+ * Guards frameworks that read the CSS assets in a `generateBundle` of their own, to inline them in
+ * pages, before the last pass over the bundle: an asset without the placeholder must already have
+ * the layer names as written.
+ * Reverse check: leaving assets without the placeholder to the last pass in `LayerScopePlugin` reds
+ * only this test.
+ */
+test('restores the layer names before other plugins read the bundle', async () => {
+  const seen: string[] = []
+  await buildFiles({}, true, {
+    others: { 'style.css': ENTRY, 'app.css': '@layer project { .p { color: red; } }', 'lazy.ts': 'import "./app.css"\nconsole.log("lazy")\n' },
+    mainTS: 'import "./style.css"\nimport("./lazy")\n',
+    plugins: [{
+      name: 'read-css',
+      generateBundle(_options, bundle) {
+        for (const file of Object.values(bundle)) {
+          if (file.type === 'asset' && file.fileName.endsWith('.css')) seen.push(String(file.source))
+        }
+      }
+    }]
+  })
+
+  expect(seen).toHaveLength(2)
+  expect(seen.join('\n')).toMatch(/@layer project\s*\{/)
+  expect(seen.join('\n')).not.toMatch(/stet-css-(?:file|boundary)/)
 })
 
 /**

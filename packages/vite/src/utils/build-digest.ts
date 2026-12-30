@@ -1,10 +1,8 @@
 import { createHash } from 'node:crypto'
-import { relative } from 'node:path'
 import { createExtractedCSSResult } from '@stet-css/stylesheet'
 import type { PluginContext } from '../core'
 import { getStylesheetSourceContext } from './extracted-css'
-import { normalizeFilePath } from './path'
-import { getProjectDir } from './project-dir'
+import { getProjectPath } from './project-dir'
 import { collectProjectEntries } from './project-entries'
 
 /**
@@ -17,18 +15,14 @@ import { collectProjectEntries } from './project-entries'
  * the asset when it changes.
  */
 export async function createBuildDigest(context: PluginContext) {
-  const projectDir = getProjectDir(context)
   const { entries, styleCSSSources } = await collectProjectEntries(context)
   const { css } = await createExtractedCSSResult({
     ...getStylesheetSourceContext(context),
     styleCSSSources
   })
   const hash = createHash('sha256').update(css)
-  // Paths relative to the project, so a checkout elsewhere (another CI runner) keeps the names.
-  const root = normalizeFilePath(projectDir ?? process.cwd())
   for (const [key, entry] of entries) {
-    const name = relative(root, key).replace(/\\/g, '/')
-    hash.update('\0' + name + '\0' + (entry.styleSource?.source ?? '') + '\0' + (entry.error ?? ''))
+    hash.update('\0' + getProjectPath(context, key) + '\0' + (entry.styleSource?.source ?? '') + '\0' + (entry.error ?? ''))
   }
   // An identifier, so CSS minifiers keep it as is: a leading digit would read as a number.
   return 'h' + hash.digest('hex').slice(0, 16)
