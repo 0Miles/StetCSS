@@ -472,18 +472,26 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
   })
 
   /**
-   * Guards files of one content, whose keys come from it: with one key for both, the later one's
-   * block would join the first's, past the file between them.
-   * Reverse check: leaving the counter out of `createFileKey` reds only the minified run of this
-   * test.
+   * Guards stylesheets of one content that are no files, so nothing else tells their keys apart: with
+   * one key for both, the later one's block would join the first's, past the file between them.
+   * Reverse check: leaving the number out of `createFileKey` reds only the minified run of this test.
    */
-  test('keeps files of one content in order around another', async () => {
-    const { css } = await buildFiles({
-      'style.css': ENTRY,
-      'a.css': '@layer base { .t { --at-t: 1; } .a { color: red; } }',
-      'b.css': '@layer base { .t { --at-t: 2; } }',
-      'c.css': '@layer base { .t { --at-t: 1; } .a { color: red; } }'
-    }, minify)
+  test('keeps virtual stylesheets of one content in order around another', async () => {
+    const sources: Record<string, string> = {
+      'virtual:a.css': '@layer base { .t { --at-t: 1; } .a { color: red; } }',
+      'virtual:b.css': '@layer base { .t { --at-t: 2; } }',
+      'virtual:c.css': '@layer base { .t { --at-t: 1; } .a { color: red; } }'
+    }
+    const { css } = await buildFiles({}, minify, {
+      others: { 'style.css': ENTRY },
+      mainTS: ['./style.css', ...Object.keys(sources)].map((id) => `import "${id}"\n`).join(''),
+      plugins: [{
+        name: 'virtual-styles',
+        enforce: 'pre',
+        resolveId: (id) => id in sources ? id : undefined,
+        load: (id) => sources[id]
+      }]
+    })
 
     expect(readMarks(css, 'base').at(-1)).toBe(1)
     expect(readMarks(css, 'base')).toContain(2)
@@ -952,7 +960,7 @@ test('names assets of a project with a directory linked out of the checkout alik
  * of its own. Two images of one name are there for the IDs Vite writes until it knows their URLs,
  * which follow the order it reads them in.
  * Reverse check: hashing the ID in `createFileKey` as well, or keeping Vite's IDs, reds this test in
- * several cases; keeping comments, or whitespace, reds only the case of that name.
+ * several cases; keeping comments, or line ends, reds only the case of that name.
  */
 test.each<[string, (root: string) => string, ((root: string) => string)?]>([
   ['its path behind a prefix', (root) => `virtual:styles:${root}/button.css`],
@@ -992,6 +1000,136 @@ test.each<[string, (root: string) => string, ((root: string) => string)?]>([
     expect(builds).toHaveLength(3)
     expectInOrder(builds[0].source, ['geometricprecision', '.image', '.button'])
     expect(builds).toEqual(builds.map(() => builds[0]))
+  } finally {
+    rmSync(top, { recursive: true, force: true })
+  }
+})
+
+/**
+ * Guards names against the order a build transforms stylesheets in, which changes from run to run:
+ * two that look alike to the file key are told apart by a number in that order, so what else tells
+ * them apart has to be in the key (review of #352, F29). Each project is built with either page
+ * first. The virtual stylesheets have nothing but their text.
+ * Reverse check: leaving the file out of `createFileKey` reds only the first three cases, leaving
+ * out the name of one outside the project only the third, dropping all whitespace only the last.
+ */
+test.each<[string, Record<string, string>]>([
+  ['that reference different images', {
+    'home/home.css': '@layer components { .hero { background: url("./home.svg"); } }',
+    'about/about.css': '@layer components { .hero { background: url("./about.svg"); } }'
+  }],
+  ['of one content in two directories', {
+    'home/page.css': '@layer components { .hero { color: red; } }',
+    'about/page.css': '@layer components { .hero { color: red; } }'
+  }],
+  ['of one content outside the project', {
+    '../home.css': '@layer components { .hero { color: red; } }',
+    '../about.css': '@layer components { .hero { color: red; } }'
+  }],
+  ['that differ in a space, and are no files', {
+    'virtual:home.css': '@layer components { .a .b { color: red; } }',
+    'virtual:about.css': '@layer components { .a.b { color: red; } }'
+  }]
+])('names assets alike in either transform order of stylesheets %s', async (_name, pages) => {
+  const top = realpathSync.native(mkdtempSync(join(tmpdir(), 'stet-css-vite-order-')))
+  const root = join(top, 'app')
+  try {
+    const ids = Object.keys(pages).map((file) => file.startsWith('virtual:') ? file : join(root, file))
+    for (const page of ['home', 'about']) {
+      mkdirSync(join(root, page), { recursive: true })
+      writeFileSync(join(root, page, `${page}.svg`), `<svg><!--${page.repeat(2000)}--></svg>`)
+    }
+    for (const [index, [file, source]] of Object.entries(pages).entries()) {
+      if (ids[index] !== file) writeFileSync(join(root, file), source)
+      writeFileSync(join(root, `page${index}.js`), `import ${JSON.stringify(ids[index])}\nconsole.log(${index})\n`)
+    }
+    writeFileSync(join(root, 'style.css'), ENTRY)
+    writeFileSync(join(root, 'main.js'), 'import "./style.css"\nimport("./page0.js")\nimport("./page1.js")\n')
+
+    const builds: Record<string, string>[] = []
+    for (const [first, second] of [ids, [...ids].reverse()]) {
+      const order: string[] = []
+      let transformed: () => void
+      const firstTransformed = new Promise<void>((resolve) => transformed = resolve)
+      const { output } = await build({
+        root,
+        configFile: false,
+        logLevel: 'silent',
+        plugins: [stetCSS(), {
+          // Runs behind Vite's own CSS plugins, and so behind every plugin that sees CSS.
+          name: 'transform-order',
+          enforce: 'post',
+          resolveId: (id) => ids.includes(id) ? id : undefined,
+          load: {
+            order: 'pre',
+            async handler(id) {
+              if (id === second) await firstTransformed
+              return pages[id]
+            }
+          },
+          transform(_code, id) {
+            if (ids.includes(id)) order.push(id)
+            if (id === first) transformed()
+          }
+        }],
+        build: { write: false, rollupOptions: { input: join(root, 'main.js') } }
+      }) as Rollup.RollupOutput
+      expect(order).toEqual([first, second])
+      builds.push(Object.fromEntries(output.map((file) => [file.fileName, file.type === 'chunk' ? file.code : String(file.source)])))
+    }
+
+    expect(Object.keys(builds[0]).filter((file) => file.endsWith('.css'))).toHaveLength(3)
+    expect(builds[1]).toEqual(builds[0])
+  } finally {
+    rmSync(top, { recursive: true, force: true })
+  }
+})
+
+/**
+ * Guards the names against where files outside the project lie, as the key of a file holds more than
+ * its content: a sibling package and a directory linked out of the checkout, which do not move with
+ * it alike, at two depths and through a link to the repository.
+ * Reverse check: taking the relative path of a file outside the project in `createFileKey` reds only
+ * this test and the one about directories linked out of the checkout; reading the path of a file
+ * without resolving it reds only the run of this one that preserves symlinks.
+ */
+test.each([false, true])('names assets with files outside the project alike in every checkout (preserveSymlinks: %s)', async (preserveSymlinks) => {
+  // A real path, so that only the link to the repository leads through a link.
+  const top = realpathSync.native(mkdtempSync(join(tmpdir(), 'stet-css-vite-outside-')))
+  try {
+    const outside = join(top, 'outside')
+    mkdirSync(outside)
+    writeFileSync(join(outside, 'out.css'), '@layer base { .out { color: red; } }')
+    const builds: { root: string, fileName: string, source: string }[] = []
+    for (const place of [top, join(top, 'a/b/c')]) {
+      const repo = join(place, 'repo')
+      mkdirSync(join(repo, 'apps/web/src'), { recursive: true })
+      mkdirSync(join(repo, 'packages/ui'), { recursive: true })
+      symlinkSync(outside, join(repo, 'shared'), 'junction')
+      symlinkSync(repo, join(place, 'repo-link'), 'junction')
+      writeFileSync(join(repo, 'apps/web/style.css'), ENTRY)
+      writeFileSync(join(repo, 'apps/web/src/in.css'), '@layer base { .in { color: red; } }')
+      writeFileSync(join(repo, 'packages/ui/ui.css'), '@layer base { .ui { color: red; } }')
+      writeFileSync(join(repo, 'apps/web/main.js'), ['./style.css', './src/in.css', '../../packages/ui/ui.css', '../../shared/out.css']
+        .map((file) => `import "${file}"\n`).join(''))
+      for (const root of [join(repo, 'apps/web'), join(place, 'repo-link/apps/web')]) {
+        const { output } = await build({
+          root,
+          configFile: false,
+          logLevel: 'silent',
+          resolve: { preserveSymlinks },
+          plugins: [stetCSS()],
+          build: { write: false, rollupOptions: { input: join(root, 'main.js') } }
+        }) as Rollup.RollupOutput
+        for (const file of output) {
+          if (file.type === 'asset' && file.fileName.endsWith('.css')) builds.push({ root, fileName: file.fileName, source: String(file.source) })
+        }
+      }
+    }
+
+    expect(builds).toHaveLength(4)
+    expectInOrder(builds[0].source, ['geometricprecision', '.in', '.ui', '.out'])
+    expect(builds).toEqual(builds.map(({ root }) => ({ ...builds[0], root })))
   } finally {
     rmSync(top, { recursive: true, force: true })
   }
