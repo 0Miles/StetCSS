@@ -1,4 +1,4 @@
-import type { Plugin } from 'vite'
+import type { Plugin, Rollup } from 'vite'
 import { collectStyleCSSLeadingLayers } from '@stet-css/stylesheet'
 import type { PluginContext } from '../core'
 import getExtractedCSS, { getStylesheetSourceContext } from '../utils/extracted-css'
@@ -7,7 +7,7 @@ import { getEnvironmentName } from '../utils/environment'
 import { createSlotCSSRulePattern, getSlotSelector } from '../utils/slot'
 import { createBuildDigest } from '../utils/build-digest'
 import { restoreLayerStatementsBeforeImports } from '../utils/layer-order'
-import { restoreLayerNames, restoreScopedLayers } from '../utils/scoped-layers'
+import { restoreScopedLayers } from '../utils/scoped-layers'
 
 /**
  * Puts the generated CSS where the first placeholder was and drops the others; `digests` are
@@ -20,6 +20,25 @@ function replaceSlotCSSRules(source: string, slotPattern: RegExp, realCSS: strin
     return digests.length === 1 ? realCSS : ''
   })
   return { source: nextSource, digests }
+}
+
+/**
+ * Whether the CSS in the asset starts with a stylesheet of the build that starts with a host
+ * source's `@layer` statement, going by the CSS before minification: the minifier can drop the
+ * rules of a stylesheet ahead of the entry, after which the entry would seem to come first.
+ */
+function startsWithHostStatement(
+  context: PluginContext,
+  pluginContext: Rollup.PluginContext,
+  bundle: Rollup.OutputBundle,
+  cssFileName: string
+) {
+  const chunk = Object.values(bundle).find((output): output is Rollup.OutputChunk =>
+    output.type === 'chunk' && !!output.viteMetadata?.importedCss.has(cssFileName))
+  const firstId = Object.keys(chunk?.modules ?? {}).find((id) => context.leadingLayerNames?.has(id)
+    // Vite leaves such a style out when its component is tree-shaken.
+    && !pluginContext.getModuleInfo(id)?.meta?.vite?.cssScopeTo)
+  return firstId === undefined || !!context.hostLayerStatements?.has(context.leadingLayerNames!.get(firstId)!)
 }
 
 export const NO_STYLE_ENTRY_WARNING =
@@ -55,15 +74,15 @@ export default function StyleEntryBuildPlugin(context: PluginContext): Plugin {
         const chunk = bundle[eachCssFileName]
         if (chunk.type === 'asset') {
           const builtSource = String(chunk.source)
-          const oldSource = restoreLayerNames(builtSource)
+          const oldSource = restoreScopedLayers(builtSource)
           // Also in an asset without the placeholder: a framework may inline it in its own
           // `generateBundle`, before the layer scope plugin's last pass.
-          if (oldSource !== builtSource) chunk.source = restoreScopedLayers(oldSource)
+          if (oldSource !== builtSource) chunk.source = oldSource
           const result = replaceSlotCSSRules(oldSource, slotPattern, realCSS)
           if (!result.digests.length) continue
-          chunk.source = restoreScopedLayers(
-            restoreLayerStatementsBeforeImports(result.source, context.hostLayerStatements ?? new Set(), leadingLayers)
-          )
+          chunk.source = startsWithHostStatement(context, this, bundle, eachCssFileName)
+            ? restoreLayerStatementsBeforeImports(result.source, context.hostLayerStatements ?? new Set(), leadingLayers)
+            : result.source
           replacedAny = true
           if (!result.digests.includes(buildDigest)) staleFileNames.push(eachCssFileName)
         }

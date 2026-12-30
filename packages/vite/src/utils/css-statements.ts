@@ -78,8 +78,3 @@ export function* readStatements(css: string) {
     index = skipTrivia(css, statement.end)
   }
 }
-
-/** The names an `@layer` prelude lists. */
-export function readLayerNames(prelude: string) {
-  return prelude.split(',').map((name) => name.trim()).filter(Boolean)
-}
