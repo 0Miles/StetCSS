@@ -5,6 +5,7 @@ import { getScanner } from '../utils/scanner-context'
 import { restoreScopedLayers, scopeLayers } from '../utils/scoped-layers'
 import { getSlotSelector } from '../utils/slot'
 
+const PLUGIN_NAME = 'stet-css:layer-scope'
 /** The stylesheets Vite's CSS plugins handle. */
 const CSS_REQUEST_RE = /\.(?:css|less|sass|scss|styl|stylus|pcss|postcss|sss)(?:$|\?)/
 /** Requests whose CSS goes into a script or HTML, not into a CSS asset. */
@@ -22,13 +23,20 @@ function isMinifiedByLightningCSS({ environment, meta }: Rollup.TransformPluginC
 
 /**
  * Keeps Lightning CSS from moving `@layer` rules across the placeholder (`scoped-layers.ts`).
- * A plugin without `enforce` transforms a stylesheet after Vite and the project's PostCSS plugins
- * compiled it, which therefore see the names as written, and before Vite collects it.
+ * It has to transform a stylesheet last, right before `vite:css-post` collects it: the project's
+ * PostCSS plugins and other Vite plugins see the names as written then, and what they add is scoped
+ * too. No `enforce` or hook order gives that place, as plugins without them run in listed order.
  */
 export default function LayerScopePlugin(context: PluginContext): Plugin {
   return {
-    name: 'stet-css:layer-scope',
+    name: PLUGIN_NAME,
     apply: 'build',
+    configResolved(config) {
+      const plugins = config.plugins as Plugin[]
+      const from = plugins.findIndex(({ name }) => name === PLUGIN_NAME)
+      const to = plugins.findIndex(({ name }) => name === 'vite:css-post')
+      if (from < to) plugins.splice(to - 1, 0, ...plugins.splice(from, 1))
+    },
     transform(code, id) {
       if (!CSS_REQUEST_RE.test(id) || NO_ASSET_QUERY_RE.test(id)) return
       if (!isMinifiedByLightningCSS(this)) return
