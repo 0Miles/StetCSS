@@ -425,7 +425,9 @@ describe.each([['minified', true], ['unminified', false]])('layer blocks around 
     ['an unquoted URL with /*', (at: number) => `.x${at} { background: url(https://example.com/*.png?1); }\n@layer base { .v${at} { --at-v${at}: ${at}; } }`],
     ['an unquoted URL with an escaped parenthesis', (at: number) => `.x${at} { background: URL( a\\)/*.png ); }\n@layer base { .v${at} { --at-v${at}: ${at}; } }`],
     ['a comment with an apostrophe', (at: number) => `@layer base { /* don't */ .v${at} { --at-v${at}: ${at}; } }`],
-    ['a comment with a brace', (at: number) => `@layer base { /* } { { */ .v${at} { --at-v${at}: ${at}; } }`]
+    ['a comment with a brace', (at: number) => `@layer base { /* } { { */ .v${at} { --at-v${at}: ${at}; } }`],
+    ['an escaped quote in a selector', (at: number) => `.x${at}\\'t { color: red; }\n@layer base { .v${at} { --at-v${at}: ${at}; } }`],
+    ['an escaped quote in a string', (at: number) => `.x${at}::before { content: "\\""; }\n@layer base { .v${at} { --at-v${at}: ${at}; } }`]
   ])('keeps blocks in order behind %s', async (_name, source) => {
     const plugins: Plugin[] = [{
       // The URLs name no files.
