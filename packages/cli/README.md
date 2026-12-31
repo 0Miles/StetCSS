@@ -66,6 +66,8 @@ Options:
 | `--exit-code <mode>` | `diagnostics` or `never` | `diagnostics` | Control whether diagnostics set a non-zero exit code. |
 | `--max-warnings <number>` | `number` | none | Exit with a non-zero status when warnings exceed this count. |
 
+`--fix` writes UTF-8 files only. A file in another encoding, such as Latin-1 or UTF-16, is left as it is and named on stderr.
+
 By default `lint` reports a class only when it generates invalid CSS: a class that generates no CSS at all, such as `foo:bar`, a variant written first (`hover:bg:red-100`) or a leftover `x` spacing unit (`px:2x`), passes silently. Add `--disallow-unknown-class` to report each of them as `Unknown StetCSS class`, both when linting and in the report written after `--fix`:
 
 ```bash

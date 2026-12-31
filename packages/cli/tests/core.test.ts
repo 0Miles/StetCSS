@@ -1,4 +1,4 @@
-import { execFileSync } from 'child_process'
+import { execFileSync, spawnSync } from 'child_process'
 import { createRequire } from 'module'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -23,6 +23,19 @@ function runCLI(args: string[], options: { cwd?: string, input?: string } = {}) 
     encoding: 'utf8',
     input: options.input,
     stdio: [options.input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'],
+    cwd: options.cwd,
+    env: {
+      ...process.env,
+      TSX_TSCONFIG_PATH: tsconfigPath
+    }
+  })
+}
+
+/** Runs the CLI and returns both output streams, for a run whose stderr matters though it succeeds. */
+function spawnCLI(args: string[], options: { cwd?: string } = {}) {
+  return spawnSync(process.execPath, ['--import', tsxLoaderURL, cliFilepath, ...args], {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
     cwd: options.cwd,
     env: {
       ...process.env,
@@ -458,6 +471,40 @@ describe('lint command', () => {
         'dist/assets/app.js',
         'dist/index.html'
       ])
+    } finally {
+      fs.rmSync(cwd, { recursive: true, force: true })
+    }
+  })
+
+  /**
+   * Guards (#361): `lint --fix` read a file that is not UTF-8 with its undecodable bytes replaced by
+   * U+FFFD and wrote that text back, so every such character in the author's file was lost.
+   * The other files of the run are still fixed, a byte order mark stays, and stdout stays the report.
+   *
+   * Reverse check: writing the fix without the `isLossy` check in `applyFileFixes`
+   * (`src/lint.ts`) reddens only this test.
+   */
+  it('leaves files that are not UTF-8 as they are under --fix', () => {
+    const cwd = fs.mkdtempSync(resolve(os.tmpdir(), 'stet-css-cli-lint-encoding-'))
+    try {
+      const unsorted = '<p class="fg:white m:0.5rem">caf\u00e9</p>\n'
+      const latin1 = Buffer.from(unsorted, 'latin1')
+      const utf16 = Buffer.from('\ufeff' + unsorted, 'utf16le')
+      fs.writeFileSync(resolve(cwd, 'latin1.html'), latin1)
+      fs.writeFileSync(resolve(cwd, 'utf16.html'), utf16)
+      fs.writeFileSync(resolve(cwd, 'utf8.html'), unsorted)
+      fs.writeFileSync(resolve(cwd, 'bom.html'), '\ufeff' + unsorted)
+
+      const result = spawnCLI(['lint', '--fix', '--rules', 'sort-classes', '--exit-code', 'never'], { cwd })
+
+      expect(fs.readFileSync(resolve(cwd, 'latin1.html')).equals(latin1)).toBe(true)
+      expect(fs.readFileSync(resolve(cwd, 'utf16.html')).equals(utf16)).toBe(true)
+      const sorted = '<p class="m:0.5rem fg:white">caf\u00e9</p>\n'
+      expect(fs.readFileSync(resolve(cwd, 'utf8.html'), 'utf8')).toBe(sorted)
+      expect(fs.readFileSync(resolve(cwd, 'bom.html'), 'utf8')).toBe('\ufeff' + sorted)
+      expect(result.stderr).toContain(`Skipped fixing ${resolve(fs.realpathSync(cwd), 'latin1.html')}: the file is not UTF-8.`)
+      expect(result.stderr).not.toContain('utf8.html')
+      expect(JSON.parse(result.stdout).files.map((file: { filePath: string }) => basename(file.filePath))).toContain('latin1.html')
     } finally {
       fs.rmSync(cwd, { recursive: true, force: true })
     }

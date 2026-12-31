@@ -14,6 +14,7 @@ import { collectProjectDefinedClassesSync, withSourceDefinedClasses } from '@ste
 import { loadProjectManifest } from '@stet-css/project/manifest'
 import { PROJECT_IGNORED_DIRECTORIES, PROJECT_SOURCE_EXTENSIONS, isProjectWalkedDirectory } from '@stet-css/project/sources'
 import fg from 'fast-glob'
+import { isUtf8 } from 'node:buffer'
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -57,6 +58,8 @@ interface SourceInput {
   filePath: string
   content: string
   stdin?: boolean
+  /** The file's bytes are not UTF-8, so `content` has lost some of them and must not be written back. */
+  isLossy?: boolean
 }
 
 type CSSWithNativeDeclarations = ReturnType<typeof createCSSWithNativeDeclarations>
@@ -167,9 +170,11 @@ function resolveSourceInputs(cwd: string, specifiedSourcePaths: string[], option
     const filePath = path.resolve(cwd, source)
     // Like the build, the default set does not read nested git checkouts: another project (#276).
     if (isDefaultSet && !isWalked(path.dirname(filePath))) return []
+    const bytes = fs.readFileSync(filePath)
     return [{
       filePath,
-      content: fs.readFileSync(filePath, 'utf8')
+      content: bytes.toString('utf8'),
+      isLossy: !isUtf8(bytes)
     }]
   })
 }
@@ -237,6 +242,10 @@ function applyFileFixes(
       includeDirectiveFixes
     })
     if (fixed !== input.content) {
+      if (input.isLossy) {
+        process.stderr.write(`Skipped fixing ${input.filePath}: the file is not UTF-8. Convert it to UTF-8, then run --fix again.\n`)
+        continue
+      }
       fs.writeFileSync(input.filePath, fixed)
       input.content = fixed
     }
