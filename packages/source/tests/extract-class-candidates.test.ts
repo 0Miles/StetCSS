@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { extractClassCandidates } from '../src'
+import { extractClassCandidates, extractSourceClassCandidates } from '../src'
 
 test.concurrent('extracts class candidates from mixed source strings', () => {
   const source = `
@@ -19,6 +19,25 @@ test.concurrent('extracts class candidates from mixed source strings', () => {
     'a;b',
     'bg:url("/logo.png")'
   ])
+})
+
+/**
+ * Guards (#359): the `=` of an attribute selector read as the one of a leading `name=`, so
+ * `block[data-x=a]` was cut to `a]` and dropped, and its rule was missing from the build. Every
+ * adapter reads class lists through this extraction.
+ * Reverse check: `trim_leading` in `crates/stet-css-source/src/extract.rs` taking the last `=`
+ * whatever brackets it sits in reddens these rows and the corpus cases that hold the same classes.
+ */
+test.concurrent.each([
+  ['page.html', '<p class="block[data-x=a] flex[aria-expanded=\'true\']">'],
+  ['page.vue', '<template><p class="block[data-x=a] flex[aria-expanded=\'true\']" /></template>'],
+  ['page.svelte', '<p class="block[data-x=a] flex[aria-expanded=\'true\']"></p>'],
+  ['page.astro', '<p class="block[data-x=a] flex[aria-expanded=\'true\']"></p>'],
+  ['page.tsx', 'export default () => <p className="block[data-x=a] flex[aria-expanded=\'true\']" />'],
+  ['page.php', '<p class="block[data-x=a] flex[aria-expanded=\'true\']"></p>']
+])('keeps attribute selector classes in %s', async (source, content) => {
+  const candidates = await extractSourceClassCandidates({ source, content })
+  expect(candidates).toEqual(expect.arrayContaining(['block[data-x=a]', "flex[aria-expanded='true']"]))
 })
 
 /**

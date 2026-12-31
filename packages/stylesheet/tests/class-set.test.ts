@@ -46,6 +46,19 @@ afterEach(() => {
 
 describe('static class set', () => {
   /**
+   * Guards (#359): a semantic utility with a `[name=value]` selector got no rule in a static
+   * build, although the engine generates it, because extraction cut the class at the `=`.
+   * Reverse check: `trim_leading` in `crates/stet-css-source/src/extract.rs` taking the last `=`
+   * whatever brackets it sits in reddens only this test in this file.
+   */
+  it('includes attribute selector classes of semantic utilities', async () => {
+    const root = createProject({ 'src/page.html': '<p class="flex[aria-expanded=true] hidden[data-state=closed]"></p>' })
+    const css = await extract(root, '@import "@stet-css/core";')
+    expect(css).toContain(`.${cssEscape('flex[aria-expanded=true]')}[aria-expanded=true]{display:flex}`)
+    expect(css).toContain(`.${cssEscape('hidden[data-state=closed]')}[data-state=closed]{display:none}`)
+  })
+
+  /**
    * Guards that static CSS comes from the project's files, not from whichever modules a
    * bundler happened to compile: a template that only an SSR build or a `client:only`
    * island reads must still get its rules. Files go through their format's adapter: the

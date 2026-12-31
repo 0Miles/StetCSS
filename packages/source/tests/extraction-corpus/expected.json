@@ -5932,5 +5932,33 @@
     "candidates": [
       "fg:red"
     ]
+  },
+  {
+    "index": 220,
+    "fn": "html",
+    "source": "page.html",
+    "candidates": [
+      "block[data-x=a]",
+      "flex[aria-expanded='true']",
+      "true"
+    ]
+  },
+  {
+    "index": 221,
+    "fn": "text",
+    "candidates": [
+      "block[data-x=a]",
+      "flex[aria-expanded='true']",
+      "true"
+    ]
+  },
+  {
+    "index": 222,
+    "fn": "text",
+    "candidates": [
+      "block",
+      "flex[data-x=a]",
+      "grid"
+    ]
   }
 ]

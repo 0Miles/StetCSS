@@ -1003,5 +1003,18 @@
     "fn": "vue",
     "source": "Other.vue",
     "content": "<template><div class=\"fg:red\"></div></template>"
+  },
+  {
+    "fn": "html",
+    "source": "page.html",
+    "content": "<p class=\"block[data-x=a] flex[aria-expanded='true']\"></p>"
+  },
+  {
+    "fn": "text",
+    "content": "<p class=\"block[data-x=a] flex[aria-expanded='true']\"></p>"
+  },
+  {
+    "fn": "text",
+    "content": "[class]=block class=flex[data-x=a] items[class=grid"
   }
 ]
