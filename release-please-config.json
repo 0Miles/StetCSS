@@ -1,159 +1,58 @@
 {
   "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
-  "bootstrap-sha": "9f3b6a8ef638b4c0f1b6f571e75fdb39b9381b94",
-  "initial-version": "0.1.0",
-  "release-type": "node",
+  "bootstrap-sha": "22c21e7404ee1699143c94180ceff2e7c7fcaf1a",
+  "release-type": "simple",
   "bump-minor-pre-major": true,
   "bump-patch-for-minor-pre-major": false,
-  "include-component-in-tag": true,
+  "include-component-in-tag": false,
   "packages": {
-    "packages/astro": {
-      "component": "astro"
-    },
-    "packages/cli": {
-      "component": "cli"
-    },
-    "packages/compiler": {
-      "component": "compiler"
-    },
-    "packages/core": {
-      "component": "core"
-    },
-    "packages/diagnostics": {
-      "component": "diagnostics"
-    },
-    "packages/engine": {
-      "component": "engine"
-    },
-    "packages/eslint-config": {
-      "component": "eslint-config"
-    },
-    "packages/eslint-plugin": {
-      "component": "eslint-plugin"
-    },
-    "packages/integration": {
-      "component": "integration"
-    },
-    "packages/language": {
-      "component": "language"
-    },
-    "packages/language-server": {
-      "component": "language-server"
-    },
-    "packages/language-service": {
-      "component": "language-service"
-    },
-    "packages/lexer": {
-      "component": "lexer"
-    },
-    "packages/lint": {
-      "component": "lint"
-    },
-    "packages/next": {
-      "component": "next"
-    },
-    "packages/nuxt": {
-      "component": "nuxt"
-    },
-    "packages/preset": {
-      "component": "preset"
-    },
-    "packages/project": {
-      "component": "project"
-    },
-    "packages/runtime": {
-      "component": "runtime"
-    },
-    "packages/scanner": {
-      "component": "scanner"
-    },
-    "packages/schema": {
-      "component": "schema"
-    },
-    "packages/source": {
-      "component": "source"
-    },
-    "packages/source-darwin-arm64": {
-      "component": "source-darwin-arm64"
-    },
-    "packages/source-darwin-x64": {
-      "component": "source-darwin-x64"
-    },
-    "packages/source-linux-arm64-gnu": {
-      "component": "source-linux-arm64-gnu"
-    },
-    "packages/source-linux-arm64-musl": {
-      "component": "source-linux-arm64-musl"
-    },
-    "packages/source-linux-x64-gnu": {
-      "component": "source-linux-x64-gnu"
-    },
-    "packages/source-linux-x64-musl": {
-      "component": "source-linux-x64-musl"
-    },
-    "packages/source-win32-arm64": {
-      "component": "source-win32-arm64"
-    },
-    "packages/source-win32-x64": {
-      "component": "source-win32-x64"
-    },
-    "packages/stylesheet": {
-      "component": "stylesheet"
-    },
-    "packages/svelte": {
-      "component": "svelte"
-    },
-    "packages/validator": {
-      "component": "validator"
-    },
-    "packages/vite": {
-      "component": "vite"
-    },
-    "packages/webpack": {
-      "component": "webpack"
-    }
-  },
-  "plugins": [
-    {
-      "type": "linked-versions",
-      "groupName": "stet-css",
-      "components": [
-        "astro",
-        "cli",
-        "compiler",
-        "core",
-        "diagnostics",
-        "engine",
-        "eslint-config",
-        "eslint-plugin",
-        "integration",
-        "language",
-        "language-server",
-        "language-service",
-        "lexer",
-        "lint",
-        "next",
-        "nuxt",
-        "preset",
-        "project",
-        "runtime",
-        "scanner",
-        "schema",
-        "source",
-        "source-darwin-arm64",
-        "source-darwin-x64",
-        "source-linux-arm64-gnu",
-        "source-linux-arm64-musl",
-        "source-linux-x64-gnu",
-        "source-linux-x64-musl",
-        "source-win32-arm64",
-        "source-win32-x64",
-        "stylesheet",
-        "svelte",
-        "validator",
-        "vite",
-        "webpack"
+    ".": {
+      "exclude-paths": [
+        ".claude",
+        ".github",
+        "benchmarks",
+        "docs",
+        "examples",
+        "packages/vscode",
+        "scripts"
+      ],
+      "extra-files": [
+        "packages/astro/package.json",
+        "packages/cli/package.json",
+        "packages/compiler/package.json",
+        "packages/core/package.json",
+        "packages/diagnostics/package.json",
+        "packages/engine/package.json",
+        "packages/eslint-config/package.json",
+        "packages/eslint-plugin/package.json",
+        "packages/integration/package.json",
+        "packages/language/package.json",
+        "packages/language-server/package.json",
+        "packages/language-service/package.json",
+        "packages/lexer/package.json",
+        "packages/lint/package.json",
+        "packages/next/package.json",
+        "packages/nuxt/package.json",
+        "packages/preset/package.json",
+        "packages/project/package.json",
+        "packages/runtime/package.json",
+        "packages/scanner/package.json",
+        "packages/schema/package.json",
+        "packages/source/package.json",
+        "packages/source-darwin-arm64/package.json",
+        "packages/source-darwin-x64/package.json",
+        "packages/source-linux-arm64-gnu/package.json",
+        "packages/source-linux-arm64-musl/package.json",
+        "packages/source-linux-x64-gnu/package.json",
+        "packages/source-linux-x64-musl/package.json",
+        "packages/source-win32-arm64/package.json",
+        "packages/source-win32-x64/package.json",
+        "packages/stylesheet/package.json",
+        "packages/svelte/package.json",
+        "packages/validator/package.json",
+        "packages/vite/package.json",
+        "packages/webpack/package.json"
       ]
     }
-  ]
+  }
 }

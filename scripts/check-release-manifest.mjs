@@ -1,64 +1,51 @@
 // Fails when the release-please config or manifest drifts from the packages
 // that get published, so a new, renamed, or removed package cannot silently
-// fall out of (or linger in) the shared-version release. The published set is
-// defined in published-packages.mjs.
+// fall out of (or linger in) the release. The published set is defined in
+// published-packages.mjs.
+//
+// The repo is released as one package at its root: one version, one tag
+// `v<version>`, one GitHub release and one CHANGELOG.md. release-please writes
+// that version into every published package.json, listed as `extra-files`.
+// Releasing each package on its own made a package without a previous tag
+// pull months of old commits into the notes, and one HTML-like tag in them cut
+// the other packages out of the release (#279), so a second entry in
+// `packages` is an error here.
 
-import { publishedPackages, readJson, SCOPE } from './published-packages.mjs'
+import { publishedPackages, readJson } from './published-packages.mjs'
 
-const FIRST_VERSION = '0.1.0'
 const published = publishedPackages()
-
 const config = readJson('release-please-config.json')
 const manifest = readJson('.release-please-manifest.json')
-const packages = config.packages ?? {}
 const errors = []
 
-function compareSets(label, actual) {
-    const missing = [...published.keys()].filter((dir) => !actual.includes(dir))
-    const extra = actual.filter((dir) => !published.has(dir))
-    if (missing.length) errors.push(`${label} is missing published packages: ${missing.join(', ')}`)
-    if (extra.length) errors.push(`${label} lists paths that are not published packages: ${extra.join(', ')}`)
+for (const [label, paths] of [
+    ['release-please-config.json "packages"', Object.keys(config.packages ?? {})],
+    ['.release-please-manifest.json', Object.keys(manifest)],
+]) {
+    if (paths.length !== 1 || paths[0] !== '.') {
+        errors.push(`${label} must list only the repo root ".", found ${paths.join(', ') || 'nothing'}`)
+    }
 }
 
-compareSets('.release-please-manifest.json', Object.keys(manifest))
-compareSets('release-please-config.json "packages"', Object.keys(packages))
-
-const linked = (config.plugins ?? []).filter((plugin) => plugin?.type === 'linked-versions')
-if (linked.length !== 1) {
-    errors.push(`release-please-config.json needs exactly one linked-versions plugin, found ${linked.length}`)
-} else {
-    const components = Object.values(packages).map((options) => options.component)
-    const grouped = linked[0].components ?? []
-    const ungrouped = components.filter((component) => !grouped.includes(component))
-    const unknown = grouped.filter((component) => !components.includes(component))
-    if (ungrouped.length) errors.push(`linked-versions does not group these components: ${ungrouped.join(', ')}`)
-    if (unknown.length) errors.push(`linked-versions groups components no package declares: ${unknown.join(', ')}`)
+// publish-packages.mjs reads the version from a `v<version>` tag.
+if (config['include-component-in-tag'] !== false) {
+    errors.push('release-please-config.json needs "include-component-in-tag": false, so the tag is v<version>')
 }
 
+const versioned = config.packages?.['.']?.['extra-files'] ?? []
+const expected = [...published.keys()].map((dir) => `${dir}/package.json`)
+const missing = expected.filter((file) => !versioned.includes(file))
+const extra = versioned.filter((file) => !expected.includes(file))
+if (missing.length) errors.push(`release-please-config.json "extra-files" is missing published packages: ${missing.join(', ')}`)
+if (extra.length) errors.push(`release-please-config.json "extra-files" lists files that are not a published package's package.json: ${extra.map((file) => JSON.stringify(file)).join(', ')}`)
+
+const version = manifest['.']
 for (const [dir, pkg] of published) {
-    // Tags are `<component>-v<version>`; the component must be the package's
-    // unscoped name so tags stay readable and never reuse upstream's `v2.0.0-rc.88`.
-    if (dir in packages && `${SCOPE}${packages[dir].component}` !== pkg.name) {
-        errors.push(`${dir}: component "${packages[dir].component}" does not match package name ${pkg.name}`)
-    }
-    if (dir in manifest && pkg.version !== manifest[dir]) {
-        errors.push(`${dir}: package.json version ${pkg.version} differs from manifest version ${manifest[dir]}`)
-    }
-}
-
-const versions = new Set(Object.values(manifest))
-if (versions.size > 1) {
-    errors.push(`manifest versions differ, but every package shares one version: ${[...versions].join(', ')}`)
-}
-
-// release-please treats a 0.0.0 manifest as never released and proposes
-// `initial-version`, which defaults to 1.0.0. The first release is 0.1.0.
-if (versions.has('0.0.0') && config['initial-version'] !== FIRST_VERSION) {
-    errors.push(`the manifest is still at 0.0.0, so release-please-config.json needs "initial-version": "${FIRST_VERSION}" (found ${JSON.stringify(config['initial-version'])}); without it the first release is 1.0.0`)
+    if (pkg.version !== version) errors.push(`${dir}: package.json version ${pkg.version} differs from manifest version ${version}`)
 }
 
 if (errors.length) {
     for (const error of errors) console.error(`error: ${error}`)
     process.exit(1)
 }
-console.log(`release manifest covers ${published.size} published packages at version ${[...versions][0]}`)
+console.log(`release manifest covers ${published.size} published packages at version ${version}`)

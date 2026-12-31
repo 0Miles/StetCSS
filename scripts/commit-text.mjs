@@ -1,9 +1,11 @@
 // Which PR title and commit lines hold HTML-like tags that break release notes.
 //
 // release-please builds the release PR notes from commit subjects and
-// BREAKING CHANGE texts and parses them as HTML (node-html-parser). A
-// tag-like `<style>` there swallows the packages' sections after it, and
-// release-please then releases only some packages without failing (#279).
+// BREAKING CHANGE texts and parses them as HTML (node-html-parser) when it
+// creates the release. A `<details>` there makes that run fail, and GitHub may
+// not show other tags on the release page. While every package had a release
+// of its own, a `<style>` also cut the packages after it out of the release
+// (#279).
 // Backticks do not help: the parser does not read Markdown. Plain body text
 // does not reach the notes, so it is not checked; scanner and language
 // tooling commits discuss `<style>` and `<script>` there.

@@ -18,9 +18,9 @@ const NAME = /master/gi
 
 /** Files read as a whole by name, never scanned. */
 const SKIPPED = [
-  // Release history that release-please writes per package: entries quote commit subjects as
-  // they were made, and history is not rewritten.
-  /^packages\/[^/]+\/CHANGELOG\.md$/,
+  // Release history that release-please writes (per package up to 0.6.0): entries quote commit
+  // subjects as they were made, and history is not rewritten.
+  /^(packages\/[^/]+\/)?CHANGELOG\.md$/,
   // This check, which has to spell the name it looks for.
   /^scripts\/check-naming\.mjs$/,
 ]

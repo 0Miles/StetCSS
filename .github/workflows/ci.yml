@@ -60,8 +60,8 @@ jobs:
         if: ${{ !cancelled() }}
         run: bun run check -- --continue
 
-      # The release-please config and manifest must list exactly the
-      # published @stet-css/* packages, at the version their package.json has.
+      # The release-please config must update exactly the published
+      # @stet-css/* packages, all at the version in the manifest.
       - name: Check release manifest
         if: ${{ !cancelled() }}
         run: bun run check:release
@@ -130,9 +130,9 @@ jobs:
     name: source-binding
     uses: ./.github/workflows/source-binding.yml
 
-  # Release notes are parsed as HTML, so a tag-like <style> in a PR title,
-  # commit subject or BREAKING CHANGE text makes release-please release only
-  # some packages (#279). On a PR this checks the title and base..head; on a
+  # release-please parses the release notes as HTML, so a <details> in a PR
+  # title, commit subject or BREAKING CHANGE text makes the release fail, and
+  # GitHub may not show other tags (#279). On a PR this checks the title and base..head; on a
   # push to main it checks the pushed commits, because a skipped job would
   # fail required.
   commit-text:
