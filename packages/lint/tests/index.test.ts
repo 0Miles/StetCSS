@@ -250,6 +250,44 @@ describe('lint diagnostics', () => {
     })
   })
 
+  /**
+   * Guards (#360): the conflict check took the later class as the one that applies and ignored
+   * `!important`, so the fix removed the class the browser uses: `p:1rem! p:2rem` became `p:2rem`.
+   *
+   * Reverse check: comparing positions only in `overrides` (`src/find-class-conflicts.ts`) reddens
+   * the rows where an important class comes before a normal one, and the next test; dropping
+   * `rule.important` from `isImportantDeclaration` reddens the same rows only.
+   */
+  test.each([
+    ['p:1rem! p:2rem', 'p:1rem!', 'Remove class "p:2rem"; it is overridden by important class "p:1rem!".'],
+    ['p:2rem p:1rem!', 'p:1rem!', 'Remove class "p:2rem"; it is overridden by later class "p:1rem!".'],
+    ['p:1rem!:hover p:2rem:hover', 'p:1rem!:hover', 'Remove class "p:2rem:hover"; it is overridden by important class "p:1rem!:hover".'],
+    ['p:1rem p:2rem! p:3rem', 'p:2rem!', 'Remove classes "p:1rem p:3rem"; they are overridden by class "p:2rem!".'],
+    ['p:1rem! p:2rem!', 'p:2rem!', 'Remove class "p:1rem!"; it is overridden by later class "p:2rem!".'],
+    ['p:1rem p:2rem', 'p:2rem', 'Remove class "p:1rem"; it is overridden by later class "p:2rem".']
+  ])('keeps the class that applies in %s', (classList, fixed, message) => {
+    const { diagnostics } = createConflictingClassesReport(classList, css)
+    expect(diagnostics.map((diagnostic) => [diagnostic.fix?.text, diagnostic.message])).toEqual([[fixed, message]])
+  })
+
+  /**
+   * Guards (#360): of two utilities that each mark a different declaration important, neither
+   * overrides the other, so removing either one changes the page.
+   *
+   * Reverse check: comparing one importance per class instead of one per property in `overrides`
+   * (`src/find-class-conflicts.ts`) reddens only this test.
+   */
+  test('reports no conflict between utilities that each keep a declaration', () => {
+    const manifest = createPresetManifest({
+      utilities: [
+        { name: 'color-first', type: UtilityType.Semantic, declarations: { color: 'red !important', margin: '0' } },
+        { name: 'margin-first', type: UtilityType.Semantic, declarations: { color: 'blue', margin: '1px !important' } }
+      ]
+    })
+    const mixedCSS = createCSSWithNativeDeclarations(manifest)
+    expect(findClassConflicts(['color-first', 'margin-first'], mixedCSS)).toEqual([])
+  })
+
   test('reports conflict diagnostics with token-relative ranges', () => {
     expect(createConflictingClassesReport('m:10px m:20px m:30px', css).diagnostics[0]?.message)
       .toBe('Remove classes "m:10px m:20px"; they are overridden by later class "m:30px".')
