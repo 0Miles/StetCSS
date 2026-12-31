@@ -188,7 +188,7 @@ export default defineConfig([
 ])
 ```
 
-When two classes conflict, the later class is treated as the effective one and the fix removes the earlier class.
+When two classes conflict, the later class is treated as the effective one and the fix removes the earlier class. An important class (`p:1rem!`) is effective over a normal one wherever it is written, so the fix keeps it.
 
 A spacing, physical inset, radius, or border width/color/style shorthand followed by a class that sets only some of its sides, such as `m:0 mb:8px` or `r:md rtl:lg`, is not reported when the generated CSS emits the shorthand's rule first: the later class then always wins, so the list does what it says. When the generated CSS emits the later class first, the shorthand overrides it and the rule reports the shorthand; the fix preserves the surviving declarations by splitting it, such as `border-style:solid bt-dashed` to `br-solid bb-solid bl-solid bt-dashed`.
 

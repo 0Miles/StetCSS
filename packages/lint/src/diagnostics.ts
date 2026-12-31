@@ -9,7 +9,7 @@ import {
   replaceClassNameInClassList,
   sortClassList
 } from './class-list-edits'
-import findClassConflicts from './find-class-conflicts'
+import findClassConflicts, { type ClassConflict } from './find-class-conflicts'
 import findElementClassConflicts from './find-element-class-conflicts'
 import findPartialClassConflicts from './find-partial-class-conflicts'
 import type { RawValuePolicyOptions } from './find-unapproved-raw-value-classes'
@@ -164,12 +164,14 @@ function toRange(item: StetCSSClassListItem | undefined, fallback: StetCSSLintRa
     : fallback
 }
 
-function formatFullConflictMessage(removedClassNames: string[], keptClassNames: string[]) {
+function formatFullConflictMessage(conflicts: ClassConflict[], removedClassNames: string[], keptClassNames: string[]) {
   const removedPlural = removedClassNames.length !== 1
   const keptPlural = keptClassNames.length !== 1
+  const importantCount = conflicts.filter(({ important }) => important).length
+  const keptReason = !importantCount ? 'later ' : importantCount === conflicts.length ? 'important ' : ''
   return [
     `Remove ${removedPlural ? 'classes' : 'class'} ${formatClassList(removedClassNames)}`,
-    `${removedPlural ? 'they are' : 'it is'} overridden by later ${keptPlural ? 'classes' : 'class'} ${formatClassList(keptClassNames)}.`
+    `${removedPlural ? 'they are' : 'it is'} overridden by ${keptReason}${keptPlural ? 'classes' : 'class'} ${formatClassList(keptClassNames)}.`
   ].join('; ')
 }
 
@@ -273,7 +275,7 @@ export function createConflictingClassesReport(
     const keptClassNames = [...new Set(conflicts.flatMap(({ conflicts }) => conflicts))]
     const fixedText = removeClassNamesFromClassList(classList, classNamesToRemove, options)
     const firstClassItem = findClassItem(items, classNamesToRemove[0])
-    const message = formatFullConflictMessage(classNamesToRemove, keptClassNames)
+    const message = formatFullConflictMessage(conflicts, classNamesToRemove, keptClassNames)
     return createReport([{
       ruleId: 'no-conflicting-classes',
       code: 'conflicting-class',
