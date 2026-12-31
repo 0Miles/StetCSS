@@ -29,6 +29,37 @@ fn extracts_class_candidates_from_mixed_source_strings() {
     );
 }
 
+/// Guards (#359): the `=` of an attribute selector read as the one of a leading `name=`, so
+/// `block[data-x=a]` was cut to `a]` and dropped, and its rule was missing from the build.
+/// The `=` of an attribute whose name is itself bracketed, or of a bracket that never closes, still
+/// ends a `name=`.
+///
+/// Reverse check: `trim_leading` taking the last `=` whatever brackets it sits in, or stopping at
+/// the first `[`, reddens this test and the corpus that holds the same classes.
+#[test]
+fn keeps_the_equals_sign_of_an_attribute_selector() {
+    let cases: [(&str, &[&str]); 9] = [
+        ("block[data-x=a]", &["block[data-x=a]"]),
+        (
+            "flex[aria-expanded=true]:hover@sm",
+            &["flex[aria-expanded=true]:hover@sm"],
+        ),
+        ("block[data-x=a][data-y=b]", &["block[data-x=a][data-y=b]"]),
+        (
+            "block[aria-expanded='true']",
+            &["block[aria-expanded='true']", "true"],
+        ),
+        ("class=block[data-x=a]", &["block[data-x=a]"]),
+        ("[class]=block", &["block"]),
+        ("[class]=block[data-x=a]", &["block[data-x=a]"]),
+        ("items[class=block", &["block"]),
+        ("a=b=block", &["block"]),
+    ];
+    for (content, candidates) in cases {
+        assert_eq!(extract_class_candidates(content), candidates, "{content}");
+    }
+}
+
 /// Text with no quote, comment, style element, import, require, decorator or placeholder skips the
 /// pre-exclude passes (#319). Each case holds exactly one of those, so the pass it needs still runs.
 #[test]

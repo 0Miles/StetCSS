@@ -202,14 +202,27 @@ fn split_string_by_quotation(content: &str) -> Vec<String> {
         .collect()
 }
 
-/// `content.replace(/^[^:@~(]*(?<!@>?)=/, '')`. The run before the `=` holds no `@`, so the
-/// lookbehind always passes, and the greedy run takes the last `=` before the first `:@~(`.
+/// Drops everything up to the last `=` before the first `:@~(`, unless that `=` is inside a closed
+/// `[…]`: `class=block` gives `block`, while the `=` of `block[data-x=a]` belongs to an attribute
+/// selector. A `[` with no `]` after it closes nothing, so it protects no `=`.
 fn trim_leading(content: &str) -> &str {
     let stop = content.find([':', '@', '~', '(']).unwrap_or(content.len());
-    match content[..stop].rfind('=') {
-        Some(equals) => &content[equals + 1..],
-        None => content,
+    let head = &content.as_bytes()[..stop];
+    let Some(last) = head.iter().rposition(|byte| *byte == b'=') else {
+        return content;
+    };
+    let last_close = content.rfind(']').unwrap_or(0);
+    let mut depth = 0usize;
+    let mut equals = None;
+    for (index, byte) in head[..=last].iter().enumerate() {
+        match byte {
+            b'[' if index < last_close => depth += 1,
+            b']' => depth = depth.saturating_sub(1),
+            b'=' if depth == 0 => equals = Some(index),
+            _ => {}
+        }
     }
+    equals.map_or(content, |index| &content[index + 1..])
 }
 
 /// Strips a leading `name=` and trailing punctuation to a fixed point.
