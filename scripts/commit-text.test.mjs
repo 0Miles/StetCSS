@@ -1,10 +1,9 @@
 /**
  * Guards the commit text check: release-please parses the release PR notes
  * as HTML, so a tag-like `<style>` in a PR title, a commit subject or a
- * BREAKING CHANGE text swallows the packages' sections after it and
- * release-please releases only some packages (#279). If findTagLikeText
- * stops flagging one of those places, such text reaches main and the next
- * release goes partial again; if it starts flagging plain body text or
+ * BREAKING CHANGE text can make the release fail or drop out of its notes
+ * (#279). If findTagLikeText stops flagging one of those places, such text
+ * reaches main and the next release; if it starts flagging plain body text or
  * emails, ordinary commits about the scanner or Co-Authored-By lines fail CI.
  *
  * Reverse check (docs/agents/testing.md, rule 5), one defect at a time in
@@ -29,7 +28,6 @@
  * - title never flagged: the PR title and title message tests;
  * - the full sha in the message: only the commit message test;
  * - `${name}` instead of `${name} element`: both message tests.
- * The release-tags tests stayed green throughout.
  */
 
 import assert from 'node:assert/strict'

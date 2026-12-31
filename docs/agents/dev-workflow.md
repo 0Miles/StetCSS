@@ -22,7 +22,7 @@
 以下五條都要在本機跑：開 PR 前跑一次；PR 開了之後又有新的 commit，合併前在最後的 HEAD 上再跑一次。CI 會再跑第 1 到 4 條。
 
 1. `bun run check -- --continue`：根目錄腳本的 `node:test` 測試（`scripts/*.test.mjs`），所有套件的 `test`、`lint`，和有 `type-check` script 的套件的型別檢查，以及 Rust crate 的檢查（`check:rust`）。三部分都會跑完，任一失敗就以非零結束；參數只傳給 turbo，`--continue` 讓所有 task 跑完再回報。
-   - 另跑 `bun run check:release`：release-please 的 config 與 manifest 要剛好列出每個要發佈的 `@stet-css/*` 套件，版號和各自的 `package.json` 相同。新增、改名或刪除套件時要一起改這兩個檔。
+   - 另跑 `bun run check:release`：release-please 的 config 要在 `extra-files` 剛好列出每個要發佈的 `@stet-css/*` 套件的 `package.json`，版號都和 manifest 相同，而且整個 repo 只設定一個 release。新增、改名或刪除套件時要一起改 config。
    - 另跑 `bun run check:naming`：檔名與檔案內容不能再出現上游的舊產品名（不分大小寫）。保留的只有 `scripts/check-naming.mjs` 的 `ALLOWED` 列出的項目，每項都寫了原因：指向上游的引用、已移除的 `@master` at-rule、證明舊名稱已不再使用的測試、第三方名稱。新的命中要改成 Stet；真的要保留時，在 `ALLOWED` 加一項並寫明原因。
    - 另跑 `bun run check:packages`：先建置，再用 `bun pm pack` 打包每個要發佈的 `@stet-css/*`（不連 registry），檢查 tarball：`exports`、`main`、`types`、`browser`、`bin`、`typesVersions` 指到的檔都在，有 `LICENSE`；`.js`／`.d.ts` 的相對 import 都解析得到、沒有 repo 內部的 `~/` 路徑，import 的套件都列在 `dependencies`、`peerDependencies` 或 `optionalDependencies`（宿主專案提供的套件列成 optional peer）；依賴沒有留下 `workspace:` 之類的本地協定，`package.json` 有 `files`，`repository`／`bugs`／`homepage` 指向 `0Miles/StetCSS`。
 2. `bun run build:examples -- --continue`：建置 `examples/` 的每個範例。
@@ -73,11 +73,11 @@
 
 **commit**：英文 Conventional Commits，格式是 `<type>(<scope>): <summary>`，scope 用套件目錄名。一個 commit 只做一件事。
 
-- **不寫類似 HTML 標籤的文字**：PR 標題、commit subject 與 BREAKING CHANGE 文字（`BREAKING CHANGE:` 或 `BREAKING-CHANGE:` footer 的整段，到下一個 footer 為止）裡，不能出現 `<`、可選的 `/`、標籤名，後面接空白、`/` 或 `>` 的寫法，例如 `<style>`、`</style>`、`<details>`、`Array<string>`。release PR 的 notes 經 HTML 解析，這類文字會吃掉之後其他套件的段落，release-please 因而只替部分套件建立 release（#279）。用文字描述元素，例如 `<style>` 寫成「style element」；反引號沒有用，HTML 解析不認 Markdown。email（`<…@…>`）與一般內文不受限制。CI 的 `commit-text` 檢查這條，本機可以先跑 `node scripts/check-commit-text.mjs origin/main..HEAD --title "<PR 標題>"`。
+- **不寫類似 HTML 標籤的文字**：PR 標題、commit subject 與 BREAKING CHANGE 文字（`BREAKING CHANGE:` 或 `BREAKING-CHANGE:` footer 的整段，到下一個 footer 為止）裡，不能出現 `<`、可選的 `/`、標籤名，後面接空白、`/` 或 `>` 的寫法，例如 `<style>`、`</style>`、`<details>`、`Array<string>`。release-please 建立 release 時會用 HTML 解析 release PR 的 notes，`<details>` 會讓它直接失敗；其他標籤在 GitHub 的 release 頁面上可能不會顯示，那段文字就少一塊。每個套件各發一個 release 的時候，這類文字還讓 release-please 漏掉部分套件（#279）。用文字描述元素，例如 `<style>` 寫成「style element」；反引號沒有用，HTML 解析不認 Markdown。email（`<…@…>`）與一般內文不受限制。CI 的 `commit-text` 檢查這條，本機可以先跑 `node scripts/check-commit-text.mjs origin/main..HEAD --title "<PR 標題>"`。
 - **壞 commit 已經合併時**：不改寫 main 的歷史，改寫 release notes。在那個 commit 的來源 PR 正文加上 `BEGIN_COMMIT_OVERRIDE … END_COMMIT_OVERRIDE` 區塊。release-please 產生 release PR 時讀 PR 正文，把那個 PR 的**每一個** commit 的訊息整個換成這個區塊（這個 repo 用 rebase 合併，PR 的每個 commit 都連到來源 PR），所以：
   - 區塊要依序列出來源 PR **每一個** commit 的完整訊息，有問題的改寫，其他的照抄，包括 BREAKING CHANGE footer。只列有問題的那個，其他 commit 的條目與 BREAKING CHANGE 都會消失，而且全部變成那一個 commit。
   - 訊息之間空一行，每個都以 `<type>(<scope>): ` 開頭。release-please 只在「空行後接 `feat`、`fix`、`docs`、`style`、`refactor`、`perf`、`test`、`build`、`ci`、`chore` 或 `revert`，加可選的 scope 與 `: `」的地方切開訊息，標頭的 `!` 不在這個規則裡：`feat(runtime)!: ` 不會被切開，前後的訊息和 BREAKING CHANGE 會混在一起。所以區塊裡的標頭不寫 `!`，破壞性變更只靠 BREAKING CHANGE footer 標示，release-please 照樣把它當成破壞性變更。
-  - 每個 commit 都帶著整個區塊，那個 PR 動到的每個套件都會列出區塊裡的全部條目，同一個條目也可能重複。release PR 更新後看一次 notes。
+  - 每個 commit 都帶著整個區塊，所以同一個條目可能重複。release PR 更新後看一次 notes。
   - PR 合併後正文仍可編輯；在那一版的 release PR 合併前改好，下一次 Release Please 執行（下一次推到 main）就會更新 release PR 的 notes。
 
   例如 #144 有 7 個 commit，只有 runtime 那個的 BREAKING CHANGE 有問題，區塊仍列出全部 7 個，四個 `feat(…)!` 的標頭拿掉 `!`：
@@ -141,26 +141,13 @@
 
 **版號與 release PR**
 
-- 每個要發佈的 `@stet-css/*` 共用一個版號，設定在 `release-please-config.json`（`linked-versions`）與 `.release-please-manifest.json`。VS Code 擴充、examples、benchmarks、shared 不在裡面，VS Code 擴充照舊用 `release:vscode`。
-- 推到 main 時，`.github/workflows/release-please.yml` 開出或更新 release PR：新版號、各套件的 `CHANGELOG.md`，再把 `bun.lock` 同步後 commit 回 PR 分支。release PR 合併後，下一次執行會替每個套件建立 GitHub release 與 tag（`<套件名>-v<版號>`，例如 `core-v0.1.0`），接著發佈到 npm，見〈發佈到 npm〉。
-- 目前的版號是 `0.0.0`，代表還沒發佈過。release-please 把 manifest 裡的 `0.0.0` 當成沒有前一版，第一張 release PR 不看 commit 類型，直接用 config 的 `initial-version`（`0.1.0`）；changelog 從 config 的 `bootstrap-sha` 之後算起。發佈過之後 `initial-version` 不再作用，不必拿掉。
-- 之後的版號由 commit 類型決定。1.0 之前：`fix` 升 patch（`0.1.0` → `0.1.1`），`feat` 升 minor（→ `0.2.0`），帶 `!` 的破壞性變更也只升 minor（→ `0.2.0`）。
+- 整個 repo 只發一個 release：一個版號、一個 tag（`v<版號>`，例如 `v0.7.0`）、一個 GitHub release、一份根目錄的 `CHANGELOG.md`。設定在 `release-please-config.json`，`packages` 只有根目錄 `.`；`extra-files` 列出每個要發佈的 `@stet-css/*` 的 `package.json`，release-please 把版號寫進去。版號記在 `.release-please-manifest.json`。VS Code 擴充、examples、benchmarks、shared 不在裡面，VS Code 擴充照舊用 `release:vscode`。
+- 0.6.0 以前每個套件各有自己的 tag（`<套件名>-v<版號>`）、GitHub release 與 `packages/<name>/CHANGELOG.md`，保留不動。不要改回那種做法：只要有一個套件缺上一版的 tag（例如新套件），release-please 就把很久以前的 commit 收進每個套件的 notes，而且多個套件的 notes 要經 HTML 解析才拆得開，遇到類似標籤的文字就漏掉後面的套件（#279；0.6.0 因此有一個 release 的正文超過 GitHub 上限，發佈中斷）。
+- 只改到 `exclude-paths` 裡的目錄（文件、範例、CI、腳本、VS Code 擴充等）的 commit 不進 notes，也不觸發發版。其他 commit 都算，包括只改 `crates/` 的。根目錄的檔案沒辦法列進 `exclude-paths`，只改這些檔的 commit 不要用 `feat`、`fix`、`perf`，除非真的影響套件。
+- 推到 main 時，`.github/workflows/release-please.yml` 開出或更新 release PR：新版號、`CHANGELOG.md`，再把 `bun.lock` 同步後 commit 回 PR 分支。release PR 合併後，下一次執行會建立 GitHub release 與 tag，接著發佈到 npm，見〈發佈到 npm〉。
+- 版號由 commit 類型決定。1.0 之前：`fix` 升 patch（`0.1.0` → `0.1.1`），`feat` 升 minor（→ `0.2.0`），帶 `!` 的破壞性變更也只升 minor（→ `0.2.0`）。
 - workflow 只在 repo 變數 `RELEASE_PLEASE_ENABLED` 是 `true` 時執行。workflow 全程用 `GITHUB_TOKEN`，不存個人 token。release PR 由 `github-actions[bot]` 開，它的 CI 每次更新後都停在等待核准，維護者要在 PR 上按 "Approve and run workflows"，PR 才會有 `required`。變數由維護者設定。
-- 不要手改版號，版號只由 release PR 改。新增或移除套件時，在 manifest、config 的 `packages` 與 `linked-versions` 各加或刪一筆，版號照目前的共用版號。
-
-**檢查 tag 與 GitHub release**
-
-release-please 曾經只替部分套件建立 tag 與 GitHub release 而沒有失敗（0.1.0 到 0.3.0，見 #279）。缺 tag 的套件找不到上一版，下一張 release PR 會從 `bootstrap-sha` 重新收 commit，CHANGELOG 重複列出舊 commit。
-
-- 檢查什麼：建立 release 的那次執行（`releases_created` 是 `true`），`release-please` job 最後一步跑 `scripts/check-release-tags.mjs`。版號取 manifest 的共用版號，套件取 config 的 `packages`，逐一確認 `<component>-v<版號>` 的 tag 與 GitHub release 都在。草稿 release 不算。判斷邏輯在 `scripts/release-tags.mjs`，測試由 `bun run check` 跑。
-- 紅燈代表什麼：log 的 `missing tag …`、`missing GitHub release for …` 每行一個缺的項目。npm 照常發佈：這一步在 job 的最後，`pack` 只看 release-please 有沒有建立 release，不看這個 job 成功與否；`pack`、`publish` 自己的結果照常判讀。 這時 `publish` 若也失敗，補發只重跑 `publish`，見〈發佈到 npm〉。
-- 怎麼補：在那次的 release commit（`Release Please` 執行的 commit，也是已建立的 tag 指向的 commit）補建缺的 tag 與 GitHub release。release 的標題照 release-please 的格式 `<component>: v<版號>`，正文是該套件 `CHANGELOG.md` 的這一版段落，不標 latest，例如：
-
-  ```sh
-  gh release create vite-v0.3.0 --target <release commit 的完整 SHA> --title 'vite: v0.3.0' --notes-file <這一版的 CHANGELOG 段落> --latest=false
-  ```
-
-  `gh release create` 在 tag 不存在時一併建立 tag。只缺 release 時用同一個指令，tag 已經在就沿用。補完後在最新的 main 上跑 `GH_REPO=0Miles/StetCSS bun run check:release-tags`，確認它印出的版號就是補的那一版，而且沒有缺的項目（它檢查本機 manifest 的版號）；重跑那次 workflow 沒有用，release-please 第二次不會回報建立了 release，檢查會被跳過。這些是對 GitHub 的寫入，由維護者做。
+- 不要手改版號，版號只由 release PR 改。新增或移除套件時，在 config 的 `extra-files` 加或刪它的 `package.json`；新套件的 `package.json` 版號填 manifest 目前的版號，不需要補 tag。
 
 **發佈到 npm**
 
@@ -173,17 +160,18 @@ release-please 曾經只替部分套件建立 tag 與 GitHub release 而沒有�
 - 順序與中斷：npm 沒有跨套件的交易。腳本（`scripts/publish-packages.mjs`）先問 registry 每個版號在不在，再照依賴順序上傳缺的，已經在 npm 上的跳過，任何一個失敗就停。先發被依賴的套件，所以中斷時 npm 上不會有套件依賴還沒發佈的版號。
 - 中斷後補發，都只補還沒發佈的套件：
   - `publish` 失敗後 7 天內：在那次執行只重跑 `publish` 這個 job（在 job 上按「Re-run job」，或 `gh run rerun <run-id> --job <publish 的 job id>`，job id 用 `gh run view <run-id> --json jobs` 查）。它沿用同一次執行的 `pack` 結果與 tarball。tarball 的 artifact 只留 7 天，過期後這個做法會在下載 artifact 時失敗。
-  - 不要按「Re-run failed jobs」：tag 檢查讓 `release-please` job 也紅時，它會連 `release-please` 一起重跑，第二次不會回報建立了 release，`pack`、`publish` 被跳過，npm 仍缺套件，執行卻變綠。
+  - `release-please` job 也紅時，不要按「Re-run failed jobs」：它會連 `release-please` 一起重跑，第二次不會回報建立了 release，`pack`、`publish` 被跳過，npm 仍缺套件，執行卻變綠。
   - `source-binding` 沒有成功（例如 GitHub 沒有可用的 runner，結果是 `abandoned`）：`pack`、`publish` 會被跳過，npm 上什麼都沒發。`release-please` 是綠燈時按「Re-run failed jobs」，它會重跑沒成功的平台和後面被跳過的 job；`release-please` 也是紅燈時照下一項手動執行。
-  - 其他情況：從 main 手動執行 workflow（`workflow_dispatch`），`tag` 填那次 release 的任一個 tag，例如 `core-v0.1.0`。包括 artifact 過期、`pack` 回報 release-please 沒有給 tag、release-please 建立 release 到一半就失敗。從其他分支執行會被拒絕。
-  - 「Re-run all jobs」沒有用：release 已經存在，release-please 第二次不會回報建立了 release，`pack` 會被跳過。
+  - 其他情況：從 main 手動執行 workflow（`workflow_dispatch`），`tag` 填那次 release 的 tag，例如 `v0.7.0`（0.6.0 以前填任一個套件的 tag，例如 `core-v0.6.0`）。包括 artifact 過期、`pack` 回報 release-please 沒有給 tag。從其他分支執行會被拒絕。
+  - `release-please` job 失敗，而且 GitHub 上還沒有這一版的 release：什麼都還沒發生，排除原因後重跑那次執行。
+  - release 已經建立時，「Re-run all jobs」沒有用：release-please 第二次不會回報建立了 release，`pack` 會被跳過。
 - 開關：repo 變數 `NPM_PUBLISH_ENABLED` 是 `true` 才會跑，沒設時兩個 job 都跳過。首次發佈（#96）前保持不設。
 - 認證：npm 要等套件存在才能設定 trusted publisher，所以首次發佈用 repo secret `NPM_TOKEN`（granular token，只給 `@stet-css` scope 的讀寫權限，有效期設最短）。之後每個套件在 npm 設定 trusted publisher：repository `0Miles/StetCSS`、workflow `release-please.yml`、不填 environment，再刪掉 `NPM_TOKEN`。workflow 改檔名時，每個套件的設定都要跟著改。
 - 新套件第一次發佈（例如 #336 的 8 個 `@stet-css/source-<platform>`）：套件還不存在，npm 上沒辦法替它設定 trusted publisher，只靠 OIDC 會在第一個新套件失敗。npm 照依賴順序發佈，平台套件排在 `@stet-css/source` 之前，所以在那之前的套件已經發出去了，其餘全部沒發。合併含新套件的 release PR 之前，維護者照首次發佈的第 1 步建立 `NPM_TOKEN`。依 npm 文件，有 trusted publisher 的套件仍走 OIDC，新套件才退回用 token；這一點沒有實測，以那次 `publish` 的 log 為準。發完替新套件設定 trusted publisher 與「disallow tokens」，再撤銷並刪除 `NPM_TOKEN`。
 - `publish` 沒有掛 GitHub environment。npm 的 trusted publisher 只比對 repo 與 workflow 檔名，不比對分支，所以有寫入權限的人可以在別的分支改這個 workflow 來取得發佈身分。目前只有維護者有寫入權限；加入協作者之前，替 `publish` 加上限定 main 的 environment，並在 npm 的 trusted publisher 填同一個 environment。
 - 代理不設定變數與 secret、不碰 npm、不手動觸發發佈；這些都是維護者的事，見 #84 與 #96。
 
-維護者首次發佈的步驟（#84 完成、改名 #18 合併之後）：
+維護者首次發佈的步驟（0.1.0，已經完成；當時每個套件各有一個 release 與 `CHANGELOG.md`）：
 
 1. 確認 npm 上的 `@stet-css` organization 屬於自己，建立 granular token（`@stet-css` scope 讀寫、有效期最短），存成 repo secret `NPM_TOKEN`。CI 沒辦法輸入 2FA 驗證碼，token 可能要勾選「Bypass two-factor authentication」，否則第一個套件就會以 `EOTP` 失敗；這一點沒有實測過，以 npm 建立 token 頁面的選項為準。
 2. 確認 `RELEASE_PLEASE_ENABLED` 是 `true`，release PR 已經開出來，核准它的 CI run 後 PR 上有 `required`。

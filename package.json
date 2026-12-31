@@ -29,7 +29,6 @@
     "release:vscode": "node packages/vscode/scripts/release.js",
     "check": "node scripts/check.mjs",
     "check:release": "node scripts/check-release-manifest.mjs",
-    "check:release-tags": "node scripts/check-release-tags.mjs",
     "check:naming": "node scripts/check-naming.mjs",
     "build:source-binding": "node scripts/build-source-binding.mjs",
     "check:rust": "node scripts/check-rust.mjs",

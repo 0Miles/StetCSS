@@ -1,7 +1,7 @@
 // Fails when a PR title, a commit subject or a BREAKING CHANGE text in a
 // commit range holds HTML-like tags such as `<style>`, and names each commit,
-// line and rewrite. The release PR notes are parsed as HTML, so such text
-// makes release-please release only some packages (#279). CI's `commit-text`
+// line and rewrite. The release PR notes are parsed as HTML, so such text can
+// make the release fail or drop out of its notes (#279). CI's `commit-text`
 // job runs it on every PR (title and base..head) and on pushes to main (the
 // pushed commits). The decision lives in commit-text.mjs.
 //
@@ -55,7 +55,7 @@ const checked = `${values.title === undefined ? '' : 'the PR title and '}${commi
 if (violations.length) {
     console.error(`
 HTML-like tags on ${violations.length} line${violations.length === 1 ? '' : 's'} of ${checked}. Release notes are parsed as HTML, so a
-tag such as <style> swallows the packages' sections after it (#279); backticks do not help. Describe the
+tag can make the release fail or drop out of its notes (#279); backticks do not help. Describe the
 element in words, then edit the PR title or reword the commits (git rebase -i) and push again. A commit
 already merged to main is fixed in the release notes instead: docs/agents/dev-workflow.md, "commit".`)
     process.exit(1)

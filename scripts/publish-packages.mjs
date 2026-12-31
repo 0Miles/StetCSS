@@ -45,10 +45,10 @@ function fail(message) {
     process.exit(1)
 }
 
-/** Tags are `<component>-v<version>`; every published package shares the version. */
+/** Tags are `v<version>`; every published package shares the version. */
 function releaseVersion(tag) {
-    const version = /-v(\d+\.\d+\.\d+(?:-[\w.-]+)?)$/.exec(tag)?.[1]
-    if (!version) fail(`"${tag}" is not a release tag such as core-v0.1.0`)
+    const version = /^v(\d+\.\d+\.\d+(?:-[\w.-]+)?)$/.exec(tag)?.[1]
+    if (!version) fail(`"${tag}" is not a release tag such as v0.7.0`)
     return version
 }
 
